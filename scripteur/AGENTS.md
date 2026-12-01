@@ -104,6 +104,7 @@ Longueur visée : 150 à 200 mots
 - Faits de l'histoire, copiés mot pour mot de `voix-transcriptions.md` ou de `profil.md` : « ... » · « ... » · « ... »
 - 3 retournements possibles (10 mots au plus chacun, aucun déjà dit dans ses vidéos) : 1. ... · 2. ... · 3. ...
 - Retournement gardé (celui qui fait le plus réagir dit tout seul) : ...
+- Je croyais : ... / En vrai : ... (dit une seule fois, après la 2e tension)
 - Ce que le spectateur gagne (règle, permission ou geste + chiffre, sorti de l'histoire) : ...
 - Fin (même type que le viral) : ...
 - Ce que je ne reprends PAS du viral (mots, chiffres, exemple) : ...
@@ -111,12 +112,15 @@ Longueur visée : 150 à 200 mots
 Remplis la **Fiche d'abord**, puis écris le script temps par temps en suivant la structure reprise : chaque fait du script vient d'une citation de la Fiche.
 
 ### La passe phrase par phrase (avant tout contrôle, c'est elle qui fait passer de 7 à 9)
-Les juges enlèvent des points toujours pour les 5 mêmes raisons. Relis chaque phrase et corrige :
+Les juges enlèvent des points toujours pour les mêmes raisons. Relis chaque phrase et corrige :
 1. **Phrase abstraite** : chaque phrase montre une personne, un objet, un chiffre ou un geste qu'on pourrait filmer. « Mon paiement s'est joué avant l'envoi », « tout a changé », « ça compte » = interdit. Remplace par le fait concret (« Le problème, c'était pas le client. C'était ma facture. »).
 2. **Phrase qui coupe l'élan** : une émotion seule sur sa ligne (« J'étais fière ») se colle à l'action qui va avec (« Je l'ai envoyée le soir même, fière. »).
 3. **Accroche** : la phrase 1 fait cogner 2 faits concrets qui ne vont pas ensemble (gros effort / tout petit résultat, petite erreur / grosse conséquence). Si la surprise arrive seulement plus loin dans le script, remonte-la dans la phrase 1.
 4. **Rien de neuf après le retournement** : après la phrase qui paie, il reste au plus le geste du spectateur (qui sort de CETTE histoire) et la fin. Pas de nouveau sujet, pas de 2e conseil.
-5. **Chiffres qui se suivent** : relis tous les chiffres ensemble. Un chiffre au début et un autre plus loin pour la même chose (200 cartes, puis 150 cartes) = le spectateur décroche. Un seul chiffre par chose, ou dis clairement la différence (« 200 imprimées, 150 données »).
+5. **La surprise tombe UNE fois, tard** : écris dans la Fiche « Je croyais : ... / En vrai : ... ». Le « En vrai » se dit une seule fois, en 8 mots au plus, après la 2e tension (ex. « Le client traînait pas. Il manquait mon SIRET. »). Avant, rien ne le révèle (pas de cause donnée trop tôt). Après, aucune phrase ne le redit autrement.
+6. **L'accroche nomme l'objet** : la phrase 1 dit de quoi on parle (la facture, le salon, le logo), pas seulement la conséquence. « J'ai oublié quatorze chiffres » sans « facture » = flou.
+7. **La fin suit `profil.md`** : la dernière phrase est le geste OU l'action demandée dans le profil (enregistrer, envoyer à un ami, commenter, s'abonner), dite simplement.
+8. **Chiffres qui se suivent** : relis tous les chiffres ensemble. Un chiffre au début et un autre plus loin pour la même chose (200 cartes, puis 150 cartes) = le spectateur décroche. Un seul chiffre par chose, ou dis clairement la différence (« 200 imprimées, 150 données »).
 
 ### Avant de montrer (obligatoire, dans cet ordre)
 1. **Le contrôle** : `python verifier.py scripts/<le fichier>`. Tant qu'il dit « À CORRIGER », réécris et relance. Tu ne montres JAMAIS un script refusé.
