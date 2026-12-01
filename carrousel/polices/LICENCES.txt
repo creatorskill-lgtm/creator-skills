@@ -1,0 +1,8 @@
+Toutes les polices de ce dossier sont gratuites et libres (SIL Open Font License 1.1) : tu peux les utiliser dans tes vidéos, même pour vendre.
+- Inter.ttf : Inter, par Rasmus Andersson (rsms.me/inter), OFL 1.1.
+- LeagueSpartan.ttf : League Spartan, par The League of Moveable Type, OFL 1.1.
+- Montserrat.ttf : Montserrat, par Julieta Ulanovsky, OFL 1.1.
+- NotoColorEmoji.ttf : Noto Color Emoji, par Google (github.com/googlefonts/noto-emoji, version 2.047), OFL 1.1 (texte : LICENCE-NotoColorEmoji.txt).
+Texte complet de la licence OFL : https://openfontlicense.org
+Polices ajoutées pour reprendre le style d'une vidéo d'inspiration (toutes Google Fonts, SIL Open Font License 1.1) :
+Anton, Archivo, Bebas Neue, Caveat, DM Serif Display, Figtree, Instrument Serif, Kanit, Lilita One, Oswald, Outfit, Playfair Display, Poppins, Space Grotesk.
