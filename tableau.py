@@ -122,15 +122,52 @@ def publieur():
     return {"legende": lire(d / "legende.txt"), "publications": pubs[::-1], "cle": (d / ".env").exists() and "IG_TOKEN" in lire(d / ".env")}
 
 
+# ------------------------------------------------------------------ toi : le questionnaire de bienvenue et la mise en route
+CHAMPS = [("prenom", "Prénom"), ("genre", "On parle de toi au"), ("insta", "Compte Instagram"), ("niche", "Niche"),
+          ("cible", "À qui tu parles"), ("objectif", "Objectif n°1 sur Instagram"), ("offre", "Ce que tu vends"),
+          ("rythme", "Posts par semaine (tenable)"), ("format", "Comment tu te filmes"), ("fin", "Fin de vidéo voulue"),
+          ("interdits", "Sujets interdits")]
+
+
+def profil():
+    return lire_json(ICI / "profil.json", None)
+
+
+def ecrire_profil(corps):
+    p = {k: re.sub(r"\s+", " ", str(corps.get(k, ""))).strip()[:600] for k, _ in CHAMPS}
+    if not p["prenom"] or not p["niche"]: raise ValueError("Il manque ton prénom ou ta niche.")
+    if p["insta"] and not p["insta"].startswith("@"): p["insta"] = "@" + p["insta"].lstrip("@")
+    (ICI / "profil.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+    lignes = ["# Profil", "", "Rempli par la personne dans le questionnaire de bienvenue du tableau de bord.",
+              "Chaque agent le lit d'abord et ne repose pas ces questions.", ""]
+    lignes += [f"- **{nom}** : {p[k] or 'pas précisé'}" for k, nom in CHAMPS]
+    (ICI / "profil.md").write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    return p
+
+
+def cle_instagram():
+    """Vrai si une clé est collée dans analyste/.env. La clé elle-même ne sort jamais d'ici."""
+    for l in lire(ICI / "analyste" / ".env").splitlines():
+        if l.strip().startswith("IG_TOKEN=") and len(l.split("=", 1)[1].strip()) > 20: return True
+    return False
+
+
+def mise_en_route():
+    voix = lire(ICI / "scripteur" / "voix.md")
+    return {"profil": (ICI / "profil.json").exists(), "instagram": cle_instagram(),
+            "voix": bool(voix.strip()) and not voix.lstrip().startswith("(EXEMPLE)"),
+            "da": (ICI / "carrousel" / "inspirations" / "perso" / "style.json").exists() or (ICI / "ma-da.md").exists()}
+
+
 def etat():
-    return {"analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
+    return {"profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
             "publieur": publieur(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():
     """Change dès qu'un agent écrit un résultat : la page se met à jour toute seule."""
     v = 0.0
-    for sous in ["analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
+    for sous in ["profil.json", "ma-da.md", "carrousel/inspirations", "monteur/inspirations", "analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
         p = ICI / sous
         if not p.exists(): continue
         fichiers = [p] if p.is_file() else [p] + [x for x in p.rglob("*") if "calques" not in x.parts and "__pycache__" not in x.parts]
@@ -306,6 +343,9 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/legende":
             (ICI / "publieur" / "legende.txt").write_text(str(corps.get("texte", "")).replace("\r\n", "\n"), encoding="utf-8")
             return self.envoyer(200, {"ok": True})
+        if route == "/api/profil":
+            try: return self.envoyer(200, {"ok": True, "profil": ecrire_profil(corps)})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/demander":
             texte = str(corps.get("texte", "")).strip()[:8000]
             if not texte: return self.envoyer(400, {"erreur": "demande vide"})

@@ -26,6 +26,7 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - « installe Creator Skills », « installe le kit » : suis `INSTALLER.md`.
 
 ## Le tableau de bord
+- Il s'ouvre à la fin de l'installation. La 1re fois, il pose les questions de bienvenue (→ `profil.md`) puis montre la mise en route.
 - Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
 - Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
 - S'il n'est pas ouvert : dis à la personne de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
@@ -43,7 +44,34 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 Après chaque étape : 1 ligne pour dire ce qui est prêt, 1 ligne pour proposer l'étape suivante.
 
 ## Première fois
-Si `installe.txt` n'existe pas à la racine : propose de lancer l'installation (`LISEZMOI.md`), puis l'essai sans compte de chaque agent.
+Si `installe.txt` n'existe pas à la racine : lance l'installation (`INSTALLER.md`).
+
+## Le profil de la personne
+- `profil.md` à la racine : ses réponses au questionnaire de bienvenue du tableau de bord (prénom, @, niche, cible, objectif, offre, rythme, façon de se filmer, fin de vidéo, sujets interdits).
+- Chaque agent le lit AVANT de poser une question : ne redemande jamais une info qui y est.
+- Il n'existe pas : dis-lui d'ouvrir son tableau de bord, le questionnaire s'affiche tout seul (2 minutes).
+
+## La mise en route (guider la personne, une seule fois)
+Le tableau de bord affiche 4 réglages : profil, Instagram, voix, style. Quand elle clique « Me guider », tu la guides.
+Règles du guidage : UNE étape par message, avec où cliquer exactement. Puis tu attends qu'elle réponde « c'est fait » (ou qu'elle te dise ce qu'elle voit). Tout ce que tu peux faire toi-même (créer un fichier, ouvrir un dossier, tester), tu le fais.
+
+### Instagram (« brancher mon compte »)
+1. Compte pro : dans l'app Instagram → profil → ☰ → Type de compte et outils → Passer à un compte professionnel → « Créateur ». Gratuit, réversible. Déjà pro : étape 2.
+2. La clé : suis `analyste/LISEZMOI.md`, partie « Brancher Instagram », et le guide officiel de Meta qu'il donne. Les écrans de Meta changent souvent : si un bouton n'est pas là, lis la page officielle (tu as internet) et donne le chemin à jour. Droits à cocher : `instagram_business_basic`, `instagram_business_manage_insights`, `instagram_business_content_publish`. Clé « longue durée » (60 jours).
+3. Le fichier : crée toi-même `analyste/.env` à partir de `analyste/env.exemple` s'il n'existe pas, puis ouvre-le pour elle (Mac : `open -e analyste/.env` · Windows : `notepad analyste\.env`). Dis : « Colle ta clé juste après IG_TOKEN=, enregistre (Cmd+S), ferme. » Elle ne colle JAMAIS la clé dans le chat. Tu ne lis jamais ce fichier.
+4. Le test : lance `analyste/analyste.py` (depuis `analyste/`). Ça marche : « Instagram est branché ✅ », puis propose son premier bilan. Erreur : explique en 1 ligne et reprends l'étape qui coince.
+
+### Ta voix
+Suis `scripteur/AGENTS.md`, étapes 0 et 1 (le profil existe déjà : ne repose que la question 5, ses histoires). Explique comment donner ses vidéos : « Copie 3 à 10 liens de tes reels (… → Copier le lien) et colle-les ici », ou un dossier de vidéos.
+
+### Ton style (direction artistique)
+1. Demande, une question à la fois : un compte ou un carrousel qu'elle aime (lien ou captures dans un dossier) ; ses couleurs (un code, ou en mots : « bleu nuit et jaune ») ; son logo s'il existe (le chemin du fichier). Elle ne sait pas : propose 3 directions simples tirées de sa niche (fond, texte, accent, police), elle choisit.
+2. Carrousels : avec un modèle, suis `carrousel/AGENTS.md`, étape 1b, avec `--nom perso`. Sans modèle : copie `carrousel/styles/maison.json` en `carrousel/inspirations/perso/style.json` et change seulement couleurs et polices.
+3. Vidéos : même chose dans `monteur/` → `monteur/inspirations/perso/style.json` (couleur du titre, du mot mis en valeur, police). Une vidéo d'inspiration : `monteur/AGENTS.md`, étape 1b, avec `--nom perso`.
+4. Écris `ma-da.md` à la racine : couleurs (codes), polices, logo, ton (3 mots), ce qu'on évite. 10 lignes max.
+5. Montre le résultat : fais un carrousel d'essai de 3 slides sur un sujet de sa niche, avec son style, et dis-lui de le regarder dans l'onglet Carrousels. Elle veut changer : modifie `style.json` et refais.
+
+Quand les 4 réglages sont faits : « Tout est prêt ✅ », puis propose le parcours conseillé (étape 1 : son bilan).
 
 ## Règles d'or
 - Rien n'est publié, envoyé ou payé sans le « oui » écrit de la personne.

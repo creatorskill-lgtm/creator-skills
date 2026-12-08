@@ -15,16 +15,20 @@ Marche sur **Mac et Windows**. Il te faut l'application ChatGPT, avec Codex (com
 > Installe Creator Skills dans ce dossier : suis https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/INSTALLER.md
 4. Quand Codex demande d'utiliser internet, clique sur **Autoriser**.
 
-Codex télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé dans ce dossier. Il te dit quand c'est prêt.
+Codex télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé dans ce dossier. À la fin, ton tableau de bord s'ouvre tout seul.
 
-Ensuite, pour travailler : ouvre ce dossier dans Codex et parle-lui. Pour voir tes résultats en images : double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows).
+## La première fois
+1. Le tableau de bord te pose 11 questions rapides (2 minutes) : tes agents savent qui tu es.
+2. Puis il affiche ta **mise en route** : ton Instagram, ta voix, ton style. Clique sur « Me guider » : ton équipe t'explique tout dans le chat, une étape à la fois.
+
+Les fois suivantes : double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows) dans ce dossier.
 
 ## Essayer (sans compte Instagram)
 Dans Codex, écris :
 > Fais-moi l'essai de chaque agent.
 
-## Brancher Instagram (1 heure, une seule fois)
-Suis `analyste/LISEZMOI.md`, partie 3. La même clé sert à L'Analyste et au Publieur.
+## Brancher Instagram (une seule fois)
+Dans le tableau de bord : Ta mise en route → Ton Instagram → « Me guider ». Le détail : `analyste/LISEZMOI.md`, partie 3. La même clé sert à L'Analyste et au Publieur.
 
 ## Utiliser
 Parle à Codex normalement :

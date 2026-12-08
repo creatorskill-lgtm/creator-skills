@@ -26,9 +26,15 @@ Parle ultra simple : 1 ligne courte par étape (« J'installe le moteur vidéo�
 - Il doit finir par « INSTALLATION TERMINÉE ». Sinon : lis l'erreur, corrige, relance (il reprend où il en était).
 - Mac seulement : `chmod +x *.command`
 
-## Étape 4 : dire que c'est prêt
-Écris exactement ceci (adapte « .command » en « .bat » sur Windows) :
+## Étape 4 : ouvrir le tableau de bord
+- Mac : `open tableau-de-bord.command` · Windows : `start "" tableau-de-bord.bat`
+- Ça ouvre une petite fenêtre (Terminal) qui fait tourner le tableau de bord, puis le navigateur s'ouvre dessus.
+- Codex te bloque : redemande avec l'autorisation, et dis « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. »
+
+## Étape 5 : dire que c'est prêt
+Écris exactement ceci (s'il ne s'est pas ouvert, remplace la 2e ligne par « Double-clique sur `tableau-de-bord.command` dans ce dossier. », en `.bat` sur Windows) :
 
 > C'est installé ✅
-> Pour voir ton tableau de bord : double-clique sur `tableau-de-bord.command` dans ce dossier.
-> Pour essayer tes 5 agents sans compte Instagram, écris-moi : **Fais-moi l'essai de chaque agent.**
+> Ton tableau de bord vient de s'ouvrir dans ton navigateur.
+> Réponds aux questions de bienvenue (2 minutes) : ensuite, ton équipe te guide pour brancher ton Instagram, apprendre ta voix et créer ton style.
+> Laisse la petite fenêtre du Terminal ouverte : c'est elle qui fait tourner ton tableau de bord.
