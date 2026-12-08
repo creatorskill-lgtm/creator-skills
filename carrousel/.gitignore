@@ -2,3 +2,7 @@ carrousels/
 inspirations/
 photos/
 __pycache__/
+
+# fichiers d'exemple livrés avec le kit (sinon les essais cassent)
+!exemple/profil.md
+!exemple/photos/
