@@ -18,6 +18,21 @@ Tu es le chef d'une équipe de 5 agents qui font le contenu Instagram d'un créa
 
 Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance ses scripts depuis son dossier.
 
+## Le Python du kit (important)
+- Le kit a son propre Python, dans `.venv` à la racine du kit. Partout où une consigne dit `python`, `python3` ou `py`, utilise-le :
+  Mac : `<dossier du kit>/.venv/bin/python` · Windows : `<dossier du kit>\.venv\Scripts\python.exe` (depuis le dossier d'un agent : `../.venv/bin/python`).
+- Il trouve tout seul ffmpeg et les outils des agents.
+- `.venv` n'existe pas, ou « il manque … » : l'installation n'est pas finie. Suis `INSTALLER.md` (étape 3), puis reprends.
+- « installe Creator Skills », « installe le kit » : suis `INSTALLER.md`.
+
+## Le tableau de bord
+- Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
+- Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
+- S'il n'est pas ouvert : dis à la personne de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
+- Ne touche pas à `tableau.py` ni à `tableau/`, sauf si la personne le demande.
+- La personne peut aussi te parler depuis le chat en bas du tableau de bord. Là, chaque demande est un tour : tu fais le travail jusqu'au bout, puis tu réponds. S'il te manque une info, termine par UNE question claire : sa réponse arrivera dans le même chat. La règle du « oui » avant de publier ne change pas.
+- Une vidéo déposée dans le tableau de bord arrive dans `monteur/videos/` : la demande te donne son chemin.
+
 ## Le parcours conseillé (une semaine de contenu)
 1. L'Analyste : bilan + calendrier des 14 prochains jours.
 2. Le Scripteur : les scripts des posts du calendrier, dans la voix de la personne.

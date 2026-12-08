@@ -1,0 +1,8 @@
+# Tous les outils des 5 agents (installer.py les met dans .venv)
+faster-whisper>=1.0
+av>=12,<17
+pillow>=10.0
+numpy>=1.24
+opencv-python-headless>=4.8
+yt-dlp>=2024.1
+gallery-dl>=1.26

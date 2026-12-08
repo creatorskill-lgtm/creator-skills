@@ -1,0 +1,410 @@
+"""Le tableau de bord de Creator Skills : ce que font tes 5 agents, en images, dans ton navigateur.
+
+Double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows).
+Ou : python tableau.py --ouvrir      (python3 sur Mac)
+Rien ne sort de ton ordinateur : la page tourne en local, sur http://localhost:8765.
+Essai automatique : python tableau.py --essai
+"""
+import json, mimetypes, os, re, shutil, socket, statistics, subprocess, sys, threading, time, webbrowser
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+ICI = Path(__file__).resolve().parent
+PAGE = ICI / "tableau" / "index.html"
+PORT = int(os.environ.get("CREATOR_SKILLS_PORT", "8765"))
+MEDIAS = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".m4v", ".ttf"}
+VIDEOS = {".mp4", ".mov", ".m4v"}
+
+
+def lire(p, defaut=""):
+    try: return Path(p).read_text(encoding="utf-8")
+    except Exception: return defaut
+
+
+def lire_json(p, defaut=None):
+    try: return json.loads(Path(p).read_text(encoding="utf-8"))
+    except Exception: return defaut
+
+
+def rel(p): return Path(p).resolve().relative_to(ICI).as_posix()
+
+
+def tableau_md(texte):
+    """Premier tableau Markdown d'un texte -> liste de dicts."""
+    lignes = [l.strip() for l in texte.splitlines() if l.strip().startswith("|")]
+    if len(lignes) < 2: return []
+    cases = lambda l: [c.strip() for c in l.strip("|").split("|")]
+    tete = cases(lignes[0])
+    return [dict(zip(tete, cases(l))) for l in lignes[2:]]
+
+
+def section_md(texte, titre):
+    m = re.search(rf"^##+ {re.escape(titre)}.*?$\n(.*?)(?=^##? |\Z)", texte, re.M | re.S)
+    return m.group(1).strip() if m else ""
+
+
+def puces(texte): return [l.strip()[2:].strip() for l in texte.splitlines() if l.strip().startswith("- ")]
+
+
+# ------------------------------------------------------------------ ce que chaque agent a produit
+def analyste():
+    d = ICI / "analyste"
+    donnees = lire_json(d / "donnees.json", {}) or {}
+    posts = [p for p in donnees.get("posts", []) if isinstance(p, dict)]
+    vues = [p["views"] for p in posts if isinstance(p.get("views"), (int, float))]
+    mediane = statistics.median(vues) if vues else None
+    for p in posts:
+        p["x"] = round(p["views"] / mediane, 2) if mediane and isinstance(p.get("views"), (int, float)) else None
+        p["image"] = p.get("thumbnail_url") or (p.get("media_url") if p.get("type") == "IMAGE" else None)
+    posts.sort(key=lambda p: p.get("timestamp") or "", reverse=True)
+    rapport = lire(d / "rapport.md")
+    bilan = puces(re.split(r"\n\s*\n", section_md(rapport, "Bilan"))[0])  # le premier bloc de puces = le bilan écrit
+    moments = section_md(rapport, "Meilleurs moments")
+    cal = lire(d / "calendrier.md")
+    mesure = [l for l in cal.splitlines() if l.strip() and not l.strip().startswith("|")]
+    return {"profil": donnees.get("profil") or {}, "posts": posts, "mediane": mediane, "bilan": bilan,
+            "moments": puces(moments), "calendrier": tableau_md(cal), "mesure": mesure[-1] if mesure else "",
+            "a_rapport": bool(rapport), "a_profil": (d / "profil.md").exists()}
+
+
+def scripteur():
+    d = ICI / "scripteur"
+    scripts = []
+    for f in sorted((d / "scripts").glob("*.md"), reverse=True):
+        t = lire(f)
+        titre = next((l[2:].strip() for l in t.splitlines() if l.startswith("# ")), f.stem)
+        corps = section_md(t, "Script")
+        juge = lire(f.with_suffix(".juge.txt"))
+        note = re.search(r"(\d+(?:[.,]\d)?)\s*/\s*10", juge)
+        scripts.append({"fichier": rel(f), "titre": titre, "date": f.stem[:10] if re.match(r"\d{4}-\d\d-\d\d", f.stem) else "",
+                        "script": corps, "accroches": [re.sub(r"^\d+\.\s*", "", l) for l in section_md(t, "Autres accroches").splitlines() if l.strip()],
+                        "source": section_md(t, "D'où vient le sujet"), "note": note.group(1) if note else None,
+                        "mots": len(corps.split())})
+    return {"scripts": scripts, "voix": lire(d / "voix.md"), "a_profil": (d / "profil.md").exists()}
+
+
+def monteur():
+    d = ICI / "monteur" / "clips"
+    clips = []
+    for c in sorted([x for x in d.glob("*") if x.is_dir()], key=lambda x: x.stat().st_mtime, reverse=True) if d.exists() else []:
+        final = c / "final.mp4"
+        m = lire_json(c / "montage.json", {}) or {}
+        titre = re.sub(r"\*\*|\|", " ", m.get("titre") or c.name).replace("  ", " ").strip()
+        lignes = [l[0] if isinstance(l, list) else str(l) for l in m.get("lignes", [])]
+        clips.append({"nom": c.name, "video": rel(final) if final.exists() else None,
+                      "apercu": rel(c / "apercu.jpg") if (c / "apercu.jpg").exists() else None, "titre": titre,
+                      "sous_titres": " ".join(lignes), "reprises": m.get("reprises", []),
+                      "duree": round(m["fin"] - m["debut"], 1) if isinstance(m.get("fin"), (int, float)) and isinstance(m.get("debut"), (int, float)) else None,
+                      "date": datetime.fromtimestamp(c.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
+                      "pret": final.exists()})
+    return {"clips": clips}
+
+
+def carrousel():
+    d = ICI / "carrousel" / "carrousels"
+    out = []
+    for c in sorted([x for x in d.glob("*") if x.is_dir()], key=lambda x: x.stat().st_mtime, reverse=True) if d.exists() else []:
+        slides = [rel(s) for s in sorted(c.glob("slide-*.png"))]
+        if not slides: continue
+        plan = lire_json(c / "plan.json", {}) or {}
+        premiere = (plan.get("slides") or [{}])[0]
+        out.append({"nom": c.name, "slides": slides, "legende": lire(c / "legende.txt").strip(),
+                    "titre": premiere.get("titre") or c.name, "auteur": (plan.get("auteur") or {}).get("nom", ""),
+                    "date": datetime.fromtimestamp(c.stat().st_mtime).strftime("%Y-%m-%d %H:%M")})
+    return {"carrousels": out}
+
+
+def publieur():
+    d = ICI / "publieur"
+    pubs = tableau_md(lire(d / "publications.md"))
+    return {"legende": lire(d / "legende.txt"), "publications": pubs[::-1], "cle": (d / ".env").exists() and "IG_TOKEN" in lire(d / ".env")}
+
+
+def etat():
+    return {"analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
+            "publieur": publieur(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+
+
+def version():
+    """Change dès qu'un agent écrit un résultat : la page se met à jour toute seule."""
+    v = 0.0
+    for sous in ["analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
+        p = ICI / sous
+        if not p.exists(): continue
+        fichiers = [p] if p.is_file() else [p] + [x for x in p.rglob("*") if "calques" not in x.parts and "__pycache__" not in x.parts]
+        for f in fichiers:
+            try: v = max(v, f.stat().st_mtime)
+            except OSError: pass
+    return str(int(v * 1000))
+
+
+# ------------------------------------------------------------------ la conversation avec ton équipe (Codex)
+# Le chat en bas de la page lance Codex tout seul (`codex exec`), dans ce dossier, avec les mêmes
+# réglages d'internet et d'écriture que le kit demande : il peut écrire dans le dossier et aller sur internet.
+# La demande passe par l'entrée standard, jamais par une ligne de commande.
+REGLAGES_CODEX = ["-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true",
+                  "-c", "model_reasoning_effort=high", "--skip-git-repo-check", "--json"]
+ETAPES = [("analyste", "L'Analyste lit tes chiffres"), ("transcrire", "Le Scripteur écoute tes vidéos"), ("voix.py", "Le Scripteur apprend ta voix"),
+          ("viraux", "Le Scripteur cherche des vidéos qui marchent"), ("relire", "Le Scripteur relit le script"), ("verifier", "Contrôle du résultat"),
+          ("scripteur", "Le Scripteur écrit"), ("inspiration", "Lecture de la vidéo d'inspiration"), ("trouver-moments", "Le Monteur cherche les meilleurs moments"),
+          ("monter", "Le Monteur monte ta vidéo"), ("ffmpeg", "Le Monteur monte ta vidéo"), ("carrousel", "Le Carrousel dessine tes slides"),
+          ("publier", "Le Publieur prépare la publication"), ("curl", "Recherche sur internet"), ("yt-dlp", "Téléchargement de la vidéo")]
+
+
+def codex_cmd():
+    perso = os.environ.get("CREATOR_SKILLS_CODEX")  # pour les essais
+    if perso: return [sys.executable, perso] if perso.endswith(".py") else [perso]
+    c = shutil.which("codex")
+    if c: return [c]
+    # sinon, le Codex livré avec l'application ChatGPT (Mac)
+    for app in [Path("/Applications/ChatGPT.app"), Path.home() / "Applications" / "ChatGPT.app"]:
+        c = app / "Contents" / "Resources" / "codex-cli" / "bin" / "codex"
+        if c.is_file() and os.access(c, os.X_OK): return [str(c)]
+    return None
+
+
+def etape_lisible(item):
+    t = item.get("type") or ""
+    if t in ("command_execution", "exec_command", "local_shell_call"):
+        cmd = str(item.get("command") or "").lower()
+        for cle, texte in ETAPES:
+            if cle in cmd: return texte + "…"
+        return "Ton équipe travaille…"
+    if t in ("file_change", "patch_apply"):
+        noms = [Path(str(c.get("path", ""))).name for c in item.get("changes") or [] if isinstance(c, dict)]
+        return ("Enregistré : " + ", ".join(n for n in noms if n)) if any(noms) else "Fichier enregistré"
+    if t == "web_search": return "Recherche sur internet…"
+    return None
+
+
+class Conversation:
+    def __init__(self):
+        self.verrou = threading.Lock(); self.proc = None; self.reset()
+
+    def reset(self):
+        self.messages, self.fil, self.en_cours, self.n = [], None, False, 0
+
+    def ajouter(self, qui, texte):
+        with self.verrou:
+            # une étape remplace l'étape précédente si rien ne s'est passé entre les deux
+            if qui == "etape" and self.messages and self.messages[-1]["qui"] == "etape":
+                if self.messages[-1]["texte"] == texte: return
+            self.n += 1; self.messages.append({"id": self.n, "qui": qui, "texte": texte})
+
+    def etat(self):
+        with self.verrou: return {"messages": list(self.messages), "en_cours": self.en_cours, "fil": bool(self.fil)}
+
+    def lancer(self, texte):
+        cmd = codex_cmd()
+        with self.verrou:
+            if self.en_cours: return "occupe"
+            self.en_cours = True
+        self.ajouter("moi", texte)
+        if not cmd:
+            self.ajouter("erreur", "Codex est introuvable sur cet ordinateur. Installe l'application ChatGPT (chatgpt.com/download), connecte-toi dans Codex, puis réessaie.")
+            self.en_cours = False; return "ok"
+        threading.Thread(target=self._tourner, args=(cmd, texte), daemon=True).start()
+        return "ok"
+
+    def _tourner(self, cmd, texte, reprise=True):
+        fil = self.fil if reprise else None
+        args = cmd + ["exec"] + REGLAGES_CODEX + (["resume", fil] if fil else []) + ["-"]
+        if not fil and reprise is False and self.messages:
+            # la reprise a échoué : on redonne le fil de la conversation
+            avant = [m for m in self.messages if m["qui"] in ("moi", "equipe")][:-1][-6:]
+            texte = "Suite de notre conversation :\n" + "\n".join(("Moi : " if m["qui"] == "moi" else "Toi : ") + m["texte"][:1500] for m in avant) + "\n\nMa nouvelle demande : " + texte
+        self.ajouter("etape", "Ton équipe lit ta demande…")
+        repondu, erreurs = False, []
+        try:
+            self.proc = subprocess.Popen(args, cwd=ICI, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                         text=True, encoding="utf-8", errors="replace", creationflags=0x08000000 if os.name == "nt" else 0)
+            threading.Thread(target=lambda: erreurs.extend(self.proc.stderr.read().splitlines()[-8:]), daemon=True).start()
+            self.proc.stdin.write(texte); self.proc.stdin.close()
+            for ligne in self.proc.stdout:
+                ligne = ligne.strip()
+                if not ligne: continue
+                try: ev = json.loads(ligne)
+                except ValueError: continue
+                if "msg" in ev and isinstance(ev["msg"], dict):  # ancien format de Codex
+                    m = ev["msg"]; ev = {"type": "item.completed", "item": {"type": m.get("type"), "text": m.get("message"), "command": " ".join(m.get("command") or []) if isinstance(m.get("command"), list) else m.get("command")}}
+                    if m.get("session_id"): self.fil = m["session_id"]
+                t = ev.get("type", "")
+                if t == "thread.started" and re.fullmatch(r"[\w-]{6,80}", str(ev.get("thread_id", ""))): self.fil = ev["thread_id"]
+                elif t in ("item.started", "item.completed", "item.updated"):
+                    item = ev.get("item") or {}
+                    if item.get("type") in ("agent_message", "assistant_message") and t == "item.completed" and item.get("text"):
+                        self.ajouter("equipe", item["text"].strip()); repondu = True
+                    elif t == "item.started" or item.get("type") in ("file_change", "patch_apply"):
+                        e = etape_lisible(item)
+                        if e: self.ajouter("etape", e)
+                elif t in ("turn.failed", "error"):
+                    msg = (ev.get("error") or {}).get("message") if isinstance(ev.get("error"), dict) else ev.get("message")
+                    if msg: erreurs.append(str(msg))
+            code = self.proc.wait()
+            if code and fil and not repondu and reprise:  # la reprise n'est pas acceptée : on repart avec le contexte
+                self.fil = None; return self._tourner(cmd, texte, reprise=False)
+            if not repondu:
+                detail = " ".join(erreurs)[-400:]
+                if "login" in detail.lower() or "auth" in detail.lower():
+                    self.ajouter("erreur", "Codex n'est pas connecté à ton compte ChatGPT. Ouvre l'application ChatGPT, va dans Codex et connecte-toi, puis réessaie.")
+                elif self.arrete:
+                    self.ajouter("erreur", "Arrêté.")
+                else:
+                    self.ajouter("erreur", "Ton équipe n'a pas pu répondre." + (f" Détail : {detail}" if detail else ""))
+        except Exception as e:
+            self.ajouter("erreur", f"Impossible de lancer Codex : {e}")
+        finally:
+            self.arrete = False
+            with self.verrou: self.en_cours = False; self.proc = None
+
+    arrete = False
+
+    def arreter(self):
+        p = self.proc
+        if p and p.poll() is None:
+            self.arrete = True; p.terminate()
+
+
+EQUIPE = Conversation()
+
+
+# ------------------------------------------------------------------ le serveur (local seulement)
+class Page(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def hote_ok(self):  # bloque les sites qui essaient de parler à ta page locale
+        h = (self.headers.get("Host") or "").split(":")[0]
+        return h in ("localhost", "127.0.0.1")
+
+    def envoyer(self, code, corps, type_="application/json; charset=utf-8"):
+        if isinstance(corps, (dict, list)): corps = json.dumps(corps, ensure_ascii=False).encode()
+        elif isinstance(corps, str): corps = corps.encode()
+        self.send_response(code); self.send_header("Content-Type", type_); self.send_header("Content-Length", str(len(corps)))
+        self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(corps)
+
+    def do_GET(self):
+        if not self.hote_ok(): return self.envoyer(403, {"erreur": "interdit"})
+        chemin = unquote(urlparse(self.path).path)
+        if chemin in ("/", "/index.html"): return self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if chemin == "/api/etat": return self.envoyer(200, etat())
+        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours})
+        if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
+        if chemin.startswith("/f/"): return self.fichier(chemin[3:])
+        self.envoyer(404, {"erreur": "introuvable"})
+
+    def do_POST(self):
+        origine = self.headers.get("Origin", "")
+        route = urlparse(self.path).path
+        if not self.hote_ok() or urlparse(origine).hostname not in ("localhost", "127.0.0.1"):
+            return self.envoyer(403, {"erreur": "interdit"})
+        if route == "/api/video": return self.recevoir_video()
+        if "json" not in (self.headers.get("Content-Type") or ""): return self.envoyer(403, {"erreur": "interdit"})
+        try: corps = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 20000)) or b"{}")
+        except Exception as e: return self.envoyer(400, {"erreur": str(e)})
+        if route == "/api/legende":
+            (ICI / "publieur" / "legende.txt").write_text(str(corps.get("texte", "")).replace("\r\n", "\n"), encoding="utf-8")
+            return self.envoyer(200, {"ok": True})
+        if route == "/api/demander":
+            texte = str(corps.get("texte", "")).strip()[:8000]
+            if not texte: return self.envoyer(400, {"erreur": "demande vide"})
+            r = EQUIPE.lancer(texte)
+            return self.envoyer(409 if r == "occupe" else 200, {"ok": r == "ok", "erreur": "Ton équipe est déjà en train de travailler." if r == "occupe" else None})
+        if route == "/api/arreter": EQUIPE.arreter(); return self.envoyer(200, {"ok": True})
+        if route == "/api/nouvelle":
+            if EQUIPE.en_cours: return self.envoyer(409, {"erreur": "Attends la fin, ou arrête d'abord."})
+            EQUIPE.reset(); return self.envoyer(200, {"ok": True})
+        self.envoyer(404, {"erreur": "introuvable"})
+
+    def recevoir_video(self):
+        """La vidéo déposée dans la page part dans monteur/videos/ (Codex ne voit pas ton navigateur)."""
+        if self.headers.get("X-Creator-Skills") != "1": return self.envoyer(403, {"erreur": "interdit"})
+        nom = Path(unquote(self.headers.get("X-Nom", "video.mp4"))).name
+        base, ext = os.path.splitext(nom)
+        if ext.lower() not in VIDEOS: return self.envoyer(400, {"erreur": "Formats acceptés : mp4, mov, m4v."})
+        base = re.sub(r"[^\w-]+", "-", base).strip("-")[:60] or "video"
+        dossier = ICI / "monteur" / "videos"; dossier.mkdir(parents=True, exist_ok=True)
+        cible, k = dossier / f"{base}{ext.lower()}", 2
+        while cible.exists(): cible = dossier / f"{base}-{k}{ext.lower()}"; k += 1
+        reste = int(self.headers.get("Content-Length", 0))
+        if reste <= 0 or reste > 8 << 30: return self.envoyer(400, {"erreur": "Vidéo vide ou trop lourde (8 Go maximum)."})
+        try:
+            with open(cible, "wb") as h:
+                while reste > 0:
+                    bloc = self.rfile.read(min(1 << 20, reste))
+                    if not bloc: break
+                    h.write(bloc); reste -= len(bloc)
+            if reste: raise IOError("envoi interrompu")
+        except Exception as e:
+            cible.unlink(missing_ok=True); return self.envoyer(400, {"erreur": str(e)})
+        self.envoyer(200, {"ok": True, "chemin": rel(cible)})
+
+    def fichier(self, chemin):
+        f = (ICI / chemin).resolve()
+        if ICI not in f.parents or f.suffix.lower() not in MEDIAS or any(p.startswith(".") for p in f.relative_to(ICI).parts) or not f.is_file():
+            return self.envoyer(404, {"erreur": "introuvable"})
+        taille = f.stat().st_size
+        type_ = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        debut, fin = 0, taille - 1
+        plage = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+        if plage and (plage.group(1) or plage.group(2)):  # Safari lit les vidéos par morceaux
+            if plage.group(1): debut = int(plage.group(1)); fin = int(plage.group(2)) if plage.group(2) else fin
+            else: debut = max(0, taille - int(plage.group(2)))
+            fin = min(fin, taille - 1)
+            self.send_response(206); self.send_header("Content-Range", f"bytes {debut}-{fin}/{taille}")
+        else:
+            self.send_response(200)
+        self.send_header("Content-Type", type_); self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(fin - debut + 1)); self.send_header("Cache-Control", "no-cache"); self.end_headers()
+        try:
+            with open(f, "rb") as h:
+                h.seek(debut); reste = fin - debut + 1
+                while reste > 0:
+                    bloc = h.read(min(1 << 20, reste))
+                    if not bloc: break
+                    self.wfile.write(bloc); reste -= len(bloc)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def deja_lance():
+    try:
+        with socket.create_connection(("127.0.0.1", PORT), timeout=0.5): return True
+    except OSError: return False
+
+
+def main():
+    url = f"http://localhost:{PORT}"
+    if "--essai" in sys.argv:
+        e = etat()
+        print("Tableau de bord : essai")
+        print(f"- Analyste : {len(e['analyste']['posts'])} posts, {len(e['analyste']['calendrier'])} posts au calendrier")
+        print(f"- Scripteur : {len(e['scripteur']['scripts'])} scripts")
+        print(f"- Monteur : {len(e['monteur']['clips'])} vidéos")
+        print(f"- Carrousel : {len(e['carrousel']['carrousels'])} carrousels")
+        print(f"- Publieur : {len(e['publieur']['publications'])} publications")
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), Page)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        from urllib.request import urlopen, Request
+        base = f"http://localhost:{srv.server_address[1]}"
+        assert b"Creator Skills" in urlopen(base + "/").read()
+        assert json.loads(urlopen(base + "/api/etat").read())["version"]
+        try: urlopen(Request(base + "/f/publieur/.env")); raise SystemExit("ERREUR : fichier secret servi")
+        except Exception as err:
+            if isinstance(err, SystemExit): raise
+        srv.shutdown(); print("OK : le tableau de bord répond.")
+        return
+    if deja_lance():
+        print(f"Le tableau de bord tourne déjà : {url}")
+        if "--ouvrir" in sys.argv: webbrowser.open(url)
+        return
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
+    print(f"Tableau de bord ouvert : {url}\nLaisse cette fenêtre ouverte. Pour l'arrêter : ferme-la.")
+    if "--ouvrir" in sys.argv: threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try: srv.serve_forever()
+    except KeyboardInterrupt: pass
+
+
+if __name__ == "__main__":
+    main()

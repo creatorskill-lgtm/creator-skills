@@ -6,18 +6,18 @@
 4. **Le Carrousel** : fait tes carrousels Instagram dans le style d'un carrousel que tu aimes, avec tes vraies photos.
 5. **Le Publieur** : écrit la description, choisit la bonne heure, publie sur Instagram après ton « oui ».
 
-Marche sur **Mac et Windows**. Il te faut ChatGPT (gratuit ou payant). Tous les outils derrière sont **gratuits**.
+Marche sur **Mac et Windows**. Il te faut l'application ChatGPT, avec Codex (compte gratuit ou payant). Tous les outils derrière sont **gratuits**.
 
-## Installer (15 minutes, une seule fois)
-- **Mac** : double-clique `installer-mac.command`.
-- **Windows** : double-clique `installer-windows.bat`.
+## Installer (une seule fois, 10 minutes, sans mot de passe)
+1. Installe l'application **ChatGPT** (chatgpt.com/download), connecte-toi, puis ouvre **Codex**.
+2. Crée un dossier vide « Creator Skills » (dans Documents, par exemple) et ouvre-le dans Codex.
+3. Colle ce message dans Codex, puis Entrée :
+> Installe Creator Skills dans ce dossier : suis https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/INSTALLER.md
+4. Quand Codex demande d'utiliser internet, clique sur **Autoriser**.
 
-Ça installe tout seul : Python, Node, ffmpeg (le moteur vidéo) et Codex (ChatGPT qui travaille dans un dossier de ton ordi).
+Codex télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé dans ce dossier. Il te dit quand c'est prêt.
 
-À la fin, pour ouvrir Creator Skills :
-- **Mac** : double-clique `ouvrir-creator-skills.command`.
-- **Windows** : double-clique `ouvrir-creator-skills.bat`.
-La 1re fois, choisis « Sign in with ChatGPT ». Passe toujours par ce fichier : il autorise internet (sinon Instagram et les liens vidéo ne marchent pas).
+Ensuite, pour travailler : ouvre ce dossier dans Codex et parle-lui. Pour voir tes résultats en images : double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows).
 
 ## Essayer (sans compte Instagram)
 Dans Codex, écris :
@@ -35,6 +35,15 @@ Parle à Codex normalement :
 > Prépare la publication de ce reel.
 
 Règle de base : Codex prépare, toi tu décides. Rien n'est publié sans ton « oui ».
+
+## Le tableau de bord
+Tes résultats en images : ton bilan Instagram, ton calendrier, tes scripts (avec un mode prompteur pour te filmer), tes vidéos montées, tes carrousels et ta publication.
+- Il s'ouvre tout seul dans ton navigateur quand tu lances Creator Skills.
+- Sinon : double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows).
+- Il se met à jour dès qu'un agent termine.
+- Chaque bouton envoie la demande à ton équipe dans le chat en bas de la page : tu n'as rien à copier. Tu peux aussi y écrire ce que tu veux.
+- Pour monter une vidéo : dépose-la dans l'onglet Montages.
+- Tout reste sur ton ordinateur (adresse : http://localhost:8765).
 
 ## Licence
 Creator Skills est visible ici pour simplifier l'installation, mais son usage est réservé aux acheteurs : voir `LICENCE.md`. Les éléments d'autres auteurs (polices, outils) sont listés dans `TIERS.md`.

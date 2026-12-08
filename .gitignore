@@ -5,3 +5,5 @@ installe.txt
 **/calendrier.md
 **/profil.md
 __pycache__/
+monteur/videos/
+.venv/

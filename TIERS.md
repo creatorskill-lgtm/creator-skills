@@ -22,7 +22,8 @@ Ils sont téléchargés depuis leurs sources officielles, sous leur licence :
 | Node.js | fait tourner Codex | MIT |
 | Codex CLI (OpenAI) | ChatGPT qui travaille dans un dossier | Apache 2.0 ; l'usage de ChatGPT suit les conditions d'OpenAI |
 | FFmpeg | lit et fabrique les vidéos | LGPL 2.1+ / GPL selon la version installée |
-| Homebrew (Mac) / winget (Windows) | installe les outils | BSD 2 clauses / MIT |
+| uv (Astral) | installe Python dans le kit, sans mot de passe | MIT / Apache 2.0 |
+| static-ffmpeg | télécharge ffmpeg dans le kit | MIT (ffmpeg : LGPL / GPL) |
 | faster-whisper, CTranslate2 | transcription sur ton ordi | MIT |
 | Modèles Whisper (téléchargés au 1er usage) | reconnaissance de la voix | MIT |
 | PyAV | lecture du son | BSD 3 clauses |
