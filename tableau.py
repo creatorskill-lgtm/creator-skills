@@ -160,7 +160,7 @@ def mise_en_route():
 
 
 def etat():
-    return {"bloque": DANS_CODEX, "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
+    return {"bloque": DANS_CODEX, "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
             "publieur": publieur(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
@@ -313,6 +313,60 @@ class Conversation:
 EQUIPE = Conversation()
 
 
+# ------------------------------------------------------------------ les mises à jour du kit
+class MiseAJour:
+    """Regarde (toutes les 6 h) s'il existe une version plus récente du kit sur GitHub."""
+    def __init__(self):
+        self.en_ligne, self.en_cours = None, False
+        self.depart = self.stamp()
+
+    @staticmethod
+    def stamp():
+        try: return (ICI / "tableau.py").stat().st_mtime
+        except OSError: return 0
+
+    def module(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("mise_a_jour", ICI / "mise_a_jour.py")
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+    def etat(self):
+        try:
+            m = self.module(); loc = m.version_locale()
+            dispo = bool(self.en_ligne) and m.cle(self.en_ligne) > m.cle(loc)
+        except Exception: loc, dispo = None, False
+        return {"locale": loc, "en_ligne": self.en_ligne, "dispo": dispo, "en_cours": self.en_cours}
+
+    def surveiller(self):
+        dernier = 0
+        while True:
+            if time.time() - dernier > 6 * 3600:
+                try: self.en_ligne = self.module().version_en_ligne(); dernier = time.time()
+                except Exception: dernier = time.time() - 5 * 3600  # pas d'internet : on réessaie dans 1 h
+            # tableau.py a changé (mise à jour) : on se relance tout seul, quand personne ne travaille
+            if self.stamp() != self.depart and not self.en_cours and not EQUIPE.en_cours:
+                time.sleep(1.5)
+                args = [a for a in sys.argv if a != "--ouvrir"]
+                os.execv(sys.executable, [sys.executable] + args)
+            time.sleep(2)
+
+    def lancer(self):
+        if self.en_cours or EQUIPE.en_cours: return {"ok": False, "erreur": "Attends que ton équipe ait fini, puis réessaie."}
+        self.en_cours = True
+        try:
+            r = subprocess.run([sys.executable, str(ICI / "mise_a_jour.py"), "--json"], cwd=ICI, env=ENV_PROPRE,
+                               capture_output=True, text=True, encoding="utf-8", timeout=900)
+            try: res = json.loads(r.stdout.strip().splitlines()[-1])
+            except Exception: res = {"ok": False, "erreur": (r.stderr or r.stdout or "réponse vide").strip()[-400:]}
+            res["relance"] = self.stamp() != self.depart
+            return res
+        except Exception as e: return {"ok": False, "erreur": str(e)}
+        finally: self.en_cours = False
+
+
+MAJ = MiseAJour()
+
+
 # ------------------------------------------------------------------ le serveur (local seulement)
 class Page(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -332,7 +386,7 @@ class Page(BaseHTTPRequestHandler):
         chemin = unquote(urlparse(self.path).path)
         if chemin in ("/", "/index.html"): return self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if chemin == "/api/etat": return self.envoyer(200, etat())
-        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "bloque": DANS_CODEX})
+        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "bloque": DANS_CODEX, "maj": MAJ.en_ligne})
         if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
         if chemin.startswith("/f/"): return self.fichier(chemin[3:])
         self.envoyer(404, {"erreur": "introuvable"})
@@ -357,6 +411,8 @@ class Page(BaseHTTPRequestHandler):
             if not texte: return self.envoyer(400, {"erreur": "demande vide"})
             r = EQUIPE.lancer(texte)
             return self.envoyer(409 if r == "occupe" else 200, {"ok": r == "ok", "erreur": "Ton équipe est déjà en train de travailler." if r == "occupe" else None})
+        if route == "/api/maj":
+            r = MAJ.lancer(); return self.envoyer(200 if r.get("ok") else 500, r)
         if route == "/api/arreter": EQUIPE.arreter(); return self.envoyer(200, {"ok": True})
         if route == "/api/nouvelle":
             if EQUIPE.en_cours: return self.envoyer(409, {"erreur": "Attends la fin, ou arrête d'abord."})
@@ -457,6 +513,7 @@ def main():
         if "--ouvrir" in sys.argv: webbrowser.open(url)
         return
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
+    threading.Thread(target=MAJ.surveiller, daemon=True).start()
     print(f"Tableau de bord ouvert : {url}\nLaisse cette fenêtre ouverte. Pour l'arrêter : ferme-la.")
     if "--ouvrir" in sys.argv: threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()

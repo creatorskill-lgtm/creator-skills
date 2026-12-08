@@ -1,0 +1,7 @@
+# Les nouveautés de Creator Skills
+
+Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
+
+## 2026.12.08
+- Écris « ouvre le tableau de bord » à Codex pour l'ouvrir, sans chercher de fichier.
+- Le kit se met à jour en un clic, sans toucher à tes fichiers.

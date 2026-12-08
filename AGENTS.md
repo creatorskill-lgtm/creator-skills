@@ -36,6 +36,13 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - La personne peut aussi te parler depuis le chat en bas du tableau de bord. Là, chaque demande est un tour : tu fais le travail jusqu'au bout, puis tu réponds. S'il te manque une info, termine par UNE question claire : sa réponse arrivera dans le même chat. La règle du « oui » avant de publier ne change pas.
 - Une vidéo déposée dans le tableau de bord arrive dans `monteur/videos/` : la demande te donne son chemin.
 
+## Mettre à jour le kit
+- « mets à jour le kit », « mise à jour », « il y a du nouveau ? » : lance `.venv/bin/python mise_a_jour.py` (Windows : `.venv\Scripts\python.exe mise_a_jour.py`). Il a besoin d'internet : si Codex demande l'autorisation, dis « Clique sur Autoriser, c'est pour télécharger la mise à jour. »
+- Juste vérifier sans rien changer : `.venv/bin/python mise_a_jour.py --verifier`.
+- Il remplace seulement le code du kit (agents, tableau de bord, consignes). Il ne touche JAMAIS aux fichiers de la personne (profil, `.env`, voix, style, inspirations, vidéos, scripts, carrousels, publications) et ne supprime rien. Ne fais jamais la mise à jour à la main (pas de zip, pas de copie toi-même) : toujours ce script.
+- Après : dis en 2 ou 3 lignes ce qui est nouveau (le script l'affiche), et que le tableau de bord se relance tout seul (recharger la page s'il le faut). Relis ensuite ce fichier `AGENTS.md` : il a peut-être changé.
+- Le tableau de bord affiche aussi un bandeau « Une mise à jour est disponible » avec un bouton : ça fait la même chose.
+
 ## Le parcours conseillé (une semaine de contenu)
 1. L'Analyste : bilan + calendrier des 14 prochains jours.
 2. Le Scripteur : les scripts des posts du calendrier, dans la voix de la personne.

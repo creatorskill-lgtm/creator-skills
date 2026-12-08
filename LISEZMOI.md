@@ -40,6 +40,9 @@ Parle à Codex normalement :
 
 Règle de base : Codex prépare, toi tu décides. Rien n'est publié sans ton « oui ».
 
+## Les mises à jour
+Quand une nouveauté sort, ton tableau de bord affiche « Une mise à jour du kit est disponible » : clique « Mettre à jour ». Ou écris à Codex « mets à jour le kit ». Tes fichiers à toi (profil, clé Instagram, voix, style, vidéos, scripts, carrousels) ne bougent jamais. Ce qui change : `NOUVEAUTES.md`.
+
 ## Le tableau de bord
 Tes résultats en images : ton bilan Instagram, ton calendrier, tes scripts (avec un mode prompteur pour te filmer), tes vidéos montées, tes carrousels et ta publication.
 - Il s'ouvre tout seul dans ton navigateur quand tu lances Creator Skills.
