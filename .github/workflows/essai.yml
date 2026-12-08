@@ -1,0 +1,57 @@
+# Essai automatique de Creator Skills sur Windows et Mac (gratuit pour un repo public).
+# Lancé à chaque envoi sur main, ou à la main depuis l'onglet « Actions » de GitHub.
+name: Essai Windows et Mac
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Installer les briques
+        run: for r in */requirements.txt; do python -m pip install -q -r "$r"; done
+      - name: Installateur Windows lisible par PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $e = $null; [System.Management.Automation.Language.Parser]::ParseFile("$PWD\installer-windows.ps1", [ref]$null, [ref]$e) | Out-Null
+          if ($e.Count) { $e; exit 1 }
+      - name: Analyste (données d'exemple)
+        working-directory: analyste
+        run: python analyste.py --demo
+      - name: Scripteur (voix, viraux, transcription d'exemple)
+        working-directory: scripteur
+        run: |
+          python voix.py --demo
+          python viraux.py --demo
+          python transcrire.py --demo
+          test -f exemple/profil.md
+      - name: Monteur (vidéo d'exemple, rendu complet + contrôle)
+        working-directory: monteur
+        run: |
+          python monter.py exemple/extrait-masterclass.mp4 --preparer --nom essai --titre "Essai **automatique** | du **Monteur**"
+          python monter.py --clip clips/essai
+          test -f clips/essai/final.mp4
+      - name: Carrousel (inspiration d'exemple)
+        working-directory: carrousel
+        run: |
+          python inspiration.py exemple/inspiration --nom exemple-tweet
+          test -f exemple/photos/facture.jpg
+      - name: Publieur (essai sans publier, sur le reel monté)
+        working-directory: publieur
+        run: |
+          printf "Essai automatique.\n" > legende.txt
+          python publier.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt
