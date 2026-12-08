@@ -22,12 +22,13 @@ Ne pose aucune question. Tout est dans `exemple/` :
 - « il manque Pillow » : l'installation n'est pas finie. Suis `../INSTALLER.md`, étape 3, puis réessaie.
 
 ## Étape 1 : le modèle d'abord (toujours, avant d'écrire une ligne)
+Sa direction artistique existe (`inspirations/perso/style.json`, faite à la mise en route) : prends-la par défaut (`"style": "inspirations/perso/style.json"`) sans demander de modèle, sauf si elle en donne un. Lis aussi `../ma-da.md` s'il existe.
 Demande : « Montre-moi un carrousel que tu aimes : son lien Instagram, ou une capture d'écran de chaque slide (mets-les dans un dossier et donne-moi le dossier). Pas de modèle ? Réponds « aucun » : je prends le style maison. »
 - Un lien ou des captures : étape 1b.
 - « aucun » (et seulement là) : style maison (`styles/maison.json`). Tu ne mets pas de `"style"` dans `plan.json`.
 Ensuite, une question à la fois, seulement ce qui manque :
 1. Le sujet : une idée, un script (texte collé ou fichier, ex. `../scripteur/scripts/…`) ou un reel (fichier ou lien : `python ../scripteur/transcrire.py <lien ou fichier>`, gratuit, sur l'ordi).
-2. Son prénom + nom affiché et son @ (lis d'abord `../scripteur/profil.md` et `../analyste/profil.md` s'ils existent).
+2. Son prénom + nom affiché et son @ (lis d'abord `../profil.md`, `../scripteur/profil.md` et `../analyste/profil.md` s'ils existent).
 3. Si le modèle a des photos : « Tu as des photos de toi pour ce sujet ? Mets-les dans le dossier `photos/`. » Pas de photo : le carrousel se fait sans, tu le dis en 1 ligne.
 
 ## Étape 1b : reproduire le style du modèle
