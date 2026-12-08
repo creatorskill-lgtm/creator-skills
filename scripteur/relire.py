@@ -94,7 +94,7 @@ def main():
         sys.exit(2)
     sortie = Path(tempfile.gettempdir()) / f"relire-{os.getpid()}.txt"
     cmd = [codex, "exec", "--skip-git-repo-check", "--ephemeral", "-s", "read-only",
-           "-c", "model_reasoning_effort=high", "-o", str(sortie), prompt]
+           "-c", "model_reasoning_effort=high", "-o", str(sortie), "-"]  # consigne par stdin : sur Windows, codex.cmd coupe les arguments à la 1re ligne
     if os.environ.get("CODEX_MODELE"):
         cmd[2:2] = ["-m", os.environ["CODEX_MODELE"]]
     env = dict(os.environ)
@@ -113,7 +113,7 @@ def main():
               "fais la relecture de secours avec elle (AGENTS.md, « Relecture de secours »).")
         sys.exit(2)
     try:
-        r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+        r = subprocess.run(cmd, env=env, input=prompt, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=600, cwd=str(ICI))
     except subprocess.TimeoutExpired:
         print("RELECTURE IMPOSSIBLE : le juge a mis plus de 10 minutes. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")

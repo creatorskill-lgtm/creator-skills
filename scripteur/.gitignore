@@ -5,3 +5,7 @@ transcriptions/
 scripts/
 __pycache__/
 viraux/
+
+# fichiers d'exemple livrés avec le kit (sinon les essais cassent)
+!exemple/profil.md
+!exemple/photos/
