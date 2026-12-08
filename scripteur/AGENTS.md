@@ -45,6 +45,7 @@ Si `voix.md` n'existe pas : ne fais RIEN d'autre avant (sauf le mode essai).
 ## Étape 2 : écrire un script de reel
 Lis d'abord `voix.md`, `profil.md`, et s'ils existent `../analyste/rapport.md` et `../analyste/calendrier.md`.
 - Pas de sujet donné : propose 3 sujets (du calendrier s'il existe, sinon de sa niche). La personne choisit.
+- On te demande « le post de mon calendrier » mais `../analyste/calendrier.md` n'existe pas : ne demande JAMAIS à la personne de coller son calendrier. Dis en 1 ligne qu'elle n'a pas encore de calendrier (L'Analyste le fait une fois son Instagram branché), puis propose directement 3 sujets tirés de `../profil.md` (niche, cible, objectif) et de `bibliotheque-viraux/`. Elle choisit, tu écris.
 - Il te manque une histoire ou un chiffre : pose UNE question. Pas de réponse possible (« écris quand même ») : écris avec `[à compléter]` (2 au plus). Tu livres toujours le script.
 
 ### A. Les viraux d'abord (on n'invente pas une structure, on reprend celle qui a déjà marché)
