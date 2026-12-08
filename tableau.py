@@ -160,7 +160,7 @@ def mise_en_route():
 
 
 def etat():
-    return {"profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
+    return {"bloque": DANS_CODEX, "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
             "publieur": publieur(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
@@ -181,6 +181,9 @@ def version():
 # Le chat en bas de la page lance Codex tout seul (`codex exec`), dans ce dossier, avec les mêmes
 # réglages d'internet et d'écriture que le kit demande : il peut écrire dans le dossier et aller sur internet.
 # La demande passe par l'entrée standard, jamais par une ligne de commande.
+# Lancé par Codex lui-même (dans sa bulle de sécurité), le tableau de bord ne pourrait pas relancer Codex pour le chat.
+DANS_CODEX = bool(os.environ.get("CODEX_SANDBOX"))
+ENV_PROPRE = {k: v for k, v in os.environ.items() if not k.startswith("CODEX_")}
 REGLAGES_CODEX = ["-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true",
                   "-c", "model_reasoning_effort=high", "--skip-git-repo-check", "--json"]
 ETAPES = [("analyste", "L'Analyste lit tes chiffres"), ("transcrire", "Le Scripteur écoute tes vidéos"), ("voix.py", "Le Scripteur apprend ta voix"),
@@ -239,6 +242,9 @@ class Conversation:
             if self.en_cours: return "occupe"
             self.en_cours = True
         self.ajouter("moi", texte)
+        if DANS_CODEX:
+            self.ajouter("erreur", "Ce tableau de bord a été lancé depuis Codex : il ne peut pas parler à ton équipe. Ferme cet onglet, puis double-clique sur tableau-de-bord.command dans ton dossier Creator Skills.")
+            self.en_cours = False; return "ok"
         if not cmd:
             self.ajouter("erreur", "Codex est introuvable sur cet ordinateur. Installe l'application ChatGPT (chatgpt.com/download), connecte-toi dans Codex, puis réessaie.")
             self.en_cours = False; return "ok"
@@ -255,7 +261,7 @@ class Conversation:
         self.ajouter("etape", "Ton équipe lit ta demande…")
         repondu, erreurs = False, []
         try:
-            self.proc = subprocess.Popen(args, cwd=ICI, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            self.proc = subprocess.Popen(args, cwd=ICI, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV_PROPRE,
                                          text=True, encoding="utf-8", errors="replace", creationflags=0x08000000 if os.name == "nt" else 0)
             threading.Thread(target=lambda: erreurs.extend(self.proc.stderr.read().splitlines()[-8:]), daemon=True).start()
             self.proc.stdin.write(texte); self.proc.stdin.close()
@@ -326,7 +332,7 @@ class Page(BaseHTTPRequestHandler):
         chemin = unquote(urlparse(self.path).path)
         if chemin in ("/", "/index.html"): return self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if chemin == "/api/etat": return self.envoyer(200, etat())
-        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours})
+        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "bloque": DANS_CODEX})
         if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
         if chemin.startswith("/f/"): return self.fichier(chemin[3:])
         self.envoyer(404, {"erreur": "introuvable"})
@@ -435,6 +441,17 @@ def main():
             if isinstance(err, SystemExit): raise
         srv.shutdown(); print("OK : le tableau de bord répond.")
         return
+    if DANS_CODEX and sys.platform == "darwin":
+        # on se relance dans le Terminal, hors de la bulle de Codex
+        try:
+            if subprocess.run(["open", str(ICI / "tableau-de-bord.command")], timeout=20).returncode == 0:
+                print("Tableau de bord ouvert dans le Terminal (hors de Codex). Laisse cette fenêtre du Terminal ouverte.")
+                return
+        except Exception: pass
+        print("ERREUR : lancé dans le bac à sable de Codex, le chat du tableau de bord ne peut pas marcher.\n"
+              "Codex : relance `open tableau-de-bord.command` HORS du bac à sable (demande l'autorisation à la personne).\n"
+              "Toi : double-clique sur tableau-de-bord.command dans ton dossier Creator Skills.")
+        raise SystemExit(3)
     if deja_lance():
         print(f"Le tableau de bord tourne déjà : {url}")
         if "--ouvrir" in sys.argv: webbrowser.open(url)

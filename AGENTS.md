@@ -29,6 +29,7 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - Il s'ouvre à la fin de l'installation. La 1re fois, il pose les questions de bienvenue (→ `profil.md`) puis montre la mise en route.
 - Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
 - Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
+- Ne le lance jamais toi-même (`tableau.py`, `tableau-de-bord.command`) : lancé dans ton bac à sable, son chat ne marche pas. Seule exception : `open tableau-de-bord.command`, hors du bac à sable, avec l'autorisation de la personne.
 - S'il n'est pas ouvert : dis à la personne de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
 - Ne touche pas à `tableau.py` ni à `tableau/`, sauf si la personne le demande.
 - La personne peut aussi te parler depuis le chat en bas du tableau de bord. Là, chaque demande est un tour : tu fais le travail jusqu'au bout, puis tu réponds. S'il te manque une info, termine par UNE question claire : sa réponse arrivera dans le même chat. La règle du « oui » avant de publier ne change pas.

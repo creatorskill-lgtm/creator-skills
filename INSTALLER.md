@@ -28,8 +28,9 @@ Parle ultra simple : 1 ligne courte par étape (« J'installe le moteur vidéo�
 
 ## Étape 4 : ouvrir le tableau de bord
 - Mac : `open tableau-de-bord.command` · Windows : `start "" tableau-de-bord.bat`
+- IMPORTANT : lance cette commande HORS du bac à sable (demande l'autorisation d'exécuter sans bac à sable, « require escalated »), et dis : « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. » Dans le bac à sable, `open` échoue, et un tableau de bord lancé dedans ne peut pas parler à Codex.
+- Ne lance JAMAIS `tableau-de-bord.command` ni `tableau.py` directement toi-même : seulement via `open`, qui l'ouvre dans une fenêtre du Terminal, à part.
 - Ça ouvre une petite fenêtre (Terminal) qui fait tourner le tableau de bord, puis le navigateur s'ouvre dessus.
-- Codex te bloque : redemande avec l'autorisation, et dis « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. »
 
 ## Étape 5 : dire que c'est prêt
 Écris exactement ceci (s'il ne s'est pas ouvert, remplace la 2e ligne par « Double-clique sur `tableau-de-bord.command` dans ce dossier. », en `.bat` sur Windows) :
