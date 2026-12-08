@@ -4,7 +4,7 @@ Marche sur Mac et Windows. Gratuit : ChatGPT (via Codex) + l'API officielle d'In
 Rien ne part sans ton « oui » écrit dans le chat.
 
 ## 1. Installer (déjà fait si tu as L'Analyste)
-Même installation que L'Analyste : Python, Node, puis Codex (`npm install -g @openai/codex`, lance `codex`, « Sign in with ChatGPT »).
+Rien à installer : l'installation du kit s'en charge (voir le `LISEZMOI.md` à la racine).
 Garde ce dossier `publieur` à côté du dossier `analyste` : Le Publieur lit ses chiffres pour choisir ton heure.
 
 ## 2. Essayer tout de suite (rien n'est publié)
