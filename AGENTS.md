@@ -29,9 +29,13 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - Il s'ouvre à la fin de l'installation. La 1re fois, il pose les questions de bienvenue (→ `profil.md`) puis montre la mise en route.
 - Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
 - Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
-- Ne le lance jamais toi-même (`tableau.py`, `tableau-de-bord.command`) : lancé dans ton bac à sable, son chat ne marche pas. Seule exception : `open tableau-de-bord.command`, hors du bac à sable, avec l'autorisation de la personne.
-- « ouvre le tableau de bord », « ouvre l'interface », « lance le tableau de bord », « je veux voir mes résultats » : lance `open tableau-de-bord.command` (Windows : `start "" tableau-de-bord.bat`) HORS du bac à sable (require escalated), en disant : « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. » S'il tourne déjà, ça rouvre juste l'onglet. Ne renvoie jamais la personne chercher un fichier dans ses dossiers.
-- Seulement si ça échoue : dis-lui de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
+- Il ne tourne que quand la personne s'en sert : il s'allume à l'ouverture et s'éteint tout seul 15 minutes après la fermeture (branché une fois pour toutes à l'étape 4 de `INSTALLER.md`).
+- « ouvre le tableau de bord », « ouvre l'interface », « lance le tableau de bord », « je veux voir mes résultats » :
+  - Mac : rien à lancer. Réponds juste avec le lien cliquable : 👉 [Ouvre ton tableau de bord](http://localhost:8765)
+  - Windows : lance `schtasks /run /tn CreatorSkills-Tableau` (si le bac à sable refuse : hors du bac à sable, « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. »), puis donne le même lien.
+  - Ne renvoie jamais la personne chercher un fichier dans ses dossiers.
+- Seulement si elle dit que la page ne s'ouvre pas : rebranche-le avec `.venv/bin/python tableau.py --activer` (Windows : `.venv\Scripts\python.exe tableau.py --activer`) HORS du bac à sable (require escalated), en disant « Clique sur Autoriser, c'est pour rebrancher ton tableau de bord. », puis redonne le lien. Si c'est refusé : dis-lui de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
+- Ne lance jamais `tableau.py` (sauf `--activer`) ni `tableau-de-bord.command` toi-même : lancé dans ton bac à sable, son chat ne marche pas.
 - Ne touche pas à `tableau.py` ni à `tableau/`, sauf si la personne le demande.
 - La personne peut aussi te parler depuis le chat en bas du tableau de bord. Là, chaque demande est un tour : tu fais le travail jusqu'au bout, puis tu réponds. S'il te manque une info, termine par UNE question claire : sa réponse arrivera dans le même chat. La règle du « oui » avant de publier ne change pas.
 - Une vidéo déposée dans le tableau de bord arrive dans `monteur/videos/` : la demande te donne son chemin.

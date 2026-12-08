@@ -3,6 +3,7 @@
 Double-clique `tableau-de-bord.command` (Mac) ou `tableau-de-bord.bat` (Windows).
 Ou : python tableau.py --ouvrir      (python3 sur Mac)
 Rien ne sort de ton ordinateur : la page tourne en local, sur http://localhost:8765.
+À la demande (ne tourne que quand tu t'en sers) : python tableau.py --activer   (retirer : --desactiver)
 Essai automatique : python tableau.py --essai
 """
 import json, mimetypes, os, re, shutil, socket, statistics, subprocess, sys, threading, time, webbrowser
@@ -346,6 +347,7 @@ class MiseAJour:
             # tableau.py a changé (mise à jour) : on se relance tout seul, quand personne ne travaille
             if self.stamp() != self.depart and not self.en_cours and not EQUIPE.en_cours:
                 time.sleep(1.5)
+                if SYSTEME and sys.platform == "darwin": os._exit(0)  # macOS le rallume à la prochaine visite
                 args = [a for a in sys.argv if a != "--ouvrir"]
                 os.execv(sys.executable, [sys.executable] + args)
             time.sleep(2)
@@ -369,7 +371,7 @@ MAJ = MiseAJour()
 
 # ------------------------------------------------------------------ le serveur (local seulement)
 class Page(BaseHTTPRequestHandler):
-    def log_message(self, *a): pass
+    def log_message(self, *a): ACTIVITE[0] = time.time()  # appelé à chaque requête : la page est utilisée
 
     def hote_ok(self):  # bloque les sites qui essaient de parler à ta page locale
         h = (self.headers.get("Host") or "").split(":")[0]
@@ -470,6 +472,84 @@ class Page(BaseHTTPRequestHandler):
             pass
 
 
+# ------------------------------------------------------------------ s'ouvre à la demande, s'éteint quand il ne sert plus
+# Rien ne tourne en fond. Mac : macOS garde juste l'adresse localhost:8765 et allume le tableau de bord à la
+# première visite. Windows : une tâche planifiée sans horaire, que Codex lance quand tu le demandes.
+# Les deux : il s'éteint tout seul après 15 minutes sans page ouverte.
+SYSTEME = "--systeme" in sys.argv
+ACTIVITE = [time.time()]
+VEILLE = int(os.environ.get("CREATOR_SKILLS_VEILLE", 15 * 60))
+ETIQUETTE = "com.creatorskills.tableau"
+PLIST = Path.home() / "Library" / "LaunchAgents" / f"{ETIQUETTE}.plist"
+TACHE = "CreatorSkills-Tableau"
+
+
+def veiller():
+    while True:
+        time.sleep(min(30, VEILLE / 3))
+        if time.time() - ACTIVITE[0] > VEILLE and not EQUIPE.en_cours and not MAJ.en_cours: os._exit(0)
+
+
+def socket_macos():
+    """Récupère l'adresse que macOS a gardée pour nous (launchd)."""
+    import ctypes
+    lib = ctypes.CDLL(None)
+    fds, n = ctypes.POINTER(ctypes.c_int)(), ctypes.c_size_t()
+    err = lib.launch_activate_socket(b"Tableau", ctypes.byref(fds), ctypes.byref(n))
+    if err or not n.value: raise SystemExit(f"ERREUR : macOS n'a pas donné l'adresse du tableau de bord (code {err}).")
+    fd = fds[0]; lib.free(fds)
+    return socket.socket(fileno=fd)
+
+
+def arreter_ancien():
+    """Ferme un tableau de bord ouvert à l'ancienne (fenêtre du Terminal) pour libérer l'adresse."""
+    try:
+        r = subprocess.run(["lsof", "-ti", f"tcp:{PORT}", "-sTCP:LISTEN"], capture_output=True, text=True, timeout=10)
+        for pid in r.stdout.split():
+            if int(pid) != os.getpid(): os.kill(int(pid), 15)
+        time.sleep(1)
+    except Exception: pass
+
+
+def activer():
+    py = Path(sys.executable)
+    if sys.platform == "darwin":
+        import plistlib
+        bins = [str(py.parent), str(Path.home() / ".local" / "bin"), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        PLIST.parent.mkdir(parents=True, exist_ok=True)
+        PLIST.write_bytes(plistlib.dumps({
+            "Label": ETIQUETTE, "ProgramArguments": [str(py), str(ICI / "tableau.py"), "--systeme"], "WorkingDirectory": str(ICI),
+            "Sockets": {"Tableau": {"SockNodeName": "127.0.0.1", "SockServiceName": str(PORT), "SockType": "stream"}},
+            "ProcessType": "Interactive", "EnvironmentVariables": {"PATH": ":".join(bins), "PYTHONUNBUFFERED": "1"},
+            "StandardOutPath": str(ICI / ".tableau.log"), "StandardErrorPath": str(ICI / ".tableau.log")}))
+        dom = f"gui/{os.getuid()}"
+        subprocess.run(["launchctl", "bootout", dom, str(PLIST)], capture_output=True)
+        arreter_ancien()
+        r = subprocess.run(["launchctl", "bootstrap", dom, str(PLIST)], capture_output=True, text=True)
+        if r.returncode != 0: raise SystemExit(f"ERREUR : macOS a refusé ({r.stderr.strip()}).")
+    elif os.name == "nt":
+        pyw = py.with_name("pythonw.exe")
+        if not pyw.exists(): pyw = py
+        q = lambda t: "'" + str(t).replace("'", "''") + "'"
+        argument = '"' + str(ICI / "tableau.py") + '" --systeme'
+        ps = (f"$a = New-ScheduledTaskAction -Execute {q(pyw)} -Argument {q(argument)} -WorkingDirectory {q(ICI)}; "
+              f"$r = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0; "
+              f"Register-ScheduledTask -TaskName {q(TACHE)} -Action $a -Settings $r -Force | Out-Null")
+        r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], capture_output=True, text=True)
+        if r.returncode != 0: raise SystemExit(f"ERREUR : Windows a refusé ({(r.stderr or r.stdout).strip()[-300:]}).")
+    else:
+        raise SystemExit("ERREUR : prévu pour Mac et Windows seulement.")
+    print(f"TABLEAU DE BORD PRÊT : il s'ouvre quand tu en as besoin et s'éteint tout seul après.\nAdresse : http://localhost:{PORT}")
+
+
+def desactiver():
+    if sys.platform == "darwin" and PLIST.exists():
+        subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}", str(PLIST)], capture_output=True); PLIST.unlink()
+    if os.name == "nt":
+        subprocess.run(["schtasks", "/delete", "/tn", TACHE, "/f"], capture_output=True)
+    print("C'est retiré. Pour ouvrir le tableau de bord : double-clique tableau-de-bord.command (Mac) ou tableau-de-bord.bat (Windows).")
+
+
 def deja_lance():
     try:
         with socket.create_connection(("127.0.0.1", PORT), timeout=0.5): return True
@@ -497,6 +577,16 @@ def main():
             if isinstance(err, SystemExit): raise
         srv.shutdown(); print("OK : le tableau de bord répond.")
         return
+    if "--activer" in sys.argv: return activer()
+    if "--desactiver" in sys.argv: return desactiver()
+    if SYSTEME and sys.platform == "darwin":
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), Page, bind_and_activate=False)
+        srv.socket.close(); srv.socket = socket_macos()
+        threading.Thread(target=MAJ.surveiller, daemon=True).start()
+        threading.Thread(target=veiller, daemon=True).start()
+        try: srv.serve_forever()
+        except KeyboardInterrupt: pass
+        return
     if DANS_CODEX and sys.platform == "darwin":
         # on se relance dans le Terminal, hors de la bulle de Codex
         try:
@@ -514,6 +604,7 @@ def main():
         return
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Page)
     threading.Thread(target=MAJ.surveiller, daemon=True).start()
+    if SYSTEME: threading.Thread(target=veiller, daemon=True).start()
     print(f"Tableau de bord ouvert : {url}\nLaisse cette fenêtre ouverte. Pour l'arrêter : ferme-la.")
     if "--ouvrir" in sys.argv: threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()

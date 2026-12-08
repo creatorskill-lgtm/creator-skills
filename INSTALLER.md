@@ -26,17 +26,17 @@ Parle ultra simple : 1 ligne courte par étape (« J'installe le moteur vidéo�
 - Il doit finir par « INSTALLATION TERMINÉE ». Sinon : lis l'erreur, corrige, relance (il reprend où il en était).
 - Mac seulement : `chmod +x *.command`
 
-## Étape 4 : ouvrir le tableau de bord
-- Mac : `open tableau-de-bord.command` · Windows : `start "" tableau-de-bord.bat`
-- IMPORTANT : lance cette commande HORS du bac à sable (demande l'autorisation d'exécuter sans bac à sable, « require escalated »), et dis : « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. » Dans le bac à sable, `open` échoue, et un tableau de bord lancé dedans ne peut pas parler à Codex.
-- Ne lance JAMAIS `tableau-de-bord.command` ni `tableau.py` directement toi-même : seulement via `open`, qui l'ouvre dans une fenêtre du Terminal, à part.
-- Ça ouvre une petite fenêtre (Terminal) qui fait tourner le tableau de bord, puis le navigateur s'ouvre dessus.
+## Étape 4 : brancher le tableau de bord (une seule fois)
+- Mac : `.venv/bin/python tableau.py --activer` · Windows : `.venv\Scripts\python.exe tableau.py --activer`
+- IMPORTANT : lance cette commande HORS du bac à sable (demande l'autorisation d'exécuter sans bac à sable, « require escalated »), et dis : « Clique sur Autoriser, c'est pour brancher ton tableau de bord (une seule fois). »
+- Elle doit finir par « TABLEAU DE BORD PRÊT ». Rien ne tourne en fond : le tableau de bord s'allume quand la personne l'ouvre, et s'éteint tout seul 15 minutes après qu'elle l'a fermé.
+- Windows seulement : ensuite, allume-le une 1re fois avec `schtasks /run /tn CreatorSkills-Tableau`.
+- Si c'est refusé ou que ça échoue : passe à l'étape 5, version « double-clique ».
 
 ## Étape 5 : dire que c'est prêt
-Écris exactement ceci (s'il ne s'est pas ouvert, remplace la 2e ligne par « Double-clique sur `tableau-de-bord.command` dans ce dossier. », en `.bat` sur Windows) :
+Écris exactement ceci, avec le lien cliquable (si l'étape 4 a échoué, remplace la 2e ligne par « Double-clique sur `tableau-de-bord.command` dans ce dossier, et laisse la fenêtre du Terminal ouverte. », en `.bat` sur Windows) :
 
 > C'est installé ✅
-> Ton tableau de bord vient de s'ouvrir dans ton navigateur.
+> 👉 [Ouvre ton tableau de bord](http://localhost:8765)
 > Réponds aux questions de bienvenue (2 minutes) : ensuite, ton équipe te guide pour brancher ton Instagram, apprendre ta voix et créer ton style.
-> Laisse la petite fenêtre du Terminal ouverte : c'est elle qui fait tourner ton tableau de bord.
 > Pour le rouvrir plus tard, écris-moi simplement : « ouvre le tableau de bord ».

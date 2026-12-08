@@ -21,7 +21,7 @@ Codex télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé d
 1. Le tableau de bord te pose 11 questions rapides (2 minutes) : tes agents savent qui tu es.
 2. Puis il affiche ta **mise en route** : ton Instagram, ta voix, ton style. Clique sur « Me guider » : ton équipe t'explique tout dans le chat, une étape à la fois.
 
-Les fois suivantes : écris à Codex « ouvre le tableau de bord ». Ou double-clique `tableau-de-bord.command` (Mac) / `tableau-de-bord.bat` (Windows) dans ce dossier.
+Les fois suivantes : écris à Codex « ouvre le tableau de bord ». Il ne tourne que quand tu t'en sers : il s'allume quand tu l'ouvres et s'éteint tout seul 15 minutes après.
 
 ## Essayer (sans compte Instagram)
 Dans Codex, écris :
@@ -45,8 +45,9 @@ Quand une nouveauté sort, ton tableau de bord affiche « Une mise à jour du ki
 
 ## Le tableau de bord
 Tes résultats en images : ton bilan Instagram, ton calendrier, tes scripts (avec un mode prompteur pour te filmer), tes vidéos montées, tes carrousels et ta publication.
-- Il s'ouvre tout seul dans ton navigateur quand tu lances Creator Skills.
-- Sinon : écris à Codex « ouvre le tableau de bord ». Ou double-clique `tableau-de-bord.command` (Mac) / `tableau-de-bord.bat` (Windows).
+- Écris à Codex « ouvre le tableau de bord ». Sur Mac, tu peux aussi aller directement sur http://localhost:8765 (mets-le en favori).
+- En secours : double-clique `tableau-de-bord.command` (Mac) / `tableau-de-bord.bat` (Windows).
+- Pour le débrancher : `tableau.py --desactiver`.
 - Il se met à jour dès qu'un agent termine.
 - Chaque bouton envoie la demande à ton équipe dans le chat en bas de la page : tu n'as rien à copier. Tu peux aussi y écrire ce que tu veux.
 - Pour monter une vidéo : dépose-la dans l'onglet Montages.
