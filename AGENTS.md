@@ -30,7 +30,8 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
 - Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
 - Ne le lance jamais toi-même (`tableau.py`, `tableau-de-bord.command`) : lancé dans ton bac à sable, son chat ne marche pas. Seule exception : `open tableau-de-bord.command`, hors du bac à sable, avec l'autorisation de la personne.
-- S'il n'est pas ouvert : dis à la personne de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
+- « ouvre le tableau de bord », « ouvre l'interface », « lance le tableau de bord », « je veux voir mes résultats » : lance `open tableau-de-bord.command` (Windows : `start "" tableau-de-bord.bat`) HORS du bac à sable (require escalated), en disant : « Clique sur Autoriser, c'est pour ouvrir ton tableau de bord. » S'il tourne déjà, ça rouvre juste l'onglet. Ne renvoie jamais la personne chercher un fichier dans ses dossiers.
+- Seulement si ça échoue : dis-lui de double-cliquer `tableau-de-bord.command` (Windows : `tableau-de-bord.bat`) dans le dossier du kit.
 - Ne touche pas à `tableau.py` ni à `tableau/`, sauf si la personne le demande.
 - La personne peut aussi te parler depuis le chat en bas du tableau de bord. Là, chaque demande est un tour : tu fais le travail jusqu'au bout, puis tu réponds. S'il te manque une info, termine par UNE question claire : sa réponse arrivera dans le même chat. La règle du « oui » avant de publier ne change pas.
 - Une vidéo déposée dans le tableau de bord arrive dans `monteur/videos/` : la demande te donne son chemin.

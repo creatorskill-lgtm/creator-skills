@@ -39,3 +39,4 @@ Parle ultra simple : 1 ligne courte par étape (« J'installe le moteur vidéo�
 > Ton tableau de bord vient de s'ouvrir dans ton navigateur.
 > Réponds aux questions de bienvenue (2 minutes) : ensuite, ton équipe te guide pour brancher ton Instagram, apprendre ta voix et créer ton style.
 > Laisse la petite fenêtre du Terminal ouverte : c'est elle qui fait tourner ton tableau de bord.
+> Pour le rouvrir plus tard, écris-moi simplement : « ouvre le tableau de bord ».
