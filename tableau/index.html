@@ -623,7 +623,7 @@ function rendre(force){
   document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
   const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q"].includes(document.activeElement.id);
   if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
-  $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + VUES[vue]();
+  $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + bandeauMaj() + VUES[vue]();
   $("#profil-lien").innerHTML = E.profil ? `${rond("equipe")}<span>${esc(E.profil.prenom)}<br><span class="mini">Modifier mon profil</span></span>` : "";
   if (!E.profil && !$("#bienvenue").classList.contains("ouvert")) ouvrirBienvenue(0);
   if ($("#leg")) majLeg();
@@ -634,11 +634,35 @@ function rendre(force){
 document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.v));
 addEventListener("keydown", e => { if (e.key === "Escape") { prompteur(false); fermerGrand(); $("#zoom").classList.remove("ouvert"); if (!document.querySelector(".ouvert:not(#barre)")) replier(); } });
 addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v !== vue) { vue = v; rendre(true); } });
+// ---------------------------------------------------------------- mises à jour du kit
+let MAJ_ETAT = null;  // null, "encours", ou le message de fin
+function bandeauMaj(){
+  const m = E.maj || {};
+  if (!m.dispo && !MAJ_ETAT) return "";
+  const corps = MAJ_ETAT === "encours" || m.en_cours
+    ? `<b>Mise à jour en cours…</b> 1 à 3 minutes. Laisse cette page ouverte : elle se recharge toute seule.`
+    : MAJ_ETAT ? MAJ_ETAT
+    : `<span><b>Une mise à jour du kit est disponible.</b> Tes fichiers à toi (profil, clé, voix, style, vidéos, scripts) ne bougent pas.</span><button class="bouton petit" style="background:var(--accent);color:var(--encre)" onclick="mettreAJour()">Mettre à jour</button>`;
+  return `<div class="s12" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px;padding:16px 22px;border-radius:22px;background:var(--carte);border:2px solid var(--accent);color:#fff">${corps}</div>`;
+}
+async function mettreAJour(){
+  MAJ_ETAT = "encours"; rendre(true);
+  let r;
+  try { r = await (await fetch("/api/maj", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})).json(); }
+  catch(e) { r = {ok: false, erreur: "le tableau de bord ne répond plus"}; }
+  if (!r.ok) { MAJ_ETAT = `<span><b>La mise à jour n'a pas pu se faire.</b> Tes fichiers n'ont pas bougé. Détail : ${esc(r.erreur || "")}</span><button class="bouton petit" onclick="mettreAJour()">Réessayer</button>`; return rendre(true); }
+  const neuf = (r.nouveautes || []).map(n => `<br>• ${esc(n)}`).join("");
+  MAJ_ETAT = `<span><b>C'est à jour ✅</b> (version ${esc(r.apres)}).${neuf}</span>`; rendre(true);
+  // le tableau de bord se relance tout seul : on attend qu'il réponde, puis on recharge la page
+  if (r.relance) { await new Promise(t => setTimeout(t, 4000)); for (let i = 0; i < 30; i++) { try { await fetch("/api/version"); return location.reload(); } catch(e) { await new Promise(t => setTimeout(t, 1000)); } } }
+  else setTimeout(() => location.reload(), 6000);
+}
 let version = null;
 async function charger(force){ E = await (await fetch("/api/etat")).json(); version = E.version; rendre(force); }
 async function surveiller(){
   try { const r = await (await fetch("/api/version")).json(), v = r.version;
     if ((r.equipe !== CONV.messages.length && r.equipe !== vuMsg) || (r.en_cours && !CONV.en_cours)) suivre();
+    if (E && E.maj && r.maj !== undefined && r.maj !== E.maj.en_ligne) await charger();
     if (v !== version) { const avant = version; await charger(); if (avant) toast("✨ <b>Nouveau résultat</b> d'un de tes agents."); } } catch(e) {}
   setTimeout(surveiller, 2500);
 }
