@@ -35,3 +35,6 @@ Parle à Codex normalement :
 > Prépare la publication de ce reel.
 
 Règle de base : Codex prépare, toi tu décides. Rien n'est publié sans ton « oui ».
+
+## Licence
+Creator Skills est visible ici pour simplifier l'installation, mais son usage est réservé aux acheteurs : voir `LICENCE.md`. Les éléments d'autres auteurs (polices, outils) sont listés dans `TIERS.md`.
