@@ -52,7 +52,7 @@ def get(chemin, token, **params):
 def lire_compte(token, user_id, n):
     if not user_id: user_id = get("me", token, fields="user_id")["user_id"]
     profil = get(user_id, token, fields="username,followers_count,media_count")
-    posts, page = [], get(f"{user_id}/media", token, fields="id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count", limit=50)
+    posts, page = [], get(f"{user_id}/media", token, fields="id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count,thumbnail_url,media_url", limit=50)
     while page and len(posts) < n:
         posts += page.get("data", [])
         nxt = page.get("paging", {}).get("next")
@@ -71,7 +71,7 @@ def lire_compte(token, user_id, n):
                     x = get(f"{p['id']}/insights", token, metric=k)["data"][0]; m[k] = x["values"][0]["value"]
                 except Exception: print(f"  (chiffre « {k} » indisponible pour le post {p['id']})")
         sortie.append({"id": p["id"], "caption": p.get("caption", ""), "type": "REELS" if reel else p.get("media_type", "?"),
-                       "timestamp": p["timestamp"], "permalink": p.get("permalink"), "views": m.get("views"), "reach": m.get("reach"),
+                       "timestamp": p["timestamp"], "permalink": p.get("permalink"), "thumbnail_url": p.get("thumbnail_url"), "media_url": p.get("media_url"), "views": m.get("views"), "reach": m.get("reach"),
                        "likes": p.get("like_count"), "comments": p.get("comments_count"), "saves": m.get("saved"), "shares": m.get("shares"),
                        "watch_avg_s": round(m["ig_reels_avg_watch_time"] / 1000, 1) if m.get("ig_reels_avg_watch_time") else None})
     return {"profil": {"username": profil.get("username"), "followers": profil.get("followers_count")}, "posts": sortie}

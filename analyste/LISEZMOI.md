@@ -2,16 +2,11 @@
 
 Marche sur Mac et Windows. Gratuit : ChatGPT gratuit + l'API officielle d'Instagram.
 
-## 1. Installer (10 minutes, une seule fois)
-1. **Python** : python.org/downloads, bouton « Download ». Sur Windows, coche « Add Python to PATH » pendant l'installation.
-2. **Node** : nodejs.org, version « LTS ».
-3. **Codex** (ChatGPT qui travaille dans un dossier de ton ordi) : ouvre le Terminal (Mac) ou PowerShell (Windows) et colle :
-   `npm install -g @openai/codex`
-4. Lance `codex`, puis choisis « Sign in with ChatGPT ». Un compte ChatGPT gratuit marche, mais l'usage gratuit est limité (OpenAI ne dit pas combien) : à vérifier sur ton compte.
-   Sur Windows : Codex marche dans PowerShell, mais c'est récent. Si ça coince, installe WSL (Ubuntu) et lance-le dedans.
+## 1. Installer
+Rien à faire ici : l'installation du kit installe tout (voir le `LISEZMOI.md` à la racine du kit).
 
 ## 2. Essayer tout de suite (sans compte)
-Dans le Terminal, va dans ce dossier, tape `codex`, puis écris :
+Dans Codex (dossier du kit), écris :
 > Fais-moi l'essai avec les données d'exemple.
 
 ## 3. Brancher Instagram (1 heure, une seule fois)
