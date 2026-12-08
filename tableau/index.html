@@ -227,6 +227,23 @@ textarea:focus{box-shadow:0 0 0 2px var(--accent)}
 .menu .profil-lien:hover{color:var(--texte);background:var(--carte)}
 .menu .profil-lien .rond-ico{width:26px;height:26px}
 .menu .profil-lien + .bas{margin-top:0}
+/* « Une vidéo, en 4 étapes » : cartes en couleurs franches, grain imprimé, grand dessin */
+.couleurs .etape{background:var(--c);color:var(--encre);overflow:hidden;min-height:330px;padding:22px 22px 20px;gap:0;isolation:isolate}
+.couleurs .etape::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.35;mix-blend-mode:multiply;pointer-events:none;z-index:-1}
+.couleurs .etape .illu{position:absolute;right:-6px;top:30px;width:min(140px,50%);aspect-ratio:1;transform:rotate(-9deg);transition:transform .3s;z-index:-1}
+.couleurs .etape .illu svg.i,.couleurs .etape .deco svg.i{width:100%;height:100%;color:var(--encre)}
+.couleurs .etape .deco{position:absolute;width:28px;height:28px;right:54%;top:64px;transform:rotate(16deg);transition:transform .3s;opacity:.9}
+.couleurs .etape:hover .illu{transform:rotate(-2deg) scale(1.06)}
+.couleurs .etape:hover .deco{transform:rotate(-8deg) translateY(-3px)}
+.couleurs .etape .pastille-etape{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;background:var(--encre);color:var(--creme);display:inline-flex;gap:6px;align-items:center}
+.couleurs .etape .pastille-etape svg.i{width:14px;height:14px}
+.couleurs .etape .pastille-etape.cachee{visibility:hidden}
+.couleurs .etape .bas{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:110px}
+.couleurs .etape .qui{font-size:12.5px;font-weight:600;opacity:.7}
+.couleurs .etape h3{margin:0;font-size:27px;line-height:1}
+.couleurs .etape p{font-size:13.5px;opacity:.85;flex:none}
+.couleurs .etape .bouton{margin-top:6px;background:var(--encre);color:#fff}
+.couleurs .etape.maintenant{box-shadow:0 0 0 3px var(--noir),0 0 0 6px var(--creme)}
 .etape .passer{all:unset;cursor:pointer;font-size:12px;opacity:.6;text-decoration:underline;align-self:flex-start}
 .etape .passer:hover{opacity:1}
 @media(max-width:800px){.bv-carte{padding:28px 22px}.bv-carte h1{font-size:30px}}
@@ -444,6 +461,9 @@ function miseEnRoute(){
 }
 
 // ---------------------------------------------------------------- Ma semaine
+// couleur, qui s'en occupe, grand dessin, petit dessin d'accent
+const LOOK_ETAPES = [["var(--rose)", "L'Analyste", "bilan", "idee"], ["#2cb5a6", "Le Scripteur", "scripts", "voix"],
+  ["var(--orange)", "Toi + Le Monteur", "montages", "accroche"], ["#ffcc33", "Le Publieur", "publier", "like"]];
 function vAccueil(){
   const a = E.analyste, s = E.scripteur, m = E.monteur, p = E.publieur, [qui, titre, texte, dem, des, page] = etapeSuivante();
   const prets = m.clips.filter(x => x.pret).length;
@@ -454,8 +474,10 @@ function vAccueil(){
     ["publication", "Publier", "Le Publieur écrit la légende et publie à la bonne heure, après ton « oui ».", p.publications.length, `${p.publications.length} publiée${p.publications.length > 1 ? "s" : ""}`, "Préparer la publication", "Prépare la publication de ma dernière vidéo montée."]];
   const ici = ETAPES.findIndex(e => !e[3]);
   const chemin = ETAPES.map(([v, nom, txt, fait, bilan, lab, d], k) => { const cl = k === ici ? "maintenant" : fait ? "faite" : "";
-    return `<div class="etape ${cl}" onclick="aller('${v}')"><div class="haut"><span class="num">${fait ? ic("ok") : k + 1}</span><span class="statut">${k === ici ? "À faire maintenant" : fait ? bilan : "Plus tard"}</span></div>
-      <h3>${nom}</h3><p>${txt}</p><button class="bouton" onclick="event.stopPropagation();${d ? `demander(${js(d)})` : `aller('${v}')`}">${lab}</button></div>`; }).join("");
+    const [c, qui, dessin, deco] = LOOK_ETAPES[k];
+    const puce = k === ici ? `<span class="pastille-etape">À faire maintenant</span>` : fait ? `<span class="pastille-etape">${ic("ok")}${bilan}</span>` : `<span class="pastille-etape cachee">·</span>`;
+    return `<div class="etape ${cl}" style="--c:${c}" onclick="aller('${v}')"><div class="illu">${ic(dessin)}</div><div class="deco">${ic(deco)}</div>${puce}
+      <div class="bas"><span class="qui">Étape ${k + 1} · ${qui}</span><h3>${nom}</h3><p>${txt}</p><button class="bouton" onclick="event.stopPropagation();${d ? `demander(${js(d)})` : `aller('${v}')`}">${lab}</button></div></div>`; }).join("");
   const lignes = a.calendrier.slice(0, 4).map((r, i) => `<div class="ligne"><div class="vign ${TEINTES[(i + 1) % 6]}">${rond(DESSINS_POSTS[i % DESSINS_POSTS.length])}</div>
       <div style="min-width:0"><div class="nom">${esc(accroche(r))}</div><div class="sous">${esc(r["Sujet"] || "")}</div></div>
       <div class="milieu">${esc(r["Date"] || "")}</div><div class="heure">${esc(heure(r))}</div>
@@ -465,7 +487,7 @@ function vAccueil(){
       <button class="bouton" onclick="${dem ? `demander(${js(dem)})` : `aller('${page}')`}">C'est parti ${ic("lecture")}</button></div></div></div>
   ${miseEnRoute()}
   ${titreSection("Une vidéo, en 4 étapes", `<span class="mini" style="color:var(--doux)">Clique sur un bouton : ton équipe s'en occupe dans le chat en bas.</span>`)}
-  <div class="chemin">${chemin}</div>
+  <div class="chemin couleurs">${chemin}</div>
   ${lignes ? titreSection("Au programme", `<button class="lien" onclick="aller('bilan')">Tout le calendrier ${ic("fleche")}</button>`) + lignes : ""}`;
 }
 
