@@ -17,18 +17,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: FedericoCarboni/setup-ffmpeg@v3
-      - name: Installer les briques
-        run: for r in */requirements.txt; do python -m pip install -q -r "$r"; done
-      - name: Installateur Windows lisible par PowerShell
-        if: runner.os == 'Windows'
-        shell: pwsh
+      - uses: astral-sh/setup-uv@v6
+      # comme chez un client : Python, outils et ffmpeg installés DANS le kit, par installer.py
+      - name: Installation (comme Codex la lance)
+        env:
+          CREATOR_SKILLS_FFMPEG_EMBARQUE: "1"
+        run: uv run --no-project --python 3.12 installer.py
+      - name: Le Python du kit devient le python par défaut des étapes suivantes
         run: |
-          $e = $null; [System.Management.Automation.Language.Parser]::ParseFile("$PWD\installer-windows.ps1", [ref]$null, [ref]$e) | Out-Null
-          if ($e.Count) { $e; exit 1 }
+          if [ "$RUNNER_OS" = "Windows" ]; then echo "$PWD/.venv/Scripts" >> "$GITHUB_PATH"; else echo "$PWD/.venv/bin" >> "$GITHUB_PATH"; fi
       - name: Analyste (données d'exemple)
         working-directory: analyste
         run: python analyste.py --demo
@@ -55,3 +52,5 @@ jobs:
         run: |
           printf "Essai automatique.\n" > legende.txt
           python publier.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt
+      - name: Tableau de bord (lit les résultats des agents, ne sert aucun fichier secret)
+        run: python tableau.py --essai
