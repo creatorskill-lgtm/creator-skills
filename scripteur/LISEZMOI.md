@@ -4,25 +4,11 @@ Marche sur Mac et Windows. Gratuit : ChatGPT + Whisper qui tourne sur ton ordi (
 Il fait 3 choses : il apprend ta façon de parler, il écrit tes scripts, il reprend la vidéo d'un autre créateur à ta façon.
 Ses scripts reprennent la STRUCTURE de vraies vidéos virales de ta niche (jamais leurs mots) : il les trouve tout seul sur YouTube Shorts (gratuit), ou prend ses 18 viraux analysés (dossier `bibliotheque-viraux/`) si internet manque.
 
-## 1. Installer (15 minutes, une seule fois)
-1. **Python** : python.org/downloads, bouton « Download ». Sur Windows, coche « Add Python to PATH » pendant l'installation.
-2. **Node** : nodejs.org, version « LTS ».
-3. **Codex** (ChatGPT qui travaille dans un dossier de ton ordi) : ouvre le Terminal (Mac) ou PowerShell (Windows) et colle :
-   `npm install -g @openai/codex`
-4. Lance `codex`, puis choisis « Sign in with ChatGPT ». Un compte ChatGPT gratuit marche, mais l'usage gratuit est limité (OpenAI ne dit pas combien) : à vérifier sur ton compte.
-   Sur Windows : Codex marche dans PowerShell, mais c'est récent. Si ça coince, installe WSL (Ubuntu) et lance-le dedans.
-5. **Les outils pour lire tes vidéos** : dans ce dossier, colle :
-   `python -m pip install -r requirements.txt`
-   (Mac : si `python` ne marche pas, mets `python3`. Windows : `py`.)
-   Plus simple : demande à Codex « installe ce qu'il faut ».
-6. **ffmpeg** (lit tous les formats de vidéo) :
-   - Mac : installe Homebrew (brew.sh, une ligne à coller), puis `brew install ffmpeg`.
-   - Windows : `winget install ffmpeg`, puis ferme et rouvre PowerShell.
-
-La 1re fois que tu transcris, Whisper se télécharge (500 Mo, quelques minutes). Ensuite, compte environ 30 secondes par minute de vidéo.
+## 1. Installer
+Rien à faire ici : l'installation du kit installe tout (voir le `LISEZMOI.md` à la racine du kit).
 
 ## 2. Essayer tout de suite (Python + Codex suffisent, pas besoin de Whisper)
-Dans le Terminal, va dans ce dossier, tape `codex -c model_reasoning_effort=high` (ChatGPT réfléchit plus : scripts bien meilleurs), puis écris :
+Dans Codex (dossier du kit), écris :
 > Fais-moi l'essai avec les vidéos d'exemple, puis écris un script sur la relance des clients.
 
 ## 3. Utiliser

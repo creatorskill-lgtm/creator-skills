@@ -88,7 +88,7 @@ def main():
               + "\n\n# Son profil, avec ses histoires jamais racontées (profil.md)\n" + lire(ICI / "profil.md")
               + "\n\n# Les règles des experts (experts.md)\n" + lire(ICI / "experts.md")
               + reprise + "\n\n# Le script à noter\n" + texte)
-    codex = shutil.which("codex")
+    codex = shutil.which("codex") or next((str(p) for p in [Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"), Path.home() / "Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"] if p.is_file()), None)
     if not codex:
         print("RELECTURE IMPOSSIBLE : Codex introuvable ici. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")
         sys.exit(2)

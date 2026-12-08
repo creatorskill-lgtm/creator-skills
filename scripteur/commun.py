@@ -103,7 +103,7 @@ def transcrire_fichier(chemin, langue=None, minutes=None):
         son = _decoder_ffmpeg(chemin)   # 30/11 : certaines versions de PyAV cassent decode_audio, ffmpeg prend le relais
     if son is None:
         if not shutil.which("ffmpeg"):
-            raise Probleme("je n'arrive pas à lire ce fichier et ffmpeg manque : Mac « brew install ffmpeg », Windows « winget install ffmpeg »")
+            raise Probleme("je n'arrive pas à lire ce fichier et ffmpeg manque : relance l'installation du kit (INSTALLER.md, étape 3)")
         raise Probleme(f"je n'arrive pas à lire ce fichier (vidéo abîmée ou sans son) : {chemin.name}")
     if minutes:
         son = son[: int(minutes * 60 * 16000)]
