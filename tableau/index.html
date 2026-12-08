@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Skills · Tableau de bord</title>
+<style>
+@font-face{font-family:"Titre";src:url("/f/monteur/polices/Outfit.ttf") format("truetype");font-weight:100 900}
+@font-face{font-family:"Texte";src:url("/f/monteur/polices/Figtree.ttf") format("truetype");font-weight:300 900}
+:root{
+  --noir:#050505;--panneau:#111010;--carte:#1b1a1a;--carte2:#262424;--trait:#3b3838;--texte:#fbf6ef;--doux:#9d9693;--encre:#141212;
+  --or:#d9a33a;--rouge:#e63b34;--jaune:#f6be3c;--peche:#f4a985;--rose:#ec7ba3;--orange:#f2681f;--creme:#fbf6ef;
+  --r:26px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--noir);color:var(--texte);font-family:"Texte",-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.t{font-family:"Titre",sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.02}
+.coque{display:grid;grid-template-columns:250px 1fr;gap:18px;padding:16px;min-height:100vh}
+.menu{background:var(--panneau);border-radius:var(--r);padding:30px 22px 24px;position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Titre";font-weight:800;font-size:21px;margin:0 0 54px 10px}
+.logo .marque{width:40px;height:40px;display:grid;place-items:center}.logo .marque svg{width:40px;height:40px}
+.menu nav{display:flex;flex-direction:column;gap:4px}
+.menu nav button{all:unset;cursor:pointer;padding:12px 12px;border-radius:14px;font-size:19px;color:var(--doux);display:flex;align-items:center;gap:12px;transition:.15s}
+.menu nav button:hover{color:var(--texte)}
+.menu nav button.actif{color:var(--texte);font-weight:700;background:var(--carte)}
+.menu .bas{margin-top:auto;color:var(--doux);font-size:13px;padding:0 12px;display:flex;align-items:center;gap:10px}
+.direct{width:9px;height:9px;border-radius:50%;background:#3bd17f;animation:pouls 2s infinite;flex:none}
+@keyframes pouls{0%{box-shadow:0 0 0 0 #3bd17f99}70%{box-shadow:0 0 0 9px #3bd17f00}100%{box-shadow:0 0 0 0 #3bd17f00}}
+main{min-width:0;padding:0 2px 130px}
+.entete-page{margin:0 0 18px}
+.grille{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.bloc{border-radius:var(--r);padding:28px;position:relative;overflow:hidden;min-width:0}
+.or{background:var(--or);color:var(--encre)}.rouge{background:var(--rouge);color:var(--encre)}.jaune{background:var(--jaune);color:var(--encre)}
+.peche{background:var(--peche);color:var(--encre)}.rose{background:var(--rose);color:var(--encre)}.orange{background:var(--orange);color:var(--encre)}
+.creme{background:var(--creme);color:var(--encre)}.sombre{background:var(--carte)}
+.titre-section{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
+.titre-section h2{margin:0;font-size:28px}
+.lien{all:unset;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.lien:hover{opacity:.7}
+.heros{min-height:300px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:26px 30px}
+.motif{position:absolute;right:56px;top:50%;transform:translateY(-50%);width:200px;height:200px;display:grid;place-items:center;pointer-events:none}
+.motif .pastille{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 22px 40px #0000002a}
+.motif .pastille svg{width:150px;height:150px}
+svg.rond-ico{display:block}
+.motif .anneau{position:absolute;inset:-34px;border:1.5px dashed #00000024;border-radius:50%}
+.motif .a2{inset:6px;border:1.5px solid #ffffff4d}
+.bloc:hover .motif .pastille{transform:rotate(0deg);transition:.4s}
+.heros h2{font-size:42px;margin:16px 0 0;max-width:56%;position:relative}
+.heros p{max-width:52%;margin:10px 0 18px;font-size:16px;font-weight:500;position:relative}
+.etiquette{display:inline-flex;align-items:center;gap:8px;border:1.6px solid currentColor;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;position:relative;z-index:1}
+.bouton{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;background:var(--encre);color:#fff;border-radius:999px;padding:15px 24px;font-weight:700;font-size:16px;position:relative;z-index:1;transition:.15s}
+.bouton:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0004}
+.bouton.clair{background:var(--creme);color:var(--encre)}
+.bouton.petit{padding:10px 16px;font-size:14px}
+.puce{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--trait);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;white-space:nowrap;transition:.15s;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.puce:hover{border-color:var(--texte)}
+.puce.actif{background:var(--creme);color:var(--encre);border-color:var(--creme)}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce.sur-couleur{border-color:#00000033}.puce.sur-couleur:hover{border-color:var(--encre)}
+svg.i{width:20px;height:20px;flex:none}
+.ligne{display:grid;grid-template-columns:72px minmax(0,1.6fr) minmax(0,1fr) 110px 48px;gap:18px;align-items:center;padding:10px;border-radius:20px}
+.ligne:hover{background:var(--carte)}
+.vign{width:72px;height:72px;border-radius:18px;overflow:hidden;display:grid;place-items:center;flex:none}
+.vign{color:var(--encre)}.vign svg{width:28px;height:28px}.vign svg.rond-ico{width:74%;height:74%}.vign:has(.rond-ico){background:var(--carte2)!important}
+.ligne .nom{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.ligne .sous{color:var(--doux);font-size:14px;margin-top:2px}
+.ligne .milieu{font-weight:600}
+.ligne .heure{font-weight:700;font-size:17px}
+.rond{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;transition:.15s;flex:none}
+.rond:hover{background:var(--carte2)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.tuile{border:none;font:inherit;text-align:left;cursor:pointer;border-radius:22px;min-height:210px;padding:18px 20px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;transition:.2s;color:var(--encre)}
+.tuile:hover{transform:translateY(-5px)}
+.tuile .ico{position:absolute;right:16px;top:16px;width:54px;height:54px;border-radius:17px;background:#ffffff59;display:grid;place-items:center}.tuile .ico svg{width:26px;height:26px}
+.tuile .qui{font-size:12px;font-weight:600;opacity:.75;position:relative}
+.tuile .t{font-size:24px;position:relative}
+.tuile .n{position:absolute;left:20px;top:16px;font-family:"Titre";font-weight:800;font-size:44px;line-height:1}
+.barres{display:flex;gap:12px;align-items:flex-end;height:230px;position:relative}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;min-width:0}
+.piste{flex:1;width:100%;border-radius:14px;position:relative;background:repeating-linear-gradient(135deg,#00000014 0 2px,transparent 2px 9px)}
+.remplie{position:absolute;left:0;right:0;bottom:0;border-radius:14px;background:#00000026}
+.remplie.top{background:var(--encre)}
+.bulle{position:absolute;left:50%;top:0;transform:translate(-50%,-130%);background:var(--creme);color:var(--encre);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 3px 10px #0002}
+.jourb{font-size:13px;font-weight:600;white-space:nowrap}
+.ligne-barre{position:absolute;left:0;right:0;border-top:2px dashed var(--encre);z-index:1;opacity:.6}
+.ligne-barre span{position:absolute;right:0;top:-22px;font-size:12px;font-weight:700}
+.chiffre{font-family:"Titre";font-weight:800;font-size:46px;line-height:1}
+.mini{font-size:13px;opacity:.75}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.post{border-radius:22px;overflow:hidden;background:var(--carte);color:inherit;text-decoration:none;transition:.2s}
+.post:hover{transform:translateY(-5px)}
+.post .vis{aspect-ratio:4/5;position:relative;display:flex;align-items:flex-end;padding:16px;background-size:cover;background-position:center;color:var(--encre)}
+.post .vis .motif{right:50%;top:38%;transform:translate(50%,-50%) scale(.62)}
+.post .vis .ti{position:relative;font-family:"Titre";font-weight:800;font-size:20px;line-height:1.05}
+.post .vis.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,#000c)}
+.post .vis.photo .ti{color:#fff;z-index:1}
+.post .x{position:absolute;left:14px;top:14px;background:var(--encre);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;z-index:1}
+.post .x.haut{background:#1f8a52}.post .x.bas{background:#b3261e}
+.post .ch{display:flex;flex-wrap:wrap;gap:4px 12px;padding:12px 16px 16px;color:var(--doux);font-size:13px}
+.post .ch b{width:100%;color:var(--texte);font-family:"Titre";font-size:19px}
+.liste-scripts{display:flex;flex-direction:column;gap:10px}
+.choix{all:unset;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:10px;border-radius:20px;transition:.15s}
+.choix:hover{background:var(--carte)}
+.choix.actif{background:var(--carte2)}
+.lecture{font-size:21px;line-height:1.62}
+.lecture p{margin:0 0 6px}
+.lecture p:first-child{font-family:"Titre";font-weight:800;font-size:34px;line-height:1.1;margin-bottom:18px}
+pre.voix{white-space:pre-wrap;font:inherit;font-size:14px;margin:0;max-height:420px;overflow:auto}
+.tel{border-radius:30px;background:#000;padding:7px;box-shadow:0 18px 40px #0005;position:relative;z-index:1}
+.tel video{width:100%;aspect-ratio:9/16;display:block;border-radius:24px;background:#000;object-fit:cover}
+.tel .cap{background:var(--creme);color:var(--encre);border-radius:0 0 24px 24px;margin-top:-24px;padding:34px 16px 16px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.slides{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;position:relative;z-index:1}
+.slides img{height:430px;border-radius:18px;scroll-snap-align:start;cursor:zoom-in;flex:none;box-shadow:0 10px 26px #0003}
+.boite{background:#0000001a;border-radius:18px;padding:14px 18px;white-space:pre-wrap;font-size:14px}
+textarea{width:100%;min-height:170px;border:none;border-radius:20px;padding:18px;font:inherit;font-size:16px;resize:vertical;background:var(--carte2);color:var(--texte);outline:none}
+textarea:focus{box-shadow:0 0 0 2px var(--jaune)}
+.compteur{font-size:13px;color:var(--doux)}.compteur.trop{color:var(--rouge);font-weight:700}
+.etapes{display:grid;gap:10px;margin:16px 0 0}
+.etapes div{display:flex;gap:14px;align-items:center;background:#ffffff40;border-radius:16px;padding:12px 16px;font-weight:500}
+.etapes b{width:32px;height:32px;border-radius:50%;background:var(--encre);color:#fff;display:grid;place-items:center;flex:none}
+/* cartes à retourner */
+.jeu{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:26px 20px}
+.flip{perspective:1600px;cursor:pointer;outline:none}
+.flip .int{position:relative;aspect-ratio:297.75/419.25;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.75,.25,1.15)}
+.flip.retournee .int{transform:rotateY(180deg)}
+.flip:hover .int{transform:translateY(-6px) rotateZ(-1deg)}
+.flip.retournee:hover .int{transform:rotateY(180deg) translateY(-6px) rotateZ(1deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(0deg) translateZ(1px);border-radius:4.2%/3%;overflow:hidden;box-shadow:0 14px 30px #0007}
+.face img{width:100%;height:100%;display:block}
+@keyframes donne{from{transform:translateY(60px) rotateY(180deg) scale(.9);opacity:0}40%{opacity:1}to{transform:none;opacity:1}}
+.face.dos{transform:rotateY(180deg) translateZ(1px)}
+.flip .sous-carte{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.flip .sous-carte b{font-size:14px}
+.flip .sous-carte span{font-size:12px;color:var(--doux)}
+.grand{position:fixed;inset:0;background:#000000e6;z-index:55;display:none;place-items:center;padding:30px}
+.grand.ouvert{display:grid}
+.grand>div>.flip{width:min(460px,80vw);margin:0 auto}
+.grand .flip:hover .int{transform:none}.grand .flip.retournee:hover .int{transform:rotateY(180deg)}
+.grand .aide{color:var(--doux);text-align:center;margin-top:16px;font-size:14px}
+.barre-bas{position:fixed;left:284px;right:16px;bottom:16px;background:var(--panneau);border:1px solid #ffffff10;border-radius:22px;padding:12px 14px;display:flex;align-items:center;gap:16px;z-index:40;box-shadow:0 -10px 40px #000a}
+.barre-bas .av{width:54px;height:54px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center}.barre-bas .av svg.rond-ico{width:54px;height:54px}
+.barre-bas .av{color:#fff}
+.barre-bas .qui b{display:block;font-weight:700}.barre-bas .qui span{font-size:13px;color:var(--doux)}
+.barre-bas .champ{flex:1;display:flex;align-items:center;background:var(--carte2);border-radius:999px;height:52px;padding:0 6px 0 22px}
+.barre-bas input{all:unset;flex:1;font-size:15px}
+.barre-bas input::placeholder{color:var(--doux)}
+.envoyer{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--jaune);color:var(--encre);display:grid;place-items:center}
+.menu nav .groupe{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6f6966;padding:18px 12px 4px;font-weight:700}
+.menu nav button .num{width:24px;height:24px;border-radius:8px;background:var(--carte2);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.menu nav button.actif .num{background:var(--jaune);color:var(--encre)}
+.menu nav button .num.ok{background:#1f8a52;color:#fff}
+.chemin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.etape{background:var(--carte);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:250px;cursor:pointer;transition:.2s;position:relative}
+.etape:hover{transform:translateY(-4px)}
+.etape.maintenant{background:var(--jaune);color:var(--encre)}
+.etape .haut{display:flex;justify-content:space-between;align-items:center}
+.etape .num{font-family:"Titre";font-weight:800;font-size:16px;width:36px;height:36px;border-radius:50%;border:1.6px solid currentColor;display:grid;place-items:center}
+.etape.faite .num{background:#1f8a52;border-color:#1f8a52;color:#fff}
+.etape .statut{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:#ffffff14}
+.etape.maintenant .statut{background:var(--encre);color:var(--creme)}
+.etape.faite .statut{background:#1f8a5233;color:#7ee0a8}
+.etape h3{margin:6px 0 0;font-family:"Titre";font-size:23px;line-height:1.05}
+.etape p{margin:0;font-size:14px;opacity:.8;flex:1}
+.etape .bouton{align-self:flex-start;padding:11px 16px;font-size:14px}
+.etape:not(.maintenant) .bouton{background:var(--carte2)}
+.aussi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative;z-index:1}
+.aussi .mini{margin-right:4px}
+.depot{border:2px dashed #00000040;border-radius:22px;padding:26px;display:flex;align-items:center;gap:18px;cursor:pointer;position:relative;z-index:1;max-width:62%;transition:.15s;background:#ffffff30}
+.depot:hover,.depot.dessus{background:#ffffff66;border-color:var(--encre)}
+.depot .pastille-ico{width:56px;height:56px;border-radius:16px;background:var(--encre);color:var(--creme);display:grid;place-items:center;flex:none}
+.depot b{font-size:18px;display:block}
+.jauge{height:6px;border-radius:9px;background:#00000022;margin-top:8px;overflow:hidden;display:none}.jauge i{display:block;height:100%;width:0;background:var(--encre);transition:width .2s}
+/* conversation */
+.barre-bas{flex-direction:column;align-items:stretch;gap:0;padding:0}
+.saisie{display:flex;align-items:center;gap:16px;padding:12px 14px}
+.fil-tete{display:none;justify-content:space-between;align-items:center;padding:14px 20px 4px;gap:10px}
+.fil-tete b{font-family:"Titre";font-size:17px}
+.fil{display:none;max-height:min(52vh,520px);overflow:auto;padding:10px 20px 16px;flex-direction:column;gap:10px;border-bottom:1px solid #ffffff10}
+.barre-bas.ouverte .fil,.barre-bas.ouverte .fil-tete{display:flex}
+.msg{max-width:80%;padding:12px 16px;border-radius:18px;white-space:pre-wrap;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.msg.moi{align-self:flex-end;background:var(--creme);color:var(--encre);border-bottom-right-radius:6px}
+.msg.equipe{align-self:flex-start;background:var(--carte2);border-bottom-left-radius:6px}
+.msg.equipe code{background:#0005;border-radius:6px;padding:1px 6px;font-size:13px}
+.msg.pas{align-self:flex-start;padding:0 4px;color:var(--doux);font-size:13px;display:flex;gap:9px;align-items:center}
+.msg.erreur{align-self:flex-start;background:#3a1715;color:#ffb4ad}
+.roue{width:13px;height:13px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:tourne .8s linear infinite;flex:none}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.barre-bas .av .roue{width:22px;height:22px;border-width:3px}
+.envoyer.stop{background:var(--rouge);color:#fff}
+.reponses{display:flex;gap:8px;flex-wrap:wrap;align-self:flex-start}
+.vide{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:280px;justify-content:center}
+.vide .t{font-size:38px;max-width:60%;position:relative;z-index:1}
+.vide p{margin:0;font-size:17px;max-width:52%;position:relative;z-index:1;font-weight:500}
+
+.prompteur{position:fixed;inset:0;background:#000;color:#fff;z-index:60;display:none;overflow:auto;padding:12vh 12vw;font-size:46px;line-height:1.45;font-weight:700}
+.prompteur.ouvert{display:block}
+.prompteur .fermer{position:fixed;top:22px;right:24px}
+.zoom{position:fixed;inset:0;background:#000e;display:none;place-items:center;z-index:55;cursor:zoom-out}
+.zoom img{max-height:92vh;max-width:92vw;border-radius:16px}
+.zoom.ouvert{display:grid}
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(200px);background:var(--creme);color:var(--encre);padding:16px 22px;border-radius:20px;transition:.35s cubic-bezier(.2,.9,.3,1.2);z-index:70;max-width:580px;box-shadow:0 16px 40px #0008}
+.toast.vu{transform:translateX(-50%)}
+@media(max-width:1200px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+@media(max-width:800px){.coque{grid-template-columns:1fr;padding:8px}.menu{position:static;height:auto;padding:14px}.menu nav{flex-direction:row;overflow-x:auto}.logo{margin:0 0 10px}.menu .bas{display:none}.barre-bas{left:8px;right:8px}.barre-bas .qui{display:none}.heros h2,.heros p{max-width:100%}.motif{opacity:.25}.ligne{grid-template-columns:56px 1fr}.ligne>:nth-child(n+3){display:none}}
+</style>
+</head>
+<body>
+<div class="coque">
+<aside class="menu">
+  <div class="logo"><span class="marque" id="marque"></span>Creator Skills</div>
+  <nav id="menu">
+    <button data-v="accueil">Ma semaine</button>
+    <div class="groupe">Tes 4 étapes</div>
+    <button data-v="bilan"><span class="num" data-n="1">1</span>Bilan</button>
+    <button data-v="scripts"><span class="num" data-n="2">2</span>Scripts</button>
+    <button data-v="montages"><span class="num" data-n="3">3</span>Montages</button>
+    <button data-v="publication"><span class="num" data-n="4">4</span>Publier</button>
+    <div class="groupe">En plus</div>
+    <button data-v="carrousels">Carrousels</button>
+    <button data-v="cartes">Creator Cards</button>
+  </nav>
+  <div class="bas"><span class="direct"></span>En direct, sur ton ordinateur</div>
+</aside>
+<main id="vue"></main>
+</div>
+<div class="barre-bas" id="barre">
+  <div class="fil-tete"><b>Ton équipe</b><div class="puces"><button class="puce" onclick="nouvelle()">Nouvelle conversation</button><button class="puce" onclick="replier()">Réduire</button></div></div>
+  <div class="fil" id="fil"></div>
+  <div class="saisie">
+    <div class="av" id="av"></div>
+    <div class="qui"><b>Ton équipe</b><span id="etat-equipe">5 agents prêts</span></div>
+    <label class="champ"><input id="q" placeholder="Écris ce que tu veux, ton équipe s'en occupe" onkeydown="if(event.key==='Enter')envoyerSaisie()" onfocus="if(CONV.messages.length)deplier()"><button class="envoyer" id="envoyer" title="Envoyer" onclick="CONV.en_cours?arreter():envoyerSaisie()"></button></label>
+  </div>
+</div>
+<div class="grand" id="grand" onclick="if(event.target===this)fermerGrand()"></div>
+<div class="prompteur" id="prompteur"><button class="bouton clair fermer" onclick="prompteur(false)">Fermer</button><div id="prompteur-texte"></div></div>
+<div class="zoom" id="zoom" onclick="this.classList.remove('ouvert')"><img id="zoom-img" alt=""></div>
+<div class="toast" id="toast"></div>
+<script>
+// tes icônes (tableau/icones) : un rond de couleur + un dessin noir
+const ICONES = {"accroche": ["#AEB0B2", "scale(0.61097852 0.60520095)", "M 163.50 375.05 C 160.19 373.68 156.96 369.50 156.36 365.82 C 155.76 362.16 157.02 357.89 175.99 299.00 C 189.04 258.48 188.87 259.04 188.03 258.52 C 187.61 258.26 171.86 258.06 153.03 258.07 C 114.86 258.09 115.22 258.15 112.34 251.26 C 109.25 243.87 105.77 248.66 187.88 147.00 C 253.99 65.14 254.86 64.11 259.11 62.97 C 265.87 61.15 272.55 65.43 273.66 72.30 C 274.26 75.99 273.36 79.44 253.91 147.86 C 249.01 165.12 245.00 179.85 245.00 180.61 C 245.00 181.77 250.72 182.00 279.13 182.00 C 311.75 182.00 313.41 182.09 316.57 184.04 C 320.41 186.41 322.49 191.55 321.59 196.38 C 321.02 199.39 299.41 225.95 247.85 287.00 C 241.58 294.43 227.03 311.75 215.51 325.50 C 177.45 370.94 174.87 373.85 171.71 374.95 C 168.21 376.17 166.27 376.19 163.50 375.05 Z"], "bilan": ["#FFD044", "scale(0.61686747 0.61097852)", "M 73.22 340.78 C 71.68 340.38 69.10 338.67 67.48 336.98 C 64.87 334.25 64.49 333.07 64.16 326.57 C 63.73 317.96 65.64 312.75 70.09 310.46 C 72.51 309.20 91.38 309.00 205.55 309.00 L 338.20 309.00 341.60 312.40 C 344.92 315.72 345.00 315.99 345.00 324.15 C 344.99 333.23 343.29 337.63 338.80 340.19 C 336.93 341.25 311.99 341.50 206.26 341.50 C 134.63 341.50 74.76 341.17 73.22 340.78 Z M 77.00 258.43 C 77.00 237.33 77.38 224.15 78.03 222.94 C 80.47 218.39 83.18 218.00 112.87 218.00 L 140.85 218.00 143.92 220.59 L 147.00 223.18 147.00 257.59 L 147.00 292.00 112.00 292.00 L 77.00 292.00 77.00 258.43 Z M 168.52 286.75 C 168.18 283.86 168.04 255.93 168.20 224.67 L 168.50 167.83 171.77 164.92 L 175.03 162.00 203.57 162.00 C 234.54 162.00 236.45 162.30 238.81 167.47 C 239.69 169.41 240.00 185.92 240.00 231.05 L 240.00 292.00 204.57 292.00 L 169.14 292.00 168.52 286.75 Z M 261.00 193.92 L 261.00 95.85 263.92 92.92 L 266.85 90.00 295.99 90.00 C 314.06 90.00 325.86 90.39 327.06 91.03 C 332.15 93.76 332.00 90.63 332.00 194.95 L 332.00 292.00 296.50 292.00 L 261.00 292.00 261.00 193.92 Z"], "calendrier": ["#2680E8", "scale(0.61097852 0.60520095)", "M 103.50 348.59 C 88.95 344.98 77.94 334.67 73.02 320.05 C 70.99 314.04 70.96 312.47 71.23 229.19 L 71.50 144.46 74.83 137.70 C 79.06 129.10 86.10 122.06 94.69 117.83 C 101.24 114.60 101.89 114.49 115.72 114.16 L 130.00 113.81 130.01 102.16 C 130.01 95.75 130.51 88.71 131.12 86.51 C 134.11 75.72 148.33 71.11 157.80 77.86 C 162.77 81.40 163.83 85.07 164.18 100.01 L 164.50 113.50 211.15 113.76 L 257.81 114.02 258.15 100.18 C 258.48 87.17 258.66 86.11 261.16 82.33 C 267.14 73.30 281.26 72.00 288.35 79.83 C 291.77 83.62 292.91 89.02 292.96 101.75 L 293.00 114.00 305.34 114.00 C 319.59 114.00 326.06 115.68 334.78 121.66 C 341.13 126.02 345.11 130.85 348.77 138.66 L 351.50 144.50 352.00 190.00 C 352.27 215.03 352.27 254.18 352.00 277.00 L 351.50 318.50 348.29 325.28 C 344.57 333.12 337.21 340.85 329.91 344.54 C 318.83 350.16 322.25 350.01 211.04 349.91 C 133.00 349.85 107.31 349.53 103.50 348.59 Z M 316.47 318.02 C 323.25 313.83 323.07 316.01 322.77 241.00 L 322.50 173.50 310.00 173.75 C 303.12 173.88 253.06 174.00 198.75 174.00 L 100.00 174.00 100.00 241.18 C 100.00 305.97 100.07 308.51 101.97 312.43 C 105.90 320.56 96.97 319.94 211.38 319.97 C 311.25 320.00 313.33 319.96 316.47 318.02 Z M 134.20 296.33 C 128.73 293.63 127.79 290.53 128.17 276.42 C 128.49 264.43 128.59 263.95 131.27 261.27 C 133.95 258.59 134.43 258.49 146.42 258.17 C 165.84 257.65 168.00 259.64 168.00 278.00 C 168.00 295.83 165.85 298.01 148.30 297.98 C 140.38 297.96 136.62 297.52 134.20 296.33 Z M 198.01 296.25 C 192.60 293.53 191.91 291.22 192.22 276.77 C 192.49 264.36 192.57 263.97 195.27 261.27 C 198.03 258.52 198.13 258.50 211.50 258.50 L 224.96 258.50 228.23 261.77 C 231.49 265.02 231.50 265.07 231.83 276.44 C 232.21 289.33 231.04 293.36 226.08 296.29 C 221.91 298.76 202.96 298.73 198.01 296.25 Z M 261.31 296.09 C 259.56 295.00 257.65 293.21 257.06 292.12 C 256.47 291.02 256.00 284.54 256.00 277.58 C 256.00 265.13 256.02 265.01 258.92 261.77 L 261.84 258.50 275.40 258.50 C 288.87 258.50 288.97 258.52 291.73 261.27 C 294.36 263.90 294.52 264.61 295.00 275.55 C 295.57 288.77 295.05 291.67 291.44 295.06 C 289.02 297.33 288.00 297.52 276.67 297.79 C 265.95 298.05 264.12 297.84 261.31 296.09 Z M 134.31 236.54 C 129.14 234.29 128.00 230.77 128.00 217.07 C 128.00 205.19 128.04 204.99 130.92 201.77 L 133.83 198.50 146.31 198.17 C 165.85 197.65 168.00 199.62 168.00 218.00 C 168.00 230.75 166.92 233.86 161.64 236.37 C 157.20 238.48 139.03 238.59 134.31 236.54 Z M 198.20 236.33 C 192.73 233.63 191.79 230.53 192.17 216.42 C 192.49 204.43 192.59 203.95 195.27 201.27 C 197.97 198.57 198.37 198.49 210.77 198.21 C 225.80 197.87 229.10 199.10 230.93 205.70 C 232.49 211.32 232.27 226.43 230.56 230.51 C 228.10 236.40 224.13 238.00 212.00 237.97 C 204.35 237.96 200.60 237.51 198.20 236.33 Z M 262.38 236.56 C 256.72 234.10 256.00 231.98 256.00 217.68 L 256.00 204.80 259.40 201.40 L 262.80 198.00 274.65 198.01 C 287.51 198.03 290.00 198.74 293.40 203.33 C 295.29 205.86 295.48 207.38 295.33 218.14 C 295.13 231.65 294.18 234.19 288.45 236.58 C 284.01 238.44 266.66 238.43 262.38 236.56 Z"], "carrousels": ["#F2E3D0", "scale(0.61538462 0.61097852)", "M 79.30 338.14 C 68.82 334.52 61.30 327.13 57.40 316.62 C 55.62 311.83 55.50 308.14 55.50 259.50 C 55.50 211.65 55.65 207.08 57.33 202.24 C 59.77 195.24 67.47 186.90 74.81 183.29 L 80.50 180.50 162.00 180.50 L 243.50 180.50 249.83 183.93 C 256.78 187.70 261.66 192.76 265.19 199.86 L 267.50 204.50 267.50 259.50 C 267.50 313.57 267.46 314.58 265.36 319.12 C 262.82 324.62 256.91 331.40 251.91 334.56 C 243.21 340.05 243.99 340.00 161.07 339.97 C 90.03 339.94 84.12 339.80 79.30 338.14 Z M 236.58 307.76 L 240.00 304.03 240.00 260.97 C 240.00 224.71 239.76 217.44 238.51 215.01 C 235.22 208.67 239.50 209.00 161.76 209.00 L 90.97 209.00 87.24 212.42 L 83.50 215.84 83.22 258.38 C 82.91 305.55 82.98 306.18 89.19 309.99 C 92.44 311.98 93.68 312.01 162.83 311.76 L 233.15 311.50 236.58 307.76 Z M 283.79 302.75 C 283.68 302.61 283.34 274.56 283.04 240.42 L 282.50 178.34 279.50 173.53 C 277.41 170.18 274.82 167.77 271.00 165.61 L 265.50 162.50 183.25 162.22 L 101.00 161.93 101.00 159.00 C 101.00 149.52 109.32 138.08 119.80 133.17 L 125.50 130.50 202.00 130.19 C 256.30 129.97 280.02 130.20 283.74 131.01 C 290.64 132.50 300.07 138.88 303.88 144.64 C 310.64 154.84 310.50 153.26 310.50 218.00 L 310.50 276.50 308.20 282.20 C 305.24 289.51 298.37 297.14 291.78 300.42 C 287.19 302.71 284.43 303.51 283.79 302.75 Z M 324.78 201.25 L 324.50 132.50 321.54 127.15 C 318.28 121.27 312.76 116.86 306.48 115.12 C 303.73 114.35 278.31 114.01 224.31 114.01 C 181.30 114.00 145.92 113.66 145.68 113.25 C 144.84 111.82 148.09 101.48 150.55 97.75 C 153.52 93.26 160.80 87.73 167.00 85.28 C 171.15 83.64 176.88 83.49 240.50 83.35 C 278.45 83.27 312.36 83.61 315.86 84.11 C 334.09 86.68 348.60 100.50 351.91 118.43 C 353.65 127.91 353.37 239.01 351.59 245.72 C 349.76 252.59 346.97 256.94 340.94 262.36 C 336.82 266.07 329.05 270.00 325.85 270.00 C 325.41 270.00 324.93 239.06 324.78 201.25 Z"], "cartes": ["#2680E8", "scale(0.61686747 0.60807601)", "M 117.65 360.97 C 106.96 359.13 96.07 350.93 91.94 341.60 C 89.91 337.00 84.38 316.89 71.99 269.00 C 67.65 252.22 60.64 225.45 56.40 209.50 C 49.84 184.74 48.70 179.26 48.63 172.00 C 48.56 164.85 48.95 162.62 51.12 157.95 C 52.54 154.90 55.18 150.72 56.99 148.67 C 63.75 140.96 62.88 141.26 137.50 121.36 C 169.77 112.76 175.52 111.50 182.50 111.51 C 188.98 111.52 191.54 112.01 196.00 114.09 C 202.64 117.19 210.00 124.31 213.02 130.54 C 214.24 133.05 219.86 153.20 225.52 175.31 C 242.03 239.83 251.82 277.81 254.57 288.00 C 258.82 303.75 256.79 314.85 247.88 324.52 C 240.57 332.44 237.63 333.48 182.50 347.51 C 168.20 351.15 150.65 355.63 143.50 357.47 C 127.72 361.54 123.92 362.05 117.65 360.97 Z M 155.26 324.87 C 222.89 307.03 218.12 308.51 222.18 304.16 C 228.15 297.78 228.14 295.59 222.04 272.00 C 219.12 260.73 211.18 229.79 204.39 203.25 C 197.60 176.71 191.41 153.76 190.62 152.25 C 187.61 146.46 181.88 142.83 175.64 142.78 C 173.36 142.76 152.60 147.80 129.50 153.97 C 84.61 165.96 82.19 166.91 79.39 173.60 C 76.49 180.54 75.52 176.00 100.64 273.00 C 106.40 295.27 111.56 315.17 112.09 317.20 C 113.98 324.48 121.61 330.99 128.26 331.00 C 130.32 331.00 142.47 328.24 155.26 324.87 Z M 265.75 331.36 C 263.49 330.71 263.47 330.82 267.11 323.43 C 269.29 319.00 270.38 315.08 270.77 310.34 C 271.30 303.62 271.36 303.52 277.40 297.53 C 284.90 290.12 291.00 278.89 291.00 272.51 C 291.00 269.34 293.09 263.49 299.09 249.87 C 314.04 215.92 332.25 171.56 332.74 167.88 C 333.31 163.62 331.73 158.20 328.84 154.52 C 327.71 153.09 323.18 150.10 318.78 147.89 L 310.77 143.86 311.44 139.68 C 313.97 124.01 314.98 115.77 314.47 114.95 C 314.15 114.43 314.29 114.00 314.79 114.00 C 315.58 114.00 337.53 124.13 346.88 128.81 C 352.32 131.53 358.93 138.62 361.79 144.78 C 364.91 151.53 365.92 162.65 363.96 168.67 C 362.69 172.54 330.41 246.84 310.42 291.88 C 298.51 318.75 294.81 324.23 285.36 328.98 C 280.62 331.37 270.16 332.64 265.75 331.36 Z M 266.71 280.82 C 265.90 277.89 263.08 267.55 260.45 257.83 L 255.67 240.15 260.95 204.83 C 273.54 120.77 273.18 124.23 270.03 118.06 C 267.31 112.73 262.78 110.26 252.38 108.46 C 247.50 107.61 235.85 105.55 226.50 103.88 C 217.15 102.22 207.25 100.47 204.50 100.00 C 201.75 99.53 196.82 98.44 193.54 97.57 C 185.23 95.38 177.73 95.61 167.09 98.37 C 162.07 99.68 157.76 100.43 157.53 100.04 C 156.92 99.07 159.35 90.16 161.39 85.87 C 163.90 80.59 170.64 74.07 176.34 71.43 C 185.07 67.39 189.19 67.44 214.50 71.90 C 227.15 74.12 246.05 77.34 256.50 79.04 C 271.19 81.43 276.90 82.81 281.68 85.10 C 290.03 89.10 296.01 95.84 298.83 104.44 C 301.23 111.73 301.49 116.51 299.99 125.50 C 299.44 128.80 297.41 141.85 295.49 154.50 C 293.57 167.15 291.10 183.12 290.01 190.00 C 288.92 196.88 286.44 213.07 284.50 226.00 C 277.50 272.61 275.89 279.18 270.20 284.32 C 268.21 286.12 268.16 286.07 266.71 280.82 Z"], "commentaire": ["#FFD044", "scale(0.61097852 0.60520095)", "M 312.00 363.27 C 311.18 362.95 303.21 357.14 294.31 350.35 L 278.12 338.00 249.19 338.00 C 233.29 338.00 217.88 337.55 214.96 336.99 C 203.18 334.76 192.56 327.39 186.90 317.52 C 185.31 314.76 184.01 311.97 184.01 311.33 C 184.00 310.46 194.39 310.05 224.25 309.75 C 262.32 309.37 264.91 309.23 272.00 307.12 C 294.01 300.57 310.36 287.09 320.03 267.50 C 327.11 253.16 327.33 251.60 327.76 212.75 L 328.14 178.00 330.82 178.58 C 341.33 180.89 354.63 191.07 359.80 200.78 C 365.57 211.59 366.00 215.09 365.99 250.46 C 365.98 284.42 365.64 287.51 360.95 297.41 C 355.76 308.37 341.34 319.96 330.80 321.65 L 327.00 322.26 327.00 338.23 C 327.00 351.08 326.67 354.89 325.33 357.72 C 323.05 362.51 316.81 365.11 312.00 363.27 Z M 96.24 344.58 L 92.50 341.16 92.00 315.12 L 91.50 289.09 85.05 285.86 C 75.63 281.16 65.25 270.55 60.73 261.00 C 54.74 248.35 54.50 245.99 54.50 200.00 C 54.51 162.81 54.70 157.83 56.34 152.00 C 61.65 133.14 75.88 117.71 94.28 110.84 L 100.50 108.52 179.00 108.20 C 234.16 107.98 259.28 108.22 263.50 109.02 C 266.80 109.63 273.10 111.88 277.50 114.00 C 292.01 120.99 302.51 132.93 307.76 148.42 L 310.50 156.50 310.50 200.00 C 310.50 248.02 310.49 248.14 303.78 261.45 C 299.42 270.09 287.19 282.08 278.65 286.08 C 265.40 292.28 265.18 292.30 220.56 292.74 L 179.62 293.14 170.56 300.41 C 165.58 304.40 150.09 316.75 136.15 327.84 L 110.81 348.00 105.39 348.00 C 100.61 348.00 99.53 347.59 96.24 344.58 Z M 144.39 283.33 C 156.55 273.62 167.13 265.18 167.90 264.58 C 168.84 263.86 184.27 263.33 214.40 263.00 C 259.46 262.50 259.50 262.50 264.36 260.11 C 270.53 257.07 274.99 252.61 278.07 246.39 L 280.50 241.50 280.50 200.50 L 280.50 159.50 277.80 154.38 C 276.31 151.56 273.02 147.43 270.49 145.20 C 261.98 137.71 265.54 138.00 182.50 138.00 C 99.03 138.00 102.92 137.67 94.14 145.56 C 91.25 148.17 88.30 152.08 86.89 155.22 C 84.50 160.49 84.50 160.54 84.50 199.50 C 84.50 220.95 84.85 240.12 85.27 242.11 C 87.22 251.28 96.51 259.89 106.85 262.11 C 119.98 264.94 121.00 266.69 121.00 286.45 C 121.00 294.45 121.29 301.00 121.64 301.00 C 121.99 301.00 132.23 293.05 144.39 283.33 Z M 128.45 217.59 C 126.77 216.86 124.20 214.83 122.73 213.09 C 112.47 200.90 122.10 183.81 137.78 186.35 C 142.21 187.07 145.70 189.51 148.84 194.09 C 151.93 198.59 151.56 207.01 148.05 211.93 C 143.80 217.89 134.99 220.44 128.45 217.59 Z M 181.48 217.61 C 179.82 216.88 177.07 214.70 175.36 212.76 C 165.48 201.50 175.19 184.29 190.28 186.31 C 195.02 186.95 198.58 189.35 201.84 194.09 C 203.79 196.94 204.11 198.45 203.77 203.26 C 203.29 210.23 201.06 213.64 194.98 216.75 C 190.02 219.28 185.92 219.54 181.48 217.61 Z M 233.97 216.75 C 227.77 213.62 224.79 208.28 225.29 201.21 C 225.90 192.71 231.36 187.06 239.75 186.25 C 251.32 185.14 259.90 195.11 256.95 206.25 C 255.05 213.42 248.17 219.00 241.24 219.00 C 239.69 219.00 236.42 217.99 233.97 216.75 Z"], "copier": ["#BF974B", "scale(0.61244019 0.59953162)", "M 98.29 350.56 C 84.70 346.27 74.56 334.78 71.96 320.74 C 71.29 317.09 71.02 292.21 71.21 250.30 L 71.50 185.50 73.83 179.72 C 77.11 171.61 85.24 163.09 93.22 159.40 L 99.50 156.50 173.50 156.50 L 247.50 156.50 253.24 159.19 C 260.57 162.62 268.38 170.44 271.81 177.76 L 274.50 183.50 274.50 254.00 L 274.50 324.50 271.67 330.27 C 267.93 337.89 260.42 345.45 253.27 348.80 L 247.50 351.50 175.00 351.70 C 117.02 351.85 101.66 351.63 98.29 350.56 Z M 236.02 319.14 C 237.93 318.11 240.40 315.75 241.50 313.89 C 243.42 310.63 243.51 308.41 243.80 257.50 C 243.97 228.35 243.83 202.57 243.49 200.21 C 242.57 193.91 238.23 189.41 231.70 187.99 C 228.08 187.21 209.25 186.96 169.82 187.18 C 114.39 187.49 113.08 187.55 110.38 189.56 C 108.87 190.70 106.70 192.87 105.56 194.39 C 103.54 197.10 103.50 198.14 103.50 254.32 L 103.50 311.50 105.72 314.61 C 110.38 321.14 108.35 320.95 173.52 320.98 C 229.20 321.00 232.73 320.89 236.02 319.14 Z M 286.07 279.84 C 286.11 271.95 286.45 264.82 286.82 264.00 C 287.33 262.87 289.70 262.42 296.50 262.18 C 306.15 261.83 308.53 260.85 312.44 255.62 C 314.46 252.91 314.51 251.66 314.77 195.18 C 315.02 140.48 314.94 137.32 313.17 134.00 C 312.14 132.07 309.81 129.49 308.00 128.25 L 304.70 126.00 246.75 126.00 C 195.61 126.00 188.40 126.19 185.42 127.61 C 180.81 129.79 178.00 134.62 178.00 140.37 L 178.00 145.00 162.00 145.00 L 146.00 145.00 146.00 135.18 C 146.00 119.79 149.12 111.73 158.39 103.20 C 163.75 98.27 169.41 95.58 177.62 94.06 C 181.30 93.38 206.28 93.01 246.93 93.01 C 315.62 93.03 318.61 93.23 327.49 98.44 C 336.76 103.88 343.67 113.42 345.88 123.80 C 347.44 131.18 347.44 255.82 345.88 263.20 C 343.30 275.36 336.42 284.20 325.25 289.72 L 317.61 293.50 301.81 293.84 L 286.00 294.18 286.07 279.84 Z"], "equipe": ["#2680E8", "scale(0.61390887 0.60377358)", "M 128.27 321.52 C 120.77 318.26 119.23 309.73 123.62 295.80 C 128.53 280.20 135.26 269.62 147.58 258.11 C 182.88 225.16 239.50 226.65 273.38 261.44 C 284.27 272.61 292.47 287.75 295.40 302.06 C 297.67 313.21 295.42 319.00 287.68 321.93 C 285.78 322.66 260.17 322.99 208.18 322.96 C 144.61 322.93 130.95 322.68 128.27 321.52 Z M 48.22 299.99 C 45.01 297.00 44.70 294.35 46.53 285.51 C 53.68 250.89 86.05 229.55 118.84 237.84 C 126.71 239.83 138.00 245.20 138.00 246.95 C 138.00 247.40 136.03 249.37 133.63 251.34 C 128.25 255.75 117.31 270.35 113.12 278.72 C 111.41 282.14 108.93 288.66 107.61 293.22 L 105.22 301.50 77.82 301.77 C 51.41 302.02 50.33 301.96 48.22 299.99 Z M 309.14 294.25 C 304.52 278.39 295.58 263.37 284.20 252.31 L 278.85 247.12 283.18 244.38 C 294.57 237.17 313.22 234.20 326.50 237.49 C 348.24 242.89 365.92 260.55 371.48 282.46 C 373.77 291.47 373.49 296.60 370.55 299.55 L 368.09 302.00 339.75 302.00 L 311.40 302.00 309.14 294.25 Z M 93.84 225.14 C 83.02 221.57 75.92 215.38 71.30 205.50 C 68.88 200.32 68.50 198.26 68.50 190.50 C 68.50 182.83 68.90 180.66 71.18 175.78 C 74.73 168.22 81.93 160.67 88.87 157.26 C 93.88 154.81 95.60 154.50 104.50 154.50 C 113.52 154.50 115.08 154.79 120.45 157.42 C 127.80 161.02 134.00 167.27 137.69 174.78 C 140.17 179.83 140.50 181.61 140.50 190.00 C 140.50 198.36 140.15 200.25 137.62 205.73 C 130.08 222.06 110.62 230.69 93.84 225.14 Z M 303.00 225.13 C 292.27 221.68 284.50 214.74 279.80 204.42 C 276.38 196.92 276.57 183.57 280.20 175.78 C 283.72 168.23 290.92 160.68 297.87 157.26 C 302.93 154.78 304.56 154.50 314.00 154.50 C 323.58 154.50 324.97 154.75 329.84 157.31 C 348.27 167.02 355.64 187.00 347.42 204.95 C 343.95 212.54 340.95 216.17 334.80 220.26 C 324.86 226.85 313.70 228.56 303.00 225.13 Z M 200.00 219.56 C 187.04 217.13 177.47 211.77 168.75 202.06 C 149.72 180.90 150.36 148.03 170.20 127.37 C 191.17 105.54 225.91 105.71 247.69 127.75 C 260.56 140.77 265.77 159.64 261.49 177.77 C 254.88 205.81 227.13 224.67 200.00 219.56 Z"], "fleche": ["#FFD044", "scale(0.61538462 0.60377358)", "M 228.01 319.41 C 220.52 316.16 216.00 309.23 216.00 300.99 C 216.00 296.23 219.90 284.25 231.60 253.14 L 233.99 246.78 157.25 247.14 L 80.50 247.50 76.50 245.34 C 71.06 242.40 66.56 237.49 63.80 231.50 C 61.91 227.39 61.50 224.81 61.51 217.00 C 61.52 205.32 63.97 198.96 70.72 193.02 C 78.64 186.04 76.38 186.25 158.50 184.93 C 199.20 184.27 232.68 183.58 232.90 183.39 C 233.11 183.20 232.29 180.44 231.07 177.27 C 221.45 152.35 216.00 135.58 216.00 130.93 C 216.00 114.73 234.59 104.79 247.91 113.87 C 250.04 115.32 261.60 124.83 273.62 135.00 C 285.64 145.18 306.95 163.08 320.98 174.80 C 335.02 186.51 347.71 197.68 349.19 199.62 C 354.63 206.74 354.87 219.78 349.69 226.70 C 348.49 228.30 337.38 238.61 325.00 249.60 C 312.62 260.59 290.19 280.51 275.15 293.88 C 260.10 307.25 246.28 318.82 244.43 319.59 C 240.07 321.41 232.43 321.33 228.01 319.41 Z"], "idee": ["#2680E8", "scale(0.60807601 0.60235294)", "M 181.50 369.36 C 177.08 367.00 174.05 363.97 171.90 359.79 C 169.26 354.64 169.52 351.57 172.92 347.77 L 175.84 344.50 209.50 344.50 L 243.16 344.50 246.19 347.89 C 248.81 350.82 249.15 351.84 248.69 355.31 C 248.03 360.20 245.67 363.54 240.07 367.50 L 235.83 370.50 210.17 370.74 C 188.19 370.94 184.07 370.74 181.50 369.36 Z M 165.88 326.12 C 162.41 322.65 162.00 321.71 162.00 317.25 C 162.00 313.71 162.61 311.50 164.09 309.61 C 168.49 304.02 168.68 304.00 209.70 304.00 C 245.43 304.01 247.68 304.11 250.70 305.96 C 257.02 309.81 258.83 317.99 254.72 324.09 C 250.73 330.02 251.08 329.97 208.63 329.99 L 169.76 330.00 165.88 326.12 Z M 81.14 301.47 C 75.88 297.04 74.69 288.74 78.53 283.25 C 80.14 280.96 97.13 267.66 107.81 260.33 C 112.46 257.14 115.10 256.00 117.81 256.00 C 128.32 256.01 134.48 268.47 128.18 276.98 C 126.29 279.54 109.32 292.77 98.64 300.02 C 91.33 304.98 85.85 305.43 81.14 301.47 Z M 309.12 285.98 C 299.31 278.51 291.38 271.71 290.51 270.03 C 284.50 258.40 297.64 246.22 308.83 253.04 C 315.62 257.18 340.03 276.12 341.53 278.41 C 347.36 287.30 340.94 299.00 330.24 299.00 C 326.62 299.00 324.49 297.68 309.12 285.98 Z M 167.59 287.49 C 163.69 285.43 162.51 283.65 159.96 276.00 C 157.00 267.08 152.66 259.35 142.50 244.88 C 132.78 231.04 127.01 219.77 124.07 208.88 C 118.02 186.47 119.00 163.91 126.99 141.85 C 137.37 113.14 163.43 90.11 192.50 83.93 C 202.12 81.89 221.05 82.37 230.50 84.89 C 246.58 89.19 260.06 97.15 271.56 109.14 C 280.36 118.30 283.99 123.61 289.63 135.50 C 296.29 149.57 298.38 160.07 298.36 179.50 C 298.35 193.66 298.04 196.65 295.67 205.49 C 292.19 218.47 286.21 230.98 277.50 243.47 C 266.22 259.64 263.99 263.49 260.00 273.63 C 257.92 278.91 255.04 284.42 253.59 285.87 L 250.96 288.50 210.73 288.76 C 176.17 288.99 170.09 288.81 167.59 287.49 Z M 48.57 224.05 C 44.64 221.47 43.08 218.38 43.04 213.15 C 42.99 208.07 45.15 203.93 49.04 201.64 C 51.37 200.26 55.21 200.00 73.45 200.00 C 97.46 200.00 99.46 200.43 103.04 206.30 C 106.78 212.43 105.14 219.64 99.09 223.72 C 95.82 225.92 94.96 226.00 73.60 225.99 C 53.44 225.99 51.24 225.82 48.57 224.05 Z M 321.31 221.05 C 313.51 216.29 312.42 205.81 319.06 199.44 L 322.13 196.50 344.05 196.20 C 369.39 195.84 371.61 196.35 375.15 203.30 C 378.51 209.89 376.32 217.00 369.70 221.04 C 366.80 222.81 364.56 222.99 345.50 222.99 C 326.47 222.99 324.20 222.81 321.31 221.05 Z M 91.20 160.00 C 87.94 158.62 58.83 138.59 56.85 136.36 C 55.94 135.34 54.72 132.73 54.13 130.57 C 51.66 121.50 60.85 112.38 69.85 114.96 C 74.66 116.34 105.16 137.22 107.16 140.50 C 110.56 146.07 108.79 154.42 103.39 158.36 C 100.37 160.56 94.42 161.36 91.20 160.00 Z M 317.12 156.34 C 312.02 153.75 309.81 149.55 310.27 143.31 C 310.48 140.46 311.29 137.34 312.08 136.39 C 314.54 133.39 345.83 113.13 349.85 111.93 C 353.16 110.94 354.35 111.06 358.28 112.80 C 364.15 115.40 366.41 119.43 365.76 126.18 C 365.17 132.31 363.81 133.80 351.50 141.79 C 346.00 145.37 338.46 150.29 334.74 152.74 C 326.92 157.89 322.11 158.88 317.12 156.34 Z"], "lecture": ["#AEB0B2", "scale(0.61538462 0.60520095)", "M 140.73 318.67 C 135.30 316.98 130.58 312.81 127.86 307.30 L 125.50 302.50 125.21 216.50 C 125.00 156.31 125.24 129.15 126.01 126.00 C 127.60 119.54 131.25 114.52 136.73 111.31 C 140.64 109.01 142.67 108.50 148.00 108.50 C 154.43 108.51 154.81 108.67 183.00 123.39 C 198.68 131.57 217.57 141.53 225.00 145.50 C 232.43 149.48 252.68 160.31 270.00 169.57 C 322.90 197.84 320.22 196.27 323.44 200.83 C 327.85 207.08 328.20 215.02 324.38 222.05 C 322.79 224.97 319.98 228.29 318.01 229.55 C 316.08 230.80 290.20 245.08 260.50 261.29 C 230.80 277.49 195.41 296.85 181.86 304.30 C 152.31 320.54 149.69 321.46 140.73 318.67 Z"], "like": ["#BF974B", "scale(0.60952381 0.60520095)", "M 203.59 357.47 C 192.23 351.55 150.49 317.23 127.62 295.01 C 81.28 250.00 61.51 211.66 66.00 175.51 C 69.47 147.55 84.15 126.61 108.51 114.85 C 128.62 105.14 155.06 105.87 174.93 116.66 C 187.05 123.25 195.83 131.08 204.47 143.00 C 207.07 146.57 209.32 149.63 209.47 149.79 C 209.62 149.95 212.06 146.97 214.88 143.17 C 225.62 128.67 240.84 116.77 254.53 112.16 C 275.29 105.16 298.95 107.27 317.00 117.71 C 326.80 123.38 339.64 136.73 344.68 146.50 C 352.02 160.71 353.50 167.20 353.48 185.00 C 353.45 201.90 351.91 210.02 346.26 223.18 C 331.34 257.89 292.27 300.11 234.00 344.47 C 214.21 359.53 210.55 361.10 203.59 357.47 Z"], "logo": ["#2680E8", "scale(0.61538462 0.61097852)", "M 234.00 358.97 C 205.90 355.59 173.13 341.96 168.97 331.93 C 167.17 327.59 168.86 324.70 180.56 312.00 C 194.20 297.19 194.59 297.04 205.09 302.48 C 229.83 315.28 261.03 319.20 280.43 311.94 C 295.57 306.27 299.48 291.88 288.21 283.31 C 282.84 279.24 277.00 277.46 260.50 274.86 C 223.78 269.09 204.25 261.10 192.54 247.06 C 173.74 224.51 178.26 189.29 202.42 170.07 C 218.48 157.28 239.53 151.03 266.50 151.01 C 283.02 151.01 294.78 152.55 308.52 156.54 C 318.52 159.43 332.66 165.74 337.60 169.51 C 341.19 172.25 342.71 176.81 341.06 179.89 C 339.18 183.40 321.89 203.45 319.65 204.71 C 316.23 206.64 312.69 206.22 305.86 203.05 C 302.36 201.42 295.45 198.87 290.50 197.37 C 282.51 194.96 279.82 194.65 266.50 194.58 C 249.02 194.49 243.29 195.90 237.03 201.86 C 230.19 208.37 230.68 216.60 238.26 222.38 C 242.86 225.89 247.96 227.55 260.16 229.50 C 265.85 230.41 274.77 231.84 280.00 232.68 C 311.91 237.84 332.94 249.93 342.01 268.33 C 347.58 279.63 348.95 289.23 346.83 302.18 C 344.73 315.02 340.67 323.24 331.80 332.58 C 320.18 344.81 304.96 352.83 285.46 357.01 C 274.07 359.44 246.65 360.49 234.00 358.97 Z M 157.65 290.88 C 106.76 285.98 65.73 250.80 56.32 204.00 C 54.39 194.39 54.19 175.64 55.91 166.00 C 65.73 111.12 113.90 73.03 173.50 73.01 C 199.31 73.00 222.77 78.80 242.52 90.06 C 253.24 96.18 256.00 98.91 256.00 103.41 C 256.00 106.50 254.88 108.26 248.16 115.76 C 230.73 135.18 229.81 136.00 225.46 135.99 C 223.10 135.99 220.29 135.15 218.50 133.92 C 216.85 132.78 211.97 130.10 207.66 127.97 C 186.46 117.51 160.68 117.43 140.50 127.76 C 127.20 134.58 115.16 147.94 110.08 161.52 C 103.95 177.89 105.48 197.49 114.05 212.50 C 123.18 228.49 141.33 240.40 160.67 243.09 C 164.98 243.69 169.43 244.35 170.56 244.56 C 171.73 244.78 176.47 249.79 181.56 256.20 C 194.39 272.34 194.38 272.33 193.08 276.23 C 190.88 282.88 175.43 292.52 168.03 291.86 C 167.19 291.79 162.52 291.35 157.65 290.88 Z"], "melanger": ["#F45A22", "scale(0.61835749 0.60663507)", "M 293.50 328.61 C 288.34 326.37 287.54 324.53 287.00 313.73 L 286.50 303.76 274.50 303.92 C 238.56 304.39 216.49 293.57 196.63 265.73 L 191.87 259.06 204.55 241.53 C 211.52 231.89 217.54 224.00 217.91 224.00 C 218.29 224.00 221.79 228.39 225.70 233.75 C 242.22 256.43 250.43 261.00 274.71 261.00 L 287.00 261.00 287.00 250.25 C 287.01 238.05 288.42 234.31 293.87 232.06 C 299.90 229.55 302.33 230.96 326.95 251.22 C 339.78 261.77 351.12 271.78 352.14 273.46 C 354.22 276.87 354.51 281.24 352.95 285.70 C 352.22 287.81 345.20 294.28 329.20 307.58 C 301.55 330.58 300.05 331.47 293.50 328.61 Z M 75.34 304.04 C 66.47 301.93 59.95 294.49 59.22 285.65 C 58.67 278.97 60.24 273.93 64.35 269.26 C 69.70 263.16 73.55 262.05 89.50 262.00 C 113.05 261.94 122.47 258.66 133.73 246.63 C 138.98 241.01 156.70 217.59 184.50 179.50 C 205.39 150.89 219.17 137.11 234.47 129.55 C 245.54 124.08 255.31 121.93 272.50 121.16 L 287.50 120.50 288.00 108.33 C 288.46 97.20 288.71 95.93 290.91 93.59 C 294.05 90.25 299.26 89.27 303.36 91.25 C 305.09 92.08 316.62 101.17 329.00 111.44 C 354.67 132.76 356.45 135.02 353.88 143.11 C 352.39 147.81 346.52 153.27 316.46 177.89 L 302.62 189.22 297.62 188.74 C 293.79 188.37 292.08 187.63 290.31 185.57 C 288.25 183.18 288.00 181.87 288.00 173.50 C 288.00 168.34 287.61 163.88 287.14 163.58 C 286.66 163.29 280.19 163.42 272.75 163.88 C 260.61 164.62 258.53 165.03 252.48 167.86 C 242.73 172.43 233.62 182.23 213.00 210.37 C 164.73 276.23 158.06 284.06 142.46 293.13 C 129.17 300.87 121.03 303.13 103.00 304.09 C 84.64 305.06 79.58 305.05 75.34 304.04 Z M 150.00 191.21 C 142.79 181.50 133.87 173.30 127.02 170.09 C 121.55 167.53 121.29 167.50 100.15 167.76 C 76.49 168.05 72.76 167.49 67.43 162.80 C 57.93 154.46 57.39 140.40 66.23 131.27 C 71.47 125.85 75.68 125.10 102.50 124.79 C 124.93 124.52 127.01 124.65 134.32 126.77 C 150.99 131.59 165.07 141.65 177.75 157.77 L 181.89 163.04 170.32 178.77 C 163.96 187.42 158.02 195.42 157.12 196.55 C 155.54 198.56 155.37 198.44 150.00 191.21 Z"], "montages": ["#BF974B", "scale(0.61686747 0.60952381)", "M 79.96 311.08 C 70.37 309.20 61.77 302.76 56.93 293.82 L 53.50 287.50 53.50 218.50 C 53.50 149.72 53.51 149.49 55.68 144.78 C 58.94 137.72 66.03 130.71 73.13 127.52 L 79.22 124.79 166.95 124.70 L 254.68 124.61 260.58 127.50 C 268.63 131.43 275.19 138.21 277.86 145.35 C 279.74 150.38 280.00 153.15 280.00 168.04 C 280.00 177.37 280.35 185.00 280.78 185.00 C 281.21 185.00 282.44 184.38 283.53 183.63 C 285.39 182.33 328.53 157.41 347.14 146.89 C 351.89 144.20 356.53 142.00 357.46 142.00 C 358.39 142.00 360.47 143.32 362.08 144.92 L 365.00 147.85 365.00 217.79 C 365.00 286.03 364.95 287.79 363.02 290.25 C 361.92 291.64 359.87 293.07 358.45 293.42 C 355.62 294.13 354.93 293.80 332.00 280.50 C 324.57 276.19 309.95 267.80 299.50 261.85 L 280.50 251.03 279.97 269.27 C 279.39 289.44 278.77 291.91 272.42 299.67 C 270.47 302.04 266.83 305.19 264.34 306.65 C 255.26 311.97 255.12 311.98 166.00 311.87 C 120.62 311.81 81.91 311.46 79.96 311.08 Z M 149.91 260.11 C 165.86 250.85 208.06 227.01 212.74 224.62 C 216.36 222.76 217.80 219.06 216.24 215.63 C 215.59 214.19 206.59 208.50 190.86 199.56 C 177.46 191.95 159.68 181.73 151.34 176.86 C 143.00 171.99 135.24 168.00 134.09 168.00 C 132.94 168.00 131.10 168.90 130.00 170.00 C 128.06 171.94 128.00 173.33 128.00 217.96 L 128.00 263.92 130.19 265.96 C 131.39 267.08 133.26 268.00 134.35 268.00 C 135.43 268.00 142.43 264.45 149.91 260.11 Z"], "nouveau": ["#FFD044", "scale(0.60663507 0.60093897)", "M 182.39 364.02 C 178.30 362.37 176.38 358.45 174.69 348.28 C 171.56 329.43 164.88 311.02 156.92 299.33 C 152.18 292.37 140.49 280.49 133.34 275.37 C 120.88 266.43 98.56 257.39 84.40 255.52 C 76.99 254.55 71.36 252.19 69.44 249.28 C 65.86 243.81 68.15 235.35 73.80 233.15 C 75.28 232.57 80.49 231.38 85.37 230.49 C 109.61 226.11 129.58 216.34 144.58 201.50 C 160.03 186.23 169.07 167.66 174.54 140.00 C 176.72 128.93 177.35 127.19 180.02 124.75 C 184.18 120.95 189.80 120.95 194.03 124.75 C 196.65 127.10 197.30 128.73 198.55 136.00 C 200.77 148.92 203.56 159.18 207.40 168.61 C 221.09 202.17 249.92 224.16 288.50 230.47 C 294.18 231.39 299.58 232.88 301.00 233.90 C 306.51 237.85 307.59 244.96 303.43 249.91 C 300.67 253.18 298.30 254.03 285.00 256.54 C 252.65 262.63 225.73 281.62 212.10 307.96 C 206.98 317.85 201.58 334.16 199.51 346.00 C 197.33 358.48 195.84 361.75 191.52 363.56 C 187.66 365.17 185.50 365.28 182.39 364.02 Z M 292.55 197.75 C 290.72 196.14 289.43 193.22 288.00 187.50 C 282.18 164.19 269.61 151.18 246.47 144.55 C 236.57 141.71 234.00 139.64 234.00 134.54 C 234.00 130.09 236.33 128.35 245.37 126.03 C 268.38 120.15 282.32 105.77 288.04 82.00 C 290.27 72.76 292.33 70.00 297.00 70.00 C 301.87 70.00 303.79 72.71 306.47 83.37 C 310.26 98.46 316.71 108.71 326.87 115.81 C 334.92 121.42 339.58 123.59 348.58 125.89 C 357.42 128.15 360.00 130.32 360.00 135.46 C 360.00 139.95 357.80 141.54 347.48 144.53 C 335.48 148.01 327.67 152.34 320.78 159.31 C 314.02 166.17 308.88 175.96 306.00 187.50 C 303.92 195.83 300.92 200.00 297.00 200.00 C 295.96 200.00 293.96 198.99 292.55 197.75 Z"], "objectif": ["#F45A22", "scale(0.60952381 0.60235294)", "M 188.74 366.98 C 141.02 359.43 101.07 332.40 78.37 292.31 C 69.90 277.36 65.25 264.96 61.38 247.00 C 58.80 235.01 58.75 202.28 61.29 189.73 C 67.82 157.58 84.56 128.00 108.00 107.24 C 139.63 79.23 178.92 65.83 220.19 68.98 C 257.28 71.81 289.23 86.41 315.51 112.54 C 352.50 149.32 367.21 204.08 353.96 255.61 C 339.97 310.05 294.70 353.23 239.27 365.03 C 228.16 367.39 198.57 368.54 188.74 366.98 Z M 236.07 327.68 C 249.18 324.29 258.93 320.06 269.53 313.16 C 290.20 299.72 306.00 280.19 314.51 257.57 C 323.20 234.47 323.64 204.92 315.64 181.43 C 304.55 148.85 278.09 122.38 245.44 111.21 C 228.79 105.51 205.42 103.96 187.73 107.38 C 141.21 116.37 105.38 152.76 97.59 198.93 C 93.48 223.32 97.39 248.36 108.71 270.09 C 124.96 301.27 155.03 323.46 189.17 329.47 C 201.81 331.69 223.80 330.85 236.07 327.68 Z M 196.00 291.31 C 172.70 287.42 150.22 269.50 141.07 247.52 C 132.63 227.24 133.20 204.46 142.63 185.50 C 151.92 166.80 169.69 152.21 189.70 146.86 C 201.51 143.69 217.62 143.93 229.48 147.46 C 250.13 153.59 265.75 166.67 274.92 185.50 C 280.08 196.09 282.29 206.04 282.24 218.50 C 282.20 230.85 280.12 240.03 275.02 250.50 C 265.30 270.41 246.13 285.81 225.30 290.41 C 218.67 291.88 202.38 292.38 196.00 291.31 Z M 224.41 251.67 C 239.01 244.99 247.56 228.54 244.95 212.17 C 243.55 203.40 240.20 197.33 233.19 190.84 C 215.12 174.11 186.73 179.55 175.75 201.86 C 172.77 207.90 172.50 209.26 172.50 217.98 C 172.50 226.38 172.84 228.24 175.41 233.79 C 178.71 240.94 186.18 248.46 193.52 252.01 C 202.49 256.35 214.47 256.22 224.41 251.67 Z"], "prompteur": ["#2680E8", "scale(0.60663507 0.59953162)", "M 154.00 365.89 C 147.82 363.39 143.77 357.05 143.77 349.86 C 143.77 343.20 146.64 338.12 151.98 335.29 C 156.08 333.13 157.41 333.00 176.16 333.00 L 196.00 333.00 196.00 322.00 L 196.00 311.00 145.75 310.99 C 93.33 310.98 90.23 310.76 82.06 306.53 C 75.95 303.37 68.44 295.35 65.37 288.72 L 62.50 282.50 62.50 200.00 L 62.50 117.50 65.69 110.78 C 71.44 98.64 81.76 91.13 95.63 89.00 C 100.23 88.30 140.86 88.04 218.50 88.22 L 334.50 88.50 340.28 90.83 C 350.84 95.09 359.28 103.41 363.51 113.71 C 365.39 118.30 365.48 121.64 365.78 194.94 C 365.99 245.70 365.73 273.70 365.03 278.27 C 362.55 294.25 351.37 306.37 335.79 309.96 C 333.27 310.54 310.76 310.96 281.25 310.98 L 231.00 311.00 231.00 322.00 L 231.00 333.00 250.75 333.02 C 267.84 333.04 271.05 333.29 274.60 334.90 C 280.32 337.51 283.47 342.86 283.45 350.00 C 283.44 356.51 281.38 360.52 276.23 364.05 L 272.65 366.50 214.57 366.70 C 177.36 366.83 155.60 366.54 154.00 365.89 Z M 326.93 280.54 C 328.49 279.73 330.94 277.67 332.38 275.96 L 335.00 272.85 335.00 200.00 L 335.00 127.15 332.30 123.94 C 327.03 117.68 333.36 118.00 213.43 118.00 C 92.14 118.00 99.56 117.60 94.73 124.37 L 92.50 127.50 92.24 199.00 C 91.95 278.81 91.63 274.87 98.90 279.73 L 102.30 282.00 213.20 282.00 C 308.61 282.00 324.49 281.80 326.93 280.54 Z M 122.40 260.10 C 118.09 257.48 115.62 251.11 116.97 246.12 C 118.10 241.92 121.11 238.66 125.32 237.07 C 127.18 236.36 145.86 236.00 180.60 236.00 C 237.04 236.00 236.97 235.99 241.79 241.23 C 246.69 246.55 245.17 256.10 238.81 259.97 C 235.60 261.93 233.90 261.99 180.50 261.99 C 128.33 261.99 125.34 261.90 122.40 260.10 Z M 120.97 214.20 C 114.39 207.62 114.95 198.44 122.19 194.03 C 125.43 192.05 127.03 192.01 202.85 192.00 C 272.66 192.00 280.46 192.16 282.96 193.64 C 286.91 195.97 289.00 200.08 289.00 205.52 C 289.00 209.66 288.53 210.71 285.12 214.12 L 281.24 218.00 203.00 218.00 L 124.76 218.00 120.97 214.20 Z M 128.91 171.09 C 122.60 170.20 119.50 167.88 117.45 162.51 C 115.99 158.68 115.89 157.30 116.87 154.04 C 118.37 149.04 122.86 145.28 128.25 144.53 C 130.59 144.20 171.01 144.06 218.08 144.21 L 303.66 144.50 307.29 147.27 C 316.12 154.01 313.24 167.90 302.38 170.91 C 298.14 172.09 137.21 172.25 128.91 171.09 Z"], "publier": ["#F45A22", "scale(0.61835749 0.60952381)", "M 132.52 343.61 C 131.21 342.30 129.71 339.49 129.18 337.36 C 127.48 330.50 115.07 251.19 115.02 246.82 C 115.01 245.63 120.81 248.98 134.63 258.14 C 161.56 275.97 161.61 276.00 164.73 275.99 C 170.57 275.96 172.12 274.55 187.75 255.14 C 196.45 244.34 211.18 226.05 220.48 214.50 C 235.14 196.31 262.51 162.65 283.78 136.67 C 287.30 132.37 290.02 128.69 289.82 128.49 C 289.62 128.29 285.64 130.41 280.98 133.20 C 262.95 144.00 210.35 176.07 186.50 190.81 C 172.75 199.30 151.82 212.10 140.00 219.24 C 128.18 226.38 117.01 233.86 115.18 235.86 L 111.86 239.50 83.33 225.00 C 67.50 216.96 53.95 209.44 52.90 208.12 C 50.47 205.07 50.46 199.39 52.87 195.44 C 54.31 193.08 56.41 191.80 62.12 189.80 C 66.18 188.37 83.00 181.94 99.50 175.50 C 116.00 169.07 134.00 162.09 139.50 160.00 C 145.00 157.91 157.82 152.96 168.00 149.00 C 178.18 145.04 191.00 140.09 196.50 138.00 C 208.33 133.49 224.57 127.24 274.50 107.96 C 332.28 85.65 329.05 86.79 332.64 87.46 C 337.04 88.29 341.00 93.13 341.00 97.70 C 341.00 99.65 337.58 113.00 333.41 127.37 C 326.60 150.82 312.84 198.68 286.08 292.00 C 281.11 309.32 276.40 324.89 275.61 326.59 C 272.72 332.84 263.61 334.61 257.31 330.16 C 255.76 329.07 247.30 323.51 238.50 317.79 C 229.70 312.08 217.40 304.10 211.17 300.05 L 199.84 292.68 184.17 308.11 C 175.55 316.60 163.28 328.60 156.90 334.77 L 145.31 346.00 140.11 346.00 C 135.96 346.00 134.43 345.52 132.52 343.61 Z"], "scripts": ["#AEB0B2", "scale(0.61835749 0.60952381)", "M 109.52 354.04 C 109.19 353.51 113.78 346.93 119.71 339.42 C 131.12 324.98 134.51 320.68 158.72 289.87 C 167.09 279.22 174.96 269.24 176.22 267.70 C 178.46 264.95 178.59 264.93 183.90 266.07 C 212.26 272.17 232.67 237.53 213.36 216.06 C 206.40 208.32 200.38 205.54 190.50 205.52 C 183.75 205.50 181.62 205.93 176.82 208.29 C 166.28 213.47 160.90 222.00 160.21 234.65 C 159.82 241.77 160.07 243.48 162.24 248.21 L 164.71 253.62 150.84 271.06 C 143.21 280.65 127.42 300.51 115.75 315.18 C 94.01 342.51 92.00 344.36 92.00 336.92 C 92.00 335.36 94.21 321.35 96.91 305.79 C 99.61 290.23 105.02 258.60 108.94 235.50 C 112.86 212.40 116.39 192.19 116.80 190.58 C 117.31 188.52 118.41 187.38 120.51 186.72 C 126.24 184.91 142.57 177.53 151.50 172.70 C 176.39 159.25 199.64 139.80 212.40 121.75 C 215.03 118.04 217.38 115.00 217.63 115.00 C 218.18 115.00 297.06 178.29 301.86 182.58 L 305.30 185.66 299.06 193.08 C 277.69 218.48 265.30 248.05 259.32 287.94 L 258.50 293.37 248.50 297.77 C 232.11 304.98 193.75 321.31 157.07 336.70 C 138.13 344.65 120.93 352.01 118.86 353.07 C 114.79 355.15 110.48 355.59 109.52 354.04 Z M 302.15 159.16 C 293.54 152.23 281.55 142.56 275.50 137.67 C 269.45 132.78 256.27 122.20 246.21 114.16 C 227.19 98.95 225.37 96.76 228.10 92.39 C 231.20 87.42 254.43 59.42 256.40 58.29 C 259.45 56.52 265.10 56.75 268.10 58.76 C 272.29 61.56 346.19 120.24 349.23 123.17 C 351.52 125.38 352.00 126.70 352.00 130.78 C 352.00 135.05 351.49 136.32 348.23 140.11 C 346.16 142.52 342.70 146.75 340.54 149.50 C 329.39 163.72 322.84 170.80 320.39 171.27 C 318.25 171.68 315.17 169.63 302.15 159.16 Z"], "valide": ["#F2E3D0", "scale(0.61835749 0.60377358)", "M 164.00 325.06 C 155.72 322.54 152.94 319.84 115.92 278.26 C 93.12 252.64 77.93 234.76 76.64 232.00 C 73.77 225.87 73.83 214.43 76.78 207.83 C 79.82 201.01 85.64 195.09 92.50 191.84 C 102.58 187.07 115.23 188.26 123.36 194.73 C 124.58 195.70 136.52 208.54 149.91 223.25 C 163.29 237.96 174.77 250.00 175.43 250.00 C 176.08 250.00 178.84 247.41 181.56 244.25 C 186.87 238.08 215.57 206.19 238.48 181.00 C 246.23 172.47 262.84 154.15 275.38 140.28 C 301.55 111.34 303.94 109.53 315.93 109.66 C 323.65 109.74 328.45 111.60 334.09 116.70 C 340.64 122.61 342.48 127.07 342.48 137.00 C 342.48 143.82 342.05 146.29 340.31 149.50 C 339.11 151.70 322.52 170.82 303.42 192.00 C 284.33 213.18 253.39 247.82 234.66 269.00 C 192.87 316.25 187.17 322.09 180.57 324.33 C 175.45 326.06 168.32 326.38 164.00 325.06 Z"], "voix": ["#FFD044", "scale(0.61686747 0.60952381)", "M 143.45 365.55 C 141.21 363.30 141.00 362.32 141.00 354.00 C 141.00 345.68 141.21 344.70 143.45 342.45 L 145.91 340.00 169.45 340.00 L 193.00 340.00 193.00 326.55 L 193.00 313.09 189.25 312.46 C 150.81 306.01 117.86 278.08 104.47 240.62 C 99.74 227.40 98.00 216.95 98.00 201.81 L 98.00 188.85 100.92 185.92 C 103.67 183.18 104.33 183.00 111.91 183.00 C 119.30 183.00 120.22 183.23 123.01 185.75 C 126.02 188.48 126.05 188.60 126.45 200.60 C 127.69 237.84 145.37 264.98 177.73 279.33 C 196.11 287.48 221.73 286.93 240.89 277.96 C 258.11 269.91 273.40 254.35 281.48 236.67 C 286.34 226.03 288.04 218.06 288.71 202.63 C 289.24 190.19 289.54 188.49 291.55 186.15 C 293.52 183.86 294.68 183.50 301.42 183.16 C 314.95 182.48 318.00 185.40 318.00 199.07 C 318.00 211.07 315.35 227.07 311.40 238.94 C 298.83 276.71 264.82 305.90 225.75 312.46 L 222.00 313.09 222.00 326.55 L 222.00 340.00 245.91 340.00 L 269.82 340.00 272.41 343.08 C 274.72 345.83 275.00 347.01 275.00 354.15 C 275.00 361.66 274.82 362.33 272.08 365.08 L 269.15 368.00 207.53 368.00 L 145.91 368.00 143.45 365.55 Z M 193.22 263.98 C 166.81 257.06 149.01 235.94 145.87 207.77 C 145.27 202.41 145.01 180.81 145.25 155.09 C 145.58 118.17 145.89 110.62 147.31 105.75 C 153.70 83.72 171.00 66.91 192.98 61.39 C 202.62 58.97 219.13 59.84 228.88 63.28 C 248.75 70.30 264.20 87.93 268.50 108.50 C 270.65 118.76 270.63 205.34 268.48 215.50 C 264.55 234.09 251.47 251.03 234.89 258.98 C 220.33 265.96 206.92 267.57 193.22 263.98 Z"], "vues": ["#F2E3D0", "scale(0.61097852 0.60520095)", "M 198.50 330.40 C 172.09 327.79 151.76 321.85 130.09 310.39 C 96.28 292.52 63.56 261.51 47.80 232.40 C 40.31 218.57 41.89 211.03 56.60 190.37 C 80.23 157.17 119.98 127.57 157.75 115.03 C 192.23 103.59 225.33 103.58 260.13 115.00 C 303.06 129.10 348.23 165.57 370.10 203.79 C 374.15 210.87 374.50 212.04 374.50 218.50 C 374.50 224.94 374.15 226.14 370.21 233.01 C 363.01 245.57 353.22 257.86 339.54 271.54 C 308.11 302.97 273.37 321.87 235.00 328.41 C 226.06 329.93 205.29 331.06 198.50 330.40 Z M 228.50 295.52 C 253.05 291.50 272.85 282.55 296.35 264.86 C 307.90 256.17 325.81 238.24 334.49 226.67 C 341.29 217.61 341.56 219.29 331.19 206.15 C 305.40 173.46 268.37 149.55 232.34 142.33 C 218.96 139.64 196.57 139.89 183.11 142.86 C 145.83 151.09 109.46 175.68 83.69 210.09 C 80.56 214.26 78.00 218.02 78.00 218.43 C 78.00 220.44 93.60 239.59 102.21 248.15 C 128.26 274.05 160.60 291.48 190.86 295.93 C 200.16 297.29 218.91 297.09 228.50 295.52 Z M 194.06 277.94 C 175.65 273.12 162.35 262.25 154.34 245.46 C 138.63 212.56 154.56 172.84 188.23 161.01 C 203.78 155.54 222.18 156.48 235.86 163.43 L 240.35 165.72 234.96 167.01 C 227.42 168.82 219.84 176.32 218.06 183.74 C 214.24 199.68 228.33 213.65 244.12 209.56 C 253.26 207.19 259.61 199.90 260.22 191.10 C 260.37 188.85 260.80 187.00 261.16 187.00 C 261.52 187.00 263.22 190.39 264.95 194.53 C 279.49 229.46 259.97 268.67 223.39 278.03 C 213.73 280.50 203.71 280.47 194.06 277.94 Z"]};
+const ALIAS = {"copie": "copier", "ok": "valide", "plume": "scripts", "retour": "melanger", "ecran": "prompteur", "envoi": "publier", "graphe": "bilan", "film": "montages", "couches": "carrousels", "etincelle": "nouveau", "bulle": "commentaire", "eclair": "accroche", "coeur": "like", "oeil": "vues", "micro": "voix", "cible": "objectif", "lampe": "idee"};
+const EXTRA = {stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>', depot:'<path d="M12 16V4M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'};
+// le dessin seul, de la couleur du texte (boutons)
+const ic = n => { const k = ALIAS[n] || n, x = ICONES[k]; return x ? `<svg class="i" viewBox="22 22 212 212"><path fill="currentColor" fill-rule="evenodd" transform="${x[1]}" d="${x[2]}"/></svg>` : `<svg class="i" viewBox="0 0 24 24">${EXTRA[k] || ""}</svg>`; };
+// l'icône entière : rond de couleur + dessin
+const rond = n => { const x = ICONES[ALIAS[n] || n]; return x ? `<svg class="rond-ico" viewBox="0 0 256 256"><circle cx="128" cy="128" r="128" fill="${x[0]}"/><path fill="#080808" fill-rule="evenodd" transform="${x[1]}" d="${x[2]}"/></svg>` : ic(n); };
+const motif = (n, cls = "") => `<div class="motif ${cls}"><span class="anneau"></span><span class="anneau a2"></span><div class="pastille">${rond(n)}</div></div>`;
+document.getElementById("envoyer").innerHTML = ic("fleche"); document.getElementById("marque").innerHTML = rond("logo"); document.getElementById("av").innerHTML = rond("equipe");
+
+let E = null, vue = location.hash.slice(1) || "accueil", choixScript = 0, famille = "toutes";
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const js = t => esc(JSON.stringify(t));
+const f = p => "/f/" + p.split("/").map(encodeURIComponent).join("/");
+const nb = n => n == null ? "–" : Number(n).toLocaleString("fr-FR").replace(/[  ]/g, " ");
+const virg = n => String(n).replace(".", ",");
+const jourCourt = ts => { try { return new Date(ts).toLocaleDateString("fr-FR", {weekday:"short", day:"numeric"}).replace(".", "") } catch(e) { return "" } };
+const accroche = r => r["Première phrase"] || r["Accroche"] || "";
+const heure = r => r["Heure de Paris"] || r["Heure"] || "";
+// les couleurs et les dessins viennent du jeu Creator Cards
+const TEINTES = ["or", "rouge", "jaune", "peche", "rose", "orange"];
+const DESSINS = {analyste:"graphe", scripteur:"plume", monteur:"film", carrousel:"couches", publieur:"envoi", cartes:"cartes", voix:"micro", calendrier:"calendrier"};
+const DESSINS_POSTS = ["commentaire", "accroche", "like", "vues", "objectif", "idee", "nouveau", "voix"];
+
+function toast(t){ const el = $("#toast"); el.innerHTML = t; el.classList.add("vu"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("vu"), 4500); }
+async function copier(t, msg){ try { await navigator.clipboard.writeText(t) } catch(e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } toast(msg || "Copié."); }
+// ---------------------------------------------------------------- la conversation
+// Un bouton = une demande écrite dans le chat du bas, qui part toute seule chez ton équipe (Codex).
+let CONV = {messages: [], en_cours: false}, vuMsg = -1, suivi = null;
+function demander(t){
+  t = (t || "").trim(); if (!t) return;
+  const q = $("#q");
+  const trou = t.indexOf("[");
+  if (trou >= 0) { // il manque une info : on la laisse compléter
+    q.value = t; q.focus(); q.setSelectionRange(trou, t.indexOf("]", trou) + 1);
+    return toast("Complète la partie sélectionnée, puis appuie sur Entrée.");
+  }
+  if (CONV.en_cours) return toast("Ton équipe travaille déjà. Attends la fin, ou clique sur le carré rouge pour arrêter.");
+  q.value = t; deplier();
+  setTimeout(() => envoyerSaisie(), 380);
+}
+async function envoyerSaisie(){
+  const q = $("#q"), t = q.value.trim(); if (!t) return;
+  if (/\[.*\]/.test(t)) return toast("Remplace d'abord la partie entre crochets.");
+  q.value = "";
+  CONV.messages.push({id: -1, qui: "moi", texte: t}); CONV.en_cours = true; dessinerFil(); deplier();
+  try {
+    const r = await fetch("/api/demander", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({texte: t})});
+    if (!r.ok) toast((await r.json()).erreur || "Impossible d'envoyer la demande.");
+  } catch(e) { toast("Le tableau de bord ne répond plus. Relance-le."); }
+  suivre();
+}
+async function suivre(){
+  clearTimeout(suivi);
+  try { CONV = await (await fetch("/api/conversation")).json(); dessinerFil(); } catch(e) {}
+  if (CONV.en_cours) suivi = setTimeout(suivre, 900);
+}
+async function arreter(){ await fetch("/api/arreter", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}); suivre(); }
+async function nouvelle(){ const r = await fetch("/api/nouvelle", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"}); if (!r.ok) return toast((await r.json()).erreur); vuMsg = -1; await suivre(); replier(); }
+function deplier(){ $("#barre").classList.add("ouverte"); const f = $("#fil"); f.scrollTop = f.scrollHeight; }
+function replier(){ $("#barre").classList.remove("ouverte"); }
+const mdLeger = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+function dessinerFil(){
+  const m = CONV.messages, dernier = m[m.length - 1];
+  $("#fil").innerHTML = m.map(x => x.qui === "etape" ? (x === dernier && CONV.en_cours ? `<div class="msg pas"><span class="roue"></span>${esc(x.texte)}</div>` : "")
+    : `<div class="msg ${x.qui}">${x.qui === "equipe" ? mdLeger(x.texte) : esc(x.texte)}</div>`).join("")
+    + (!CONV.en_cours && dernier && dernier.qui === "equipe" && /\?\s*$|«\s*oui\s*»|\*\*oui\*\*/i.test(dernier.texte.slice(-220)) ? `<div class="reponses">${/oui/i.test(dernier.texte.slice(-220)) ? `<button class="puce" onclick="demander('oui')">Oui</button>` : ""}<button class="puce" onclick="$('#q').focus()">Répondre…</button></div>` : "");
+  const f = $("#fil"); if (m.length !== vuMsg) { f.scrollTop = f.scrollHeight; vuMsg = m.length; }
+  $("#av").innerHTML = CONV.en_cours ? `<span class="roue"></span>` : rond("equipe");
+  const b = $("#envoyer"); b.classList.toggle("stop", CONV.en_cours); b.innerHTML = ic(CONV.en_cours ? "stop" : "fleche"); b.title = CONV.en_cours ? "Arrêter" : "Envoyer";
+  majEtat();
+}
+function majEtat(){ if (!E) return; $("#etat-equipe").textContent = CONV.en_cours ? "Au travail…" : "Prochaine étape : " + etapeSuivante()[1].toLowerCase(); }
+const puces = (l, cls = "") => `<div class="puces">${l.map(t => { const [lab, dem] = Array.isArray(t) ? t : [t, t]; return `<button class="puce ${cls}" title="${esc(dem)}" onclick="demander(${js(dem)})">${esc(lab)}</button>`; }).join("")}</div>`;
+const aussi = (l, cls = "sur-couleur") => `<div class="aussi"><span class="mini">Tu peux aussi demander :</span>${puces(l, cls)}</div>`;
+const titreSection = (t, droite = "") => `<div class="titre-section"><h2 class="t">${t}</h2>${droite}</div>`;
+const vide = (teinte, dessin, titre, texte, [lab, dem], essai, extra = "") => `<div class="bloc ${teinte} vide s12">${motif(dessin)}<div class="t">${esc(titre)}</div><p>${esc(texte)}</p>${extra}<div class="aussi">${lab ? `<button class="bouton" onclick="demander(${js(dem)})">${esc(lab)} ${ic("lecture")}</button>` : ""}${essai ? `<button class="puce sur-couleur" onclick="demander(${js(essai)})">Essayer avec un exemple</button>` : ""}</div></div>`;
+function zoom(src){ $("#zoom-img").src = src; $("#zoom").classList.add("ouvert"); }
+function prompteur(ouvrir, texte){ $("#prompteur").classList.toggle("ouvert", ouvrir); if (texte) $("#prompteur-texte").innerHTML = texte; }
+
+function etapeSuivante(){
+  const a = E.analyste, s = E.scripteur, m = E.monteur;
+  if (!a.calendrier.length) return ["L'Analyste", "Commence par ton bilan", "Il lit tes stats Instagram et prépare tes 14 prochains jours.", "Fais le bilan de mon compte et mon calendrier des 14 prochains jours.", DESSINS.analyste];
+  if (!s.scripts.length) return ["Le Scripteur", "Écris ton premier script", `Premier post : « ${accroche(a.calendrier[0])} »`, "Écris le script du premier post de mon calendrier.", DESSINS.scripteur];
+  if (!m.clips.some(x => x.pret)) return ["Le Monteur", "Filme-toi, puis monte", "Lis ton script en mode prompteur, filme-toi au téléphone, puis dépose la vidéo dans Montages.", "", DESSINS.monteur, "montages"];
+  if (!E.publieur.publications.length) return ["Le Publieur", "Publie ta vidéo", "Il prépare la légende et la bonne heure, puis attend ton « oui ».", "Prépare la publication de ma dernière vidéo montée.", DESSINS.publieur];
+  return ["Le Scripteur", "Continue ta semaine", "Le prochain post de ton calendrier t'attend.", "Écris le script du prochain post de mon calendrier.", DESSINS.scripteur];
+}
+
+// ---------------------------------------------------------------- Ma semaine
+function vAccueil(){
+  const a = E.analyste, s = E.scripteur, m = E.monteur, p = E.publieur, [qui, titre, texte, dem, des, page] = etapeSuivante();
+  const prets = m.clips.filter(x => x.pret).length;
+  const ETAPES = [
+    ["bilan", "Bilan", "L'Analyste lit tes stats Instagram et choisit tes sujets des 14 prochains jours.", a.posts.length, `${a.posts.length} posts lus`, "Faire mon bilan", "Fais le bilan de mon compte et mon calendrier des 14 prochains jours."],
+    ["scripts", "Script", "Le Scripteur écrit ce que tu vas dire, avec tes mots à toi.", s.scripts.length, `${s.scripts.length} script${s.scripts.length > 1 ? "s" : ""}`, "Écrire un script", "Écris le script du prochain post de mon calendrier."],
+    ["montages", "Filmer et monter", "Tu te filmes au téléphone. Le Monteur coupe, recadre et sous-titre.", prets, `${prets} vidéo${prets > 1 ? "s" : ""} prête${prets > 1 ? "s" : ""}`, "Déposer ma vidéo", ""],
+    ["publication", "Publier", "Le Publieur écrit la légende et publie à la bonne heure, après ton « oui ».", p.publications.length, `${p.publications.length} publiée${p.publications.length > 1 ? "s" : ""}`, "Préparer la publication", "Prépare la publication de ma dernière vidéo montée."]];
+  const ici = ETAPES.findIndex(e => !e[3]);
+  const chemin = ETAPES.map(([v, nom, txt, fait, bilan, lab, d], k) => { const cl = k === ici ? "maintenant" : fait ? "faite" : "";
+    return `<div class="etape ${cl}" onclick="aller('${v}')"><div class="haut"><span class="num">${fait ? ic("ok") : k + 1}</span><span class="statut">${k === ici ? "À faire maintenant" : fait ? bilan : "Plus tard"}</span></div>
+      <h3>${nom}</h3><p>${txt}</p><button class="bouton" onclick="event.stopPropagation();${d ? `demander(${js(d)})` : `aller('${v}')`}">${lab}</button></div>`; }).join("");
+  const lignes = a.calendrier.slice(0, 4).map((r, i) => `<div class="ligne"><div class="vign ${TEINTES[(i + 1) % 6]}">${rond(DESSINS_POSTS[i % DESSINS_POSTS.length])}</div>
+      <div style="min-width:0"><div class="nom">${esc(accroche(r))}</div><div class="sous">${esc(r["Sujet"] || "")}</div></div>
+      <div class="milieu">${esc(r["Date"] || "")}</div><div class="heure">${esc(heure(r))}</div>
+      <button class="rond" title="Écrire ce script" onclick="demander(${js("Écris le script du post du " + r["Date"] + " : " + (r["Sujet"] || ""))})">${ic("plume")}</button></div>`).join("");
+  return `<div class="grille entete-page">
+    <div class="bloc jaune heros s12" style="min-height:230px"><span class="etiquette">Prochaine étape · ${esc(qui)}</span>${motif(des)}<div><h2 class="t">${esc(titre)}</h2><p>${esc(texte)}</p>
+      <button class="bouton" onclick="${dem ? `demander(${js(dem)})` : `aller('${page}')`}">C'est parti ${ic("lecture")}</button></div></div></div>
+  ${titreSection("Une vidéo, en 4 étapes", `<span class="mini" style="color:var(--doux)">Clique sur un bouton : ton équipe s'en occupe dans le chat en bas.</span>`)}
+  <div class="chemin">${chemin}</div>
+  ${lignes ? titreSection("Au programme", `<button class="lien" onclick="aller('bilan')">Tout le calendrier ${ic("fleche")}</button>`) + lignes : ""}`;
+}
+
+function blocVues(a, span){
+  const posts = [...a.posts].sort((x, y) => (x.timestamp || "").localeCompare(y.timestamp || "")).slice(-8);
+  const max = Math.max(...posts.map(p => p.views || 0), 1) * 1.1, med = a.mediane || 0;
+  const top = posts.reduce((b, p) => (p.views || 0) > (b.views || 0) ? p : b, posts[0]);
+  const cols = posts.map(p => `<div class="col" title="${esc((p.caption || "").split("\n")[0])}"><div class="piste"><div class="remplie ${p === top ? "top" : ""}" style="height:${(p.views || 0) / max * 100}%">${p === top ? `<span class="bulle">${nb(p.views)} vues</span>` : ""}</div></div><span class="jourb">${jourCourt(p.timestamp)}</span></div>`).join("");
+  return `<div class="bloc peche ${span}" style="display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px">
+    <div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:26px"><h2 class="t" style="margin:0;font-size:30px">Tes vues</h2><span class="etiquette">${posts.length} derniers posts</span></div>
+      <div class="barres">${cols}<div class="ligne-barre" style="bottom:calc(30px + (100% - 30px) * ${med / max})"><span>ta barre</span></div></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px;justify-content:center">
+      <div style="background:#ffffff55;border-radius:20px;padding:18px"><div class="mini">Ta barre</div><div class="chiffre">${nb(med)}</div><div class="mini">vues pour un post moyen</div></div>
+      <div style="background:var(--encre);color:var(--creme);border-radius:20px;padding:18px"><div class="mini">Meilleur post · x${virg(top.x ?? "")}</div><div class="chiffre">${nb(top.views)}</div><div class="mini">${esc((top.caption || "").split("\n")[0].slice(0, 50))}</div></div>
+    </div></div>`;
+}
+
+// ---------------------------------------------------------------- Bilan
+function vBilan(){
+  const a = E.analyste;
+  if (!a.posts.length) return `<div class="grille">${vide("or", DESSINS.analyste, "Pas encore de bilan", "L'Analyste lit les chiffres de ton compte Instagram, te dit ce qui marche et prépare tes 14 prochains jours.", ["Faire mon bilan", "Fais le bilan de mon compte et mon calendrier des 14 prochains jours."], "Fais l'essai de l'Analyste.")}</div>`;
+  const posts = a.posts.map((p, i) => { const x = p.x, cl = x >= 1.3 ? "haut" : x < .7 ? "bas" : "";
+    return `<a class="post" href="${esc(p.permalink || "#")}" target="_blank" rel="noopener"><div class="vis ${p.image ? "photo" : TEINTES[i % 6]}" ${p.image ? `style="background-image:url('${esc(p.image)}')"` : ""}>${p.image ? "" : `${motif(DESSINS_POSTS[i % DESSINS_POSTS.length], "petit")}`}<span class="x ${cl}">${x != null ? "x" + virg(x) : esc(p.type)}</span><span class="ti">${esc((p.caption || "").split("\n")[0])}</span></div>
+      <div class="ch"><b>${nb(p.views)} vues</b><span>${jourCourt(p.timestamp)}</span><span>♥ ${nb(p.likes)}</span><span>💬 ${nb(p.comments)}</span><span>🔖 ${nb(p.saves)}</span></div></a>`; }).join("");
+  const cal = a.calendrier.map((r, i) => `<div class="ligne"><div class="vign ${TEINTES[i % 6]}">${rond(DESSINS_POSTS[i % DESSINS_POSTS.length])}</div>
+      <div style="min-width:0"><div class="nom">« ${esc(accroche(r))} »</div><div class="sous">${esc(r["Format"] || "")} · ${esc(r["Sujet"] || "")}</div></div>
+      <div class="sous" style="font-size:13px">${esc(r["Pourquoi ce choix"] || r["Pourquoi"] || "")}</div><div><div class="heure">${esc(heure(r))}</div><div class="sous">${esc(r["Date"] || "")}</div></div>
+      <button class="rond" title="Écrire ce script" onclick="demander(${js("Écris le script du post du " + r["Date"] + " : " + (r["Sujet"] || ""))})">${ic("plume")}</button></div>`).join("");
+  return `<div class="grille">${blocVues(a, "s8")}
+    <div class="bloc or s4" style="display:flex;flex-direction:column;justify-content:space-between;min-height:300px">${motif(DESSINS.analyste)}<span class="etiquette" style="align-self:flex-start">${a.profil.username ? "@" + esc(a.profil.username) : "Ton compte"}</span><div style="position:relative"><div class="mini">Meilleurs moments</div>${a.moments.slice(0, 3).map(m => `<div class="t" style="font-size:22px;margin-top:4px">${esc(m.replace(/ \(\d+ posts?\)/, ""))}</div>`).join("")}</div></div>
+  </div>
+  ${a.bilan.length ? titreSection("Ce que dit l'Analyste", `<button class="lien" onclick="demander('Refais mon bilan avec mes derniers chiffres.')">Mettre à jour ${ic("fleche")}</button>`) + `<div class="bloc creme" style="display:grid;gap:12px">${a.bilan.map((b, i) => `<div style="display:flex;gap:14px;align-items:flex-start"><span style="width:28px;height:28px;border-radius:50%;background:var(--${TEINTES[i % 6]});flex:none;display:grid;place-items:center;font-weight:800;font-size:13px">${i + 1}</span><span style="font-size:16px">${esc(b)}</span></div>`).join("")}</div>` : ""}
+  ${titreSection("Tes derniers posts", `<span class="mini" style="color:var(--doux)">Vert = au-dessus de ta barre · rouge = en dessous</span>`)}<div class="posts">${posts}</div>
+  ${titreSection("Tes 14 prochains jours", `<button class="lien" onclick="demander('Refais mon calendrier des 14 prochains jours.')">Le refaire ${ic("fleche")}</button>`)}${cal || puces(["Fais mon calendrier des 14 prochains jours."])}
+  ${a.mesure ? `<p style="color:var(--doux);margin:16px 10px 0">${esc(a.mesure)}</p>` : ""}`;
+}
+
+// ---------------------------------------------------------------- Scripts
+function ouvrirPrompteur(i){ const x = E.scripteur.scripts[i]; prompteur(true, x.script.split("\n").filter(Boolean).map(l => `<p>${esc(l)}</p>`).join("")); }
+function vScripts(){
+  const s = E.scripteur;
+  if (!s.scripts.length) return `<div class="grille">${vide("rouge", DESSINS.scripteur, "Pas encore de script", "Le Scripteur apprend ta façon de parler en écoutant tes vidéos, puis il écrit tes scripts.", ["Écrire mon premier script", "Écris le script du premier post de mon calendrier."], "Fais l'essai du Scripteur.")}</div>`;
+  const i = Math.min(choixScript, s.scripts.length - 1), x = s.scripts[i];
+  return `<div class="grille">
+    <div class="bloc rouge heros s12" style="min-height:240px"><span class="etiquette">Le Scripteur · ${s.scripts.length} script${s.scripts.length > 1 ? "s" : ""}</span>${motif(DESSINS.scripteur)}<div><h2 class="t">Tes scripts, dans ta voix</h2><p>Choisis un script, clique sur « Mode prompteur » et filme-toi en le lisant.</p><button class="bouton" onclick="demander('Écris le script du prochain post de mon calendrier.')">Écrire le prochain ${ic("plume")}</button></div></div>
+    <div class="s4"><div class="liste-scripts">${s.scripts.map((y, k) => `<button class="choix ${k === i ? "actif" : ""}" onclick="choixScript=${k};rendre(true)"><div class="vign ${TEINTES[(k + 1) % 6]}" style="width:64px;height:64px">${rond(DESSINS_POSTS[k % DESSINS_POSTS.length])}</div><div style="min-width:0"><div style="font-weight:700">${esc(y.titre)}</div><div style="color:var(--doux);font-size:13px">${esc(y.date)} · ${y.mots} mots${y.note ? " · " + esc(y.note) + "/10" : ""}</div></div></button>`).join("")}
+      <button class="choix" onclick="demander('Écris le script du prochain post de mon calendrier.')"><div class="vign" style="width:64px;height:64px;background:var(--carte2);font-size:28px">+</div><div style="font-weight:700">Nouveau script</div></button></div></div>
+    <div class="bloc creme s8">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:22px"><div class="puces">${x.note ? `<span class="etiquette">Note du relecteur : ${esc(x.note)}/10</span>` : ""}<span class="etiquette">${x.mots} mots</span></div>
+        <div class="puces"><button class="bouton petit" onclick="ouvrirPrompteur(${i})">${ic("ecran")} Mode prompteur</button><button class="puce sur-couleur" onclick="copier(${js(x.script)})">${ic("copie")} Copier</button></div></div>
+      <div class="lecture">${x.script.split("\n").filter(Boolean).map(l => `<p>${esc(l)}</p>`).join("")}</div>
+      ${x.accroches.length ? `<div class="t" style="font-size:20px;margin:26px 0 10px">Autres accroches</div><div style="display:grid;gap:8px">${x.accroches.map(a => `<div class="boite" style="background:#0000000d">${esc(a)}</div>`).join("")}</div>` : ""}
+      <div style="margin-top:22px">${aussi([["Plus court", "Rends le script « " + x.titre + " » plus court."], ["Autre accroche", "Change l'accroche du script « " + x.titre + " »."], ["En faire un carrousel", "Transforme le script « " + x.titre + " » en carrousel."]])}</div>
+    </div>
+    ${s.voix ? `<div class="s12">${titreSection("Ta voix", `<button class="lien" onclick="demander('Réapprends ma voix avec mes nouvelles vidéos.')">La réapprendre ${ic("fleche")}</button>`)}<div class="bloc sombre"><pre class="voix">${esc(s.voix)}</pre></div></div>` : ""}
+  </div>`;
+}
+
+// ---------------------------------------------------------------- Montages
+function vMontages(){
+  const m = E.monteur;
+  if (!m.clips.length) return `<div class="grille">${vide("jaune", DESSINS.monteur, "Pas encore de montage", "Filme-toi au téléphone en lisant ton script, puis dépose la vidéo ici. Le Monteur coupe les blancs, recadre en vertical et ajoute les sous-titres.", [], "Fais l'essai du Monteur.", depot())}</div>`;
+  const t = ["jaune", "rose", "peche", "or"];
+  return `<div class="grille" style="margin-bottom:18px"><div class="bloc jaune heros s12" style="min-height:220px"><span class="etiquette">Le Monteur · ${m.clips.length} vidéo${m.clips.length > 1 ? "s" : ""}</span>${motif(DESSINS.monteur)}<div><h2 class="t">Tes vidéos montées</h2><p>Dépose une vidéo filmée au téléphone : blancs coupés, format vertical, titre et sous-titres.</p>${depot()}</div></div></div>
+  <div class="clips">${m.clips.map((c, k) => `<div class="bloc ${t[k % t.length]}" style="padding:16px">
+    ${c.video ? `<div class="tel"><video src="${f(c.video)}" ${c.apercu ? `poster="${f(c.apercu)}"` : ""} controls playsinline preload="metadata"></video></div>` : `<div class="tel" style="aspect-ratio:9/16;display:grid;place-items:center;color:#fff">Montage en cours…</div>`}
+    <div style="padding:16px 6px 4px"><div class="puces" style="margin-bottom:10px"><span class="etiquette">${c.pret ? "Prête" : "En cours"}${c.duree ? " · " + virg(c.duree) + " s" : ""}</span></div>
+    <div class="t" style="font-size:22px">${esc(c.titre)}</div><div class="mini" style="margin:6px 0 14px">${esc(c.date)}</div>
+    <button class="bouton petit" onclick="demander(${js("Prépare la publication de « " + c.nom + " ».")})">Publier ${ic("envoi")}</button>
+    <div style="margin-top:12px">${puces([["Changer le titre", "Change le titre de la vidéo « " + c.nom + " »."], ["Sous-titres plus gros", "Mets les sous-titres plus gros sur « " + c.nom + " »."]], "sur-couleur")}</div></div></div>`).join("")}</div>`;
+}
+
+const depot = () => `<label class="depot" ondragover="event.preventDefault();this.classList.add('dessus')" ondragleave="this.classList.remove('dessus')" ondrop="event.preventDefault();this.classList.remove('dessus');envoyerVideo(event.dataTransfer.files[0])">
+  <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden onchange="envoyerVideo(this.files[0])"><span class="pastille-ico">${ic("depot")}</span>
+  <span style="flex:1"><b id="depot-titre">Dépose ta vidéo ici</b><span class="mini">ou clique pour la choisir · mp4 ou mov</span><span class="jauge" id="jauge"><i></i></span></span></label>`;
+function envoyerVideo(fic){
+  if (!fic) return;
+  if (!/\.(mp4|mov|m4v)$/i.test(fic.name)) return toast("Formats acceptés : mp4, mov, m4v.");
+  const x = new XMLHttpRequest(); x.open("POST", "/api/video");
+  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
+  $("#jauge").style.display = "block"; $("#depot-titre").textContent = "Envoi de la vidéo…";
+  x.upload.onprogress = e => { if (e.lengthComputable) $("#jauge i").style.width = (e.loaded / e.total * 100) + "%"; };
+  x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText) } catch(e) {}
+    if (x.status === 200 && r.chemin) { $("#depot-titre").textContent = "Vidéo reçue"; demander(`Monte la vidéo ${r.chemin}.`); }
+    else { $("#depot-titre").textContent = "Dépose ta vidéo ici"; toast(r.erreur || "L'envoi n'a pas marché."); } };
+  x.onerror = () => toast("L'envoi n'a pas marché.");
+  x.send(fic);
+}
+
+// ---------------------------------------------------------------- Carrousels
+function vCarrousels(){
+  const c = E.carrousel;
+  if (!c.carrousels.length) return `<div class="grille">${vide("peche", DESSINS.carrousel, "Pas encore de carrousel", "Le Carrousel transforme un sujet ou un script en slides Instagram, dans le style que tu aimes.", ["Faire un carrousel", "Transforme mon dernier script en carrousel."], "Fais l'essai du Carrousel.")}</div>`;
+  const t = ["peche", "rose", "or", "jaune"];
+  return `<div class="grille">${c.carrousels.map((x, k) => `<div class="bloc ${t[k % t.length]} s12">${motif(DESSINS.carrousel)}
+      <span class="etiquette">Le Carrousel · ${x.slides.length} slides</span><h2 class="t" style="font-size:36px;margin:14px 0 20px;max-width:70%;position:relative">${esc(x.titre)}</h2>
+      <div class="slides">${x.slides.map(s => `<img src="${f(s)}" loading="lazy" onclick="zoom(this.src)" alt="">`).join("")}</div>
+      ${x.legende ? `<div style="display:flex;gap:14px;align-items:flex-start;margin-top:12px;flex-wrap:wrap;position:relative"><div class="boite" style="flex:1;min-width:260px">${esc(x.legende)}</div><button class="bouton petit" onclick="copier(${js(x.legende)})">${ic("copie")} Copier la légende</button></div>` : ""}
+      <div style="margin-top:14px;position:relative">${aussi([["Changer la slide 2", "Change le texte de la slide 2 du carrousel « " + x.nom + " »."], ["Autre photo de couverture", "Mets une autre photo sur la couverture du carrousel « " + x.nom + " »."]])}</div></div>`).join("")}</div>
+  <div style="margin-top:18px">${aussi([["Nouveau carrousel", "Fais un carrousel sur : [ton sujet]"], ["Depuis mon dernier script", "Transforme mon dernier script en carrousel."]], "")}</div>`;
+}
+
+// ---------------------------------------------------------------- Publier
+function vPublication(){
+  const p = E.publieur, v = E.monteur.clips.find(c => c.pret);
+  const rangs = p.publications.map((r, i) => { const vals = Object.values(r), lien = vals.find(x => /^https?:/.test(x));
+    return `<div class="ligne" style="grid-template-columns:72px 1fr auto"><div class="vign ${TEINTES[i % 6]}">${rond(DESSINS_POSTS[i % DESSINS_POSTS.length])}</div><div><div class="nom">${esc(vals[2] || "")}</div><div class="sous">${esc(vals[0] || "")} · ${esc(vals[1] || "")}</div></div>${lien ? `<a class="puce" href="${esc(lien)}" target="_blank" rel="noopener">Voir sur Instagram</a>` : ""}</div>`; }).join("");
+  return `<div class="grille">
+    <div class="bloc rose s4" style="padding:16px"><div class="tel">${v ? `<video src="${f(v.video)}" ${v.apercu ? `poster="${f(v.apercu)}"` : ""} controls playsinline preload="metadata"></video>` : `<div style="aspect-ratio:9/16;display:grid;place-items:center;color:#888;padding:20px;text-align:center">Pas encore de vidéo montée</div>`}<div class="cap" id="cap">${esc(p.legende) || "Pas encore de légende"}</div></div></div>
+    <div class="s8" style="display:flex;flex-direction:column;gap:18px">
+      <div class="bloc sombre"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 class="t" style="margin:0;font-size:30px">Ta légende</h2><button class="bouton clair petit" onclick="enregistrer()">${ic("ok")} Enregistrer</button></div>
+        <textarea id="leg" oninput="majLeg()">${esc(p.legende)}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span class="compteur" id="cpt"></span><span class="mini" style="color:var(--doux)">Après un changement, le Publieur redemande ton « oui ».</span></div></div>
+      <div class="bloc rose heros" style="min-height:0">${motif(DESSINS.publieur)}<h2 class="t" style="margin:0;font-size:34px">Pour publier</h2>
+        <div class="etapes" style="max-width:62%;position:relative"><div><b>1</b>Clique sur le bouton.</div><div><b>2</b>Le Publieur te montre la vidéo, la légende et l'heure, dans le chat en bas.</div><div><b>3</b>Tu réponds « oui ». Sans ce mot, rien ne part.</div></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;position:relative"><button class="bouton" onclick="demander('Prépare la publication de ma dernière vidéo montée.')">Préparer la publication ${ic("envoi")}</button>${p.cle ? "" : `<span class="etiquette">Instagram pas encore branché</span>`}</div></div>
+    </div></div>
+  ${titreSection("Déjà publié")}${rangs || `<p style="color:var(--doux);margin:0 10px">Rien n'a encore été publié.</p>`}`;
+}
+function majLeg(){ const t = $("#leg").value, l1 = t.split("\n")[0].length; $("#cap").textContent = t; const c = $("#cpt"); c.textContent = `${t.length} / 220 caractères · 1re ligne : ${l1} / 90`; c.classList.toggle("trop", t.length > 220 || l1 > 90); }
+async function enregistrer(){ const r = await fetch("/api/legende", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#leg").value})}); toast(r.ok ? "<b>Légende enregistrée.</b>" : "Impossible d'enregistrer la légende."); }
+
+// ---------------------------------------------------------------- Creator Cards
+const FAMILLES = [["toutes", "Toutes"], ["build", "Build"], ["hook", "Hook"], ["format", "Format"], ["concept", "Concept"], ["emotion", "Émotion"], ["cta", "Call to action"]];
+const NOM_FAM = Object.fromEntries(FAMILLES);
+function carteHTML(c, grand){
+  return `<div class="flip" tabindex="0" onclick="this.classList.toggle('retournee')" onkeydown="if(event.key==='Enter')this.click()">
+    <div class="int"><div class="face"><img src="/f/tableau/${c.recto}" alt="${esc(c.titre)}, recto" loading="lazy"></div><div class="face dos"><img src="/f/tableau/${c.verso}" alt="${esc(c.titre)}, verso" loading="lazy"></div></div>
+    ${grand ? "" : `<div class="sous-carte"><div><b>${esc(c.titre)}</b><br><span>${esc(c.code || NOM_FAM[c.famille] || "")}</span></div><button class="rond" title="Voir en grand" onclick="event.stopPropagation();ouvrirGrand(${c.n})">${ic("fleche")}</button></div>`}</div>`;
+}
+function ouvrirGrand(n){ const c = E.cartes.find(x => x.n === n);
+  $("#grand").innerHTML = `<div>${carteHTML(c, true)}<div class="aide">Clique sur la carte pour la retourner · Échap pour fermer</div>${c.code ? `<div class="puces" style="justify-content:center;margin-top:14px"><button class="bouton clair petit" onclick="demander(${js("Écris un script avec la carte " + NOM_FAM[c.famille] + " « " + c.titre + " ».")})">${ic("plume")} Écrire un script avec cette carte</button></div>` : ""}</div>`;
+  $("#grand").classList.add("ouvert"); }
+function fermerGrand(){ $("#grand").classList.remove("ouvert"); }
+function vCartes(){
+  const C = E.cartes;
+  if (!C.length) return `<div class="grille">${vide("orange", DESSINS.cartes, "Tes Creator Cards", "Les 54 cartes de ton jeu s'afficheront ici.", [])}</div>`;
+  const liste = C.filter(c => famille === "toutes" || c.famille === famille);
+  return `<div class="grille"><div class="bloc orange heros s12" style="min-height:260px"><span class="etiquette">54 cartes · 6 familles</span>${motif("cartes")}<div><h2 class="t">Creator Cards</h2><p>Une carte de chaque famille = une vidéo. Clique sur une carte pour la retourner, sur la flèche pour la voir en grand.</p><button class="bouton" onclick="tirer()">Tirer 5 cartes au hasard ${ic("retour")}</button></div></div></div>
+  <div class="titre-section"><div class="puces">${FAMILLES.map(([k, n]) => `<button class="puce ${famille === k ? "actif" : ""}" onclick="famille='${k}';rendre(true)">${n}</button>`).join("")}</div><span class="mini" style="color:var(--doux)">${liste.length} carte${liste.length > 1 ? "s" : ""}</span></div>
+  <div class="jeu">${liste.map(c => carteHTML(c)).join("")}</div>`;
+}
+function tirer(){
+  const pick = fam => { const l = E.cartes.filter(c => c.famille === fam && c.code); return l[Math.floor(Math.random() * l.length)]; };
+  const main = ["hook", "format", "concept", "emotion", "cta"].map(pick);
+  $("#grand").innerHTML = `<div style="width:min(1200px,94vw)"><div class="jeu" style="grid-template-columns:repeat(5,1fr)">${main.map(c => carteHTML(c, true)).join("")}</div><div class="aide">Ta combinaison du jour. Clique sur une carte pour la retourner.</div><div class="puces" style="justify-content:center;margin-top:14px"><button class="bouton clair petit" onclick="demander(${js("Écris un script avec ces 5 cartes : " + main.map(c => NOM_FAM[c.famille] + " « " + c.titre + " »").join(", ") + ".")})">${ic("plume")} Écrire un script avec ces 5 cartes</button><button class="puce" onclick="tirer()">${ic("retour")} Retirer</button></div></div>`;
+  $("#grand").classList.add("ouvert");
+  [...$("#grand").querySelectorAll(".flip .int")].forEach((el, k) => { el.style.animation = `donne .9s cubic-bezier(.2,.75,.25,1.1) ${k * .14}s backwards`; el.addEventListener("animationend", () => el.style.animation = "", {once: true}); });
+}
+
+// ---------------------------------------------------------------- moteur
+const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes};
+function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
+function rendre(force){
+  if (!E) return;
+  if (!VUES[vue]) vue = "accueil";
+  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
+  const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q"].includes(document.activeElement.id);
+  if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
+  $("#vue").innerHTML = VUES[vue]();
+  if ($("#leg")) majLeg();
+  majEtat();
+  const faits = {1: E.analyste.posts.length, 2: E.scripteur.scripts.length, 3: E.monteur.clips.some(x => x.pret), 4: E.publieur.publications.length};
+  document.querySelectorAll("#menu .num").forEach(n => { const ok = !!faits[n.dataset.n]; n.classList.toggle("ok", ok); n.innerHTML = ok ? ic("ok") : n.dataset.n; });
+}
+document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.v));
+addEventListener("keydown", e => { if (e.key === "Escape") { prompteur(false); fermerGrand(); $("#zoom").classList.remove("ouvert"); if (!document.querySelector(".ouvert:not(#barre)")) replier(); } });
+addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v !== vue) { vue = v; rendre(true); } });
+let version = null;
+async function charger(force){ E = await (await fetch("/api/etat")).json(); version = E.version; rendre(force); }
+async function surveiller(){
+  try { const r = await (await fetch("/api/version")).json(), v = r.version;
+    if ((r.equipe !== CONV.messages.length && r.equipe !== vuMsg) || (r.en_cours && !CONV.en_cours)) suivre();
+    if (v !== version) { const avant = version; await charger(); if (avant) toast("✨ <b>Nouveau résultat</b> d'un de tes agents."); } } catch(e) {}
+  setTimeout(surveiller, 2500);
+}
+charger(true).then(() => { surveiller(); suivre(); });
+</script>
+</body>
+</html>

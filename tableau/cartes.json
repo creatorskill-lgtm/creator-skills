@@ -1,0 +1,488 @@
+[
+ {
+  "n": 0,
+  "famille": "notice",
+  "intro": false,
+  "code": "",
+  "titre": "Notice",
+  "recto": "cartes/00-recto.webp",
+  "verso": "cartes/00-verso.webp"
+ },
+ {
+  "n": 1,
+  "famille": "build",
+  "intro": true,
+  "code": "",
+  "titre": "Build",
+  "recto": "cartes/01-recto.webp",
+  "verso": "cartes/01-verso.webp"
+ },
+ {
+  "n": 2,
+  "famille": "build",
+  "intro": false,
+  "code": "B01",
+  "titre": "Le Problème Agaçant",
+  "recto": "cartes/02-recto.webp",
+  "verso": "cartes/02-verso.webp"
+ },
+ {
+  "n": 3,
+  "famille": "build",
+  "intro": false,
+  "code": "B02",
+  "titre": "L'Incroyable Découverte",
+  "recto": "cartes/03-recto.webp",
+  "verso": "cartes/03-verso.webp"
+ },
+ {
+  "n": 4,
+  "famille": "build",
+  "intro": false,
+  "code": "B03",
+  "titre": "Le Storyteller",
+  "recto": "cartes/04-recto.webp",
+  "verso": "cartes/04-verso.webp"
+ },
+ {
+  "n": 5,
+  "famille": "build",
+  "intro": false,
+  "code": "B04",
+  "titre": "L'Aveu",
+  "recto": "cartes/05-recto.webp",
+  "verso": "cartes/05-verso.webp"
+ },
+ {
+  "n": 6,
+  "famille": "build",
+  "intro": false,
+  "code": "B05",
+  "titre": "Le Bien vs Le Mal",
+  "recto": "cartes/06-recto.webp",
+  "verso": "cartes/06-verso.webp"
+ },
+ {
+  "n": 7,
+  "famille": "build",
+  "intro": false,
+  "code": "B06",
+  "titre": "La Transformation",
+  "recto": "cartes/07-recto.webp",
+  "verso": "cartes/07-verso.webp"
+ },
+ {
+  "n": 8,
+  "famille": "build",
+  "intro": false,
+  "code": "B07",
+  "titre": "La Vérité Difficile",
+  "recto": "cartes/08-recto.webp",
+  "verso": "cartes/08-verso.webp"
+ },
+ {
+  "n": 9,
+  "famille": "build",
+  "intro": false,
+  "code": "B08",
+  "titre": "Le Top 10",
+  "recto": "cartes/09-recto.webp",
+  "verso": "cartes/09-verso.webp"
+ },
+ {
+  "n": 10,
+  "famille": "build",
+  "intro": false,
+  "code": "B09",
+  "titre": "Le Coup de Gueule",
+  "recto": "cartes/10-recto.webp",
+  "verso": "cartes/10-verso.webp"
+ },
+ {
+  "n": 11,
+  "famille": "build",
+  "intro": false,
+  "code": "B10",
+  "titre": "Le Complotiste",
+  "recto": "cartes/11-recto.webp",
+  "verso": "cartes/11-verso.webp"
+ },
+ {
+  "n": 12,
+  "famille": "hook",
+  "intro": true,
+  "code": "",
+  "titre": "Hook",
+  "recto": "cartes/12-recto.webp",
+  "verso": "cartes/12-verso.webp"
+ },
+ {
+  "n": 13,
+  "famille": "hook",
+  "intro": false,
+  "code": "H01",
+  "titre": "La Question Ouverte",
+  "recto": "cartes/13-recto.webp",
+  "verso": "cartes/13-verso.webp"
+ },
+ {
+  "n": 14,
+  "famille": "hook",
+  "intro": false,
+  "code": "H02",
+  "titre": "L'Affirmation Surprenante",
+  "recto": "cartes/14-recto.webp",
+  "verso": "cartes/14-verso.webp"
+ },
+ {
+  "n": 15,
+  "famille": "hook",
+  "intro": false,
+  "code": "H03",
+  "titre": "La Stat de l'Ego",
+  "recto": "cartes/15-recto.webp",
+  "verso": "cartes/15-verso.webp"
+ },
+ {
+  "n": 16,
+  "famille": "hook",
+  "intro": false,
+  "code": "H04",
+  "titre": "La Liste Directe",
+  "recto": "cartes/16-recto.webp",
+  "verso": "cartes/16-verso.webp"
+ },
+ {
+  "n": 17,
+  "famille": "hook",
+  "intro": false,
+  "code": "H05",
+  "titre": "La Promesse Contrastée",
+  "recto": "cartes/17-recto.webp",
+  "verso": "cartes/17-verso.webp"
+ },
+ {
+  "n": 18,
+  "famille": "hook",
+  "intro": false,
+  "code": "H06",
+  "titre": "L'Erreur Commune",
+  "recto": "cartes/18-recto.webp",
+  "verso": "cartes/18-verso.webp"
+ },
+ {
+  "n": 19,
+  "famille": "hook",
+  "intro": false,
+  "code": "H07",
+  "titre": "Le Secret Bien Gardé",
+  "recto": "cartes/19-recto.webp",
+  "verso": "cartes/19-verso.webp"
+ },
+ {
+  "n": 20,
+  "famille": "hook",
+  "intro": false,
+  "code": "H08",
+  "titre": "La Citation Philosophique",
+  "recto": "cartes/20-recto.webp",
+  "verso": "cartes/20-verso.webp"
+ },
+ {
+  "n": 21,
+  "famille": "hook",
+  "intro": false,
+  "code": "H09",
+  "titre": "La Confession",
+  "recto": "cartes/21-recto.webp",
+  "verso": "cartes/21-verso.webp"
+ },
+ {
+  "n": 22,
+  "famille": "hook",
+  "intro": false,
+  "code": "H10",
+  "titre": "Le Disclaimer",
+  "recto": "cartes/22-recto.webp",
+  "verso": "cartes/22-verso.webp"
+ },
+ {
+  "n": 23,
+  "famille": "format",
+  "intro": true,
+  "code": "",
+  "titre": "Format",
+  "recto": "cartes/23-recto.webp",
+  "verso": "cartes/23-verso.webp"
+ },
+ {
+  "n": 24,
+  "famille": "format",
+  "intro": false,
+  "code": "F01",
+  "titre": "Face Camera",
+  "recto": "cartes/24-recto.webp",
+  "verso": "cartes/24-verso.webp"
+ },
+ {
+  "n": 25,
+  "famille": "format",
+  "intro": false,
+  "code": "F02",
+  "titre": "Voix Off",
+  "recto": "cartes/25-recto.webp",
+  "verso": "cartes/25-verso.webp"
+ },
+ {
+  "n": 26,
+  "famille": "format",
+  "intro": false,
+  "code": "F03",
+  "titre": "Selfie",
+  "recto": "cartes/26-recto.webp",
+  "verso": "cartes/26-verso.webp"
+ },
+ {
+  "n": 27,
+  "famille": "format",
+  "intro": false,
+  "code": "F04",
+  "titre": "Split Screen",
+  "recto": "cartes/27-recto.webp",
+  "verso": "cartes/27-verso.webp"
+ },
+ {
+  "n": 28,
+  "famille": "format",
+  "intro": false,
+  "code": "F05",
+  "titre": "Conversation",
+  "recto": "cartes/28-recto.webp",
+  "verso": "cartes/28-verso.webp"
+ },
+ {
+  "n": 29,
+  "famille": "concept",
+  "intro": true,
+  "code": "",
+  "titre": "Concept",
+  "recto": "cartes/29-recto.webp",
+  "verso": "cartes/29-verso.webp"
+ },
+ {
+  "n": 30,
+  "famille": "concept",
+  "intro": false,
+  "code": "C01",
+  "titre": "Problème - Solution",
+  "recto": "cartes/30-recto.webp",
+  "verso": "cartes/30-verso.webp"
+ },
+ {
+  "n": 31,
+  "famille": "concept",
+  "intro": false,
+  "code": "C02",
+  "titre": "Storytelling",
+  "recto": "cartes/31-recto.webp",
+  "verso": "cartes/31-verso.webp"
+ },
+ {
+  "n": 32,
+  "famille": "concept",
+  "intro": false,
+  "code": "C03",
+  "titre": "Vérité",
+  "recto": "cartes/32-recto.webp",
+  "verso": "cartes/32-verso.webp"
+ },
+ {
+  "n": 33,
+  "famille": "concept",
+  "intro": false,
+  "code": "C04",
+  "titre": "Classement",
+  "recto": "cartes/33-recto.webp",
+  "verso": "cartes/33-verso.webp"
+ },
+ {
+  "n": 34,
+  "famille": "concept",
+  "intro": false,
+  "code": "C05",
+  "titre": "Versus",
+  "recto": "cartes/34-recto.webp",
+  "verso": "cartes/34-verso.webp"
+ },
+ {
+  "n": 35,
+  "famille": "concept",
+  "intro": false,
+  "code": "C06",
+  "titre": "Actualités",
+  "recto": "cartes/35-recto.webp",
+  "verso": "cartes/35-verso.webp"
+ },
+ {
+  "n": 36,
+  "famille": "concept",
+  "intro": false,
+  "code": "C07",
+  "titre": "Avant / Après",
+  "recto": "cartes/36-recto.webp",
+  "verso": "cartes/36-verso.webp"
+ },
+ {
+  "n": 37,
+  "famille": "concept",
+  "intro": false,
+  "code": "C08",
+  "titre": "Étude de cas",
+  "recto": "cartes/37-recto.webp",
+  "verso": "cartes/37-verso.webp"
+ },
+ {
+  "n": 38,
+  "famille": "emotion",
+  "intro": true,
+  "code": "",
+  "titre": "Émotion",
+  "recto": "cartes/38-recto.webp",
+  "verso": "cartes/38-verso.webp"
+ },
+ {
+  "n": 39,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E01",
+  "titre": "La Joie",
+  "recto": "cartes/39-recto.webp",
+  "verso": "cartes/39-verso.webp"
+ },
+ {
+  "n": 40,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E02",
+  "titre": "La Colère",
+  "recto": "cartes/40-recto.webp",
+  "verso": "cartes/40-verso.webp"
+ },
+ {
+  "n": 41,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E03",
+  "titre": "La Curiosité",
+  "recto": "cartes/41-recto.webp",
+  "verso": "cartes/41-verso.webp"
+ },
+ {
+  "n": 42,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E04",
+  "titre": "La Peur",
+  "recto": "cartes/42-recto.webp",
+  "verso": "cartes/42-verso.webp"
+ },
+ {
+  "n": 43,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E05",
+  "titre": "La Tristesse",
+  "recto": "cartes/43-recto.webp",
+  "verso": "cartes/43-verso.webp"
+ },
+ {
+  "n": 44,
+  "famille": "emotion",
+  "intro": false,
+  "code": "E06",
+  "titre": "Le Dégoût",
+  "recto": "cartes/44-recto.webp",
+  "verso": "cartes/44-verso.webp"
+ },
+ {
+  "n": 45,
+  "famille": "cta",
+  "intro": true,
+  "code": "",
+  "titre": "Call to action",
+  "recto": "cartes/45-recto.webp",
+  "verso": "cartes/45-verso.webp"
+ },
+ {
+  "n": 46,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA01",
+  "titre": "L'Abonnement",
+  "recto": "cartes/46-recto.webp",
+  "verso": "cartes/46-verso.webp"
+ },
+ {
+  "n": 47,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA02",
+  "titre": "Le Commentaire",
+  "recto": "cartes/47-recto.webp",
+  "verso": "cartes/47-verso.webp"
+ },
+ {
+  "n": 48,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA03",
+  "titre": "La Vidéo Précédente",
+  "recto": "cartes/48-recto.webp",
+  "verso": "cartes/48-verso.webp"
+ },
+ {
+  "n": 49,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA04",
+  "titre": "La Punchline",
+  "recto": "cartes/49-recto.webp",
+  "verso": "cartes/49-verso.webp"
+ },
+ {
+  "n": 50,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA05",
+  "titre": "Le Partage",
+  "recto": "cartes/50-recto.webp",
+  "verso": "cartes/50-verso.webp"
+ },
+ {
+  "n": 51,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA06",
+  "titre": "Le Message Privé",
+  "recto": "cartes/51-recto.webp",
+  "verso": "cartes/51-verso.webp"
+ },
+ {
+  "n": 52,
+  "famille": "cta",
+  "intro": false,
+  "code": "CTA07",
+  "titre": "La Ressource Gratuite",
+  "recto": "cartes/52-recto.webp",
+  "verso": "cartes/52-verso.webp"
+ },
+ {
+  "n": 53,
+  "famille": "notice",
+  "intro": false,
+  "code": "",
+  "titre": "Merci",
+  "recto": "cartes/53-recto.webp",
+  "verso": "cartes/53-verso.webp"
+ }
+]
