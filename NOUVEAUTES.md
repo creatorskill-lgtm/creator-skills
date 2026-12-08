@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.09.2
+- Nouveau look pour « Une vidéo, en 4 étapes » : 4 cartes en couleurs, avec un grand dessin chacune.
+
 ## 2026.12.09.1
 - Sans calendrier, le bouton « Écrire un script » te propose 3 sujets au lieu de bloquer.
 
