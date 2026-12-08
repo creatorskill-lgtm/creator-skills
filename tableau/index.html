@@ -9,7 +9,7 @@
 @font-face{font-family:"Texte";src:url("/f/monteur/polices/Figtree.ttf") format("truetype");font-weight:300 900}
 :root{
   --noir:#050505;--panneau:#111010;--carte:#1b1a1a;--carte2:#262424;--trait:#3b3838;--texte:#fbf6ef;--doux:#9d9693;--encre:#141212;
-  --or:#d9a33a;--rouge:#e63b34;--jaune:#f6be3c;--peche:#f4a985;--rose:#ec7ba3;--orange:#f2681f;--creme:#fbf6ef;
+  --or:#d9a33a;--rouge:#e63b34;--jaune:#f6be3c;--accent:#ff6f63;--peche:#f4a985;--rose:#ec7ba3;--orange:#f2681f;--creme:#fbf6ef;
   --r:26px;
 }
 *{box-sizing:border-box}
@@ -32,7 +32,7 @@ main{min-width:0;padding:0 2px 130px}
 .grille{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
 .bloc{border-radius:var(--r);padding:28px;position:relative;overflow:hidden;min-width:0}
-.or{background:var(--or);color:var(--encre)}.rouge{background:var(--rouge);color:var(--encre)}.jaune{background:var(--jaune);color:var(--encre)}
+.or{background:var(--or);color:var(--encre)}.rouge{background:var(--rouge);color:var(--encre)}.jaune{background:var(--jaune);color:var(--encre)}.accent{background:var(--accent);color:var(--encre)}
 .peche{background:var(--peche);color:var(--encre)}.rose{background:var(--rose);color:var(--encre)}.orange{background:var(--orange);color:var(--encre)}
 .creme{background:var(--creme);color:var(--encre)}.sombre{background:var(--carte)}
 .titre-section{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:34px 0 16px;flex-wrap:wrap}
@@ -116,7 +116,7 @@ pre.voix{white-space:pre-wrap;font:inherit;font-size:14px;margin:0;max-height:42
 .slides img{height:430px;border-radius:18px;scroll-snap-align:start;cursor:zoom-in;flex:none;box-shadow:0 10px 26px #0003}
 .boite{background:#0000001a;border-radius:18px;padding:14px 18px;white-space:pre-wrap;font-size:14px}
 textarea{width:100%;min-height:170px;border:none;border-radius:20px;padding:18px;font:inherit;font-size:16px;resize:vertical;background:var(--carte2);color:var(--texte);outline:none}
-textarea:focus{box-shadow:0 0 0 2px var(--jaune)}
+textarea:focus{box-shadow:0 0 0 2px var(--accent)}
 .compteur{font-size:13px;color:var(--doux)}.compteur.trop{color:var(--rouge);font-weight:700}
 .etapes{display:grid;gap:10px;margin:16px 0 0}
 .etapes div{display:flex;gap:14px;align-items:center;background:#ffffff40;border-radius:16px;padding:12px 16px;font-weight:500}
@@ -147,15 +147,15 @@ textarea:focus{box-shadow:0 0 0 2px var(--jaune)}
 .barre-bas .champ{flex:1;display:flex;align-items:center;background:var(--carte2);border-radius:999px;height:52px;padding:0 6px 0 22px}
 .barre-bas input{all:unset;flex:1;font-size:15px}
 .barre-bas input::placeholder{color:var(--doux)}
-.envoyer{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--jaune);color:var(--encre);display:grid;place-items:center}
+.envoyer{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--encre);display:grid;place-items:center}
 .menu nav .groupe{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#6f6966;padding:18px 12px 4px;font-weight:700}
 .menu nav button .num{width:24px;height:24px;border-radius:8px;background:var(--carte2);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
-.menu nav button.actif .num{background:var(--jaune);color:var(--encre)}
+.menu nav button.actif .num{background:var(--accent);color:var(--encre)}
 .menu nav button .num.ok{background:#1f8a52;color:#fff}
 .chemin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .etape{background:var(--carte);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;min-height:250px;cursor:pointer;transition:.2s;position:relative}
 .etape:hover{transform:translateY(-4px)}
-.etape.maintenant{background:var(--jaune);color:var(--encre)}
+.etape.maintenant{background:var(--accent);color:var(--encre)}
 .etape .haut{display:flex;justify-content:space-between;align-items:center}
 .etape .num{font-family:"Titre";font-weight:800;font-size:16px;width:36px;height:36px;border-radius:50%;border:1.6px solid currentColor;display:grid;place-items:center}
 .etape.faite .num{background:#1f8a52;border-color:#1f8a52;color:#fff}
@@ -211,16 +211,16 @@ textarea:focus{box-shadow:0 0 0 2px var(--jaune)}
 .bv-carte{width:min(720px,100%);background:var(--panneau);border-radius:32px;padding:44px 48px 36px;position:relative}
 .bv-haut{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:34px}
 .bv-jauge{flex:1;height:8px;border-radius:99px;background:var(--carte2);overflow:hidden}
-.bv-jauge i{display:block;height:100%;background:var(--jaune);border-radius:99px;transition:width .35s}
+.bv-jauge i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .35s}
 .bv-compte{font-size:13px;color:var(--doux);font-weight:600;white-space:nowrap}
 .bv-carte h1{font-family:"Titre";font-weight:800;font-size:40px;line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
 .bv-carte p.aide{margin:0 0 24px;color:var(--doux);font-size:16px}
 .bv-champ{width:100%;background:var(--carte);border:1.5px solid var(--trait);border-radius:18px;color:var(--texte);font:inherit;font-size:19px;padding:16px 18px;outline:none;resize:none}
-.bv-champ:focus{border-color:var(--jaune)}
+.bv-champ:focus{border-color:var(--accent)}
 .bv-choix{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .bv-choix .puce{font-size:16px;padding:12px 18px}
 .bv-bas{display:flex;justify-content:space-between;align-items:center;margin-top:30px;gap:12px}
-.bv-bas .bouton{background:var(--jaune);color:var(--encre)}
+.bv-bas .bouton{background:var(--accent);color:var(--encre)}
 .bv-motif{display:flex;gap:10px;margin-bottom:26px}.bv-motif svg{width:54px;height:54px}
 .bv-prive{display:flex;gap:10px;align-items:center;color:var(--doux);font-size:14px;margin-top:22px}
 .menu .profil-lien{all:unset;cursor:pointer;color:var(--doux);font-size:14px;padding:10px 12px;border-radius:12px;margin-top:auto;margin-bottom:10px;display:flex;align-items:center;gap:10px}
@@ -459,7 +459,7 @@ function vAccueil(){
       <div class="milieu">${esc(r["Date"] || "")}</div><div class="heure">${esc(heure(r))}</div>
       <button class="rond" title="Écrire ce script" onclick="demander(${js("Écris le script du post du " + r["Date"] + " : " + (r["Sujet"] || ""))})">${ic("plume")}</button></div>`).join("");
   return `<div class="grille entete-page">
-    <div class="bloc jaune heros s12" style="min-height:230px"><span class="etiquette">Prochaine étape · ${esc(qui)}</span>${motif(des)}<div><h2 class="t">${esc(titre)}</h2><p>${esc(texte)}</p>
+    <div class="bloc accent heros s12" style="min-height:230px"><span class="etiquette">Prochaine étape · ${esc(qui)}</span>${motif(des)}<div><h2 class="t">${esc(titre)}</h2><p>${esc(texte)}</p>
       <button class="bouton" onclick="${dem ? `demander(${js(dem)})` : `aller('${page}')`}">C'est parti ${ic("lecture")}</button></div></div></div>
   ${miseEnRoute()}
   ${titreSection("Une vidéo, en 4 étapes", `<span class="mini" style="color:var(--doux)">Clique sur un bouton : ton équipe s'en occupe dans le chat en bas.</span>`)}
@@ -525,9 +525,9 @@ function vScripts(){
 // ---------------------------------------------------------------- Montages
 function vMontages(){
   const m = E.monteur;
-  if (!m.clips.length) return `<div class="grille">${vide("jaune", DESSINS.monteur, "Pas encore de montage", "Filme-toi au téléphone en lisant ton script, puis dépose la vidéo ici. Le Monteur coupe les blancs, recadre en vertical et ajoute les sous-titres.", [], "Fais l'essai du Monteur.", depot())}</div>`;
+  if (!m.clips.length) return `<div class="grille">${vide("accent", DESSINS.monteur, "Pas encore de montage", "Filme-toi au téléphone en lisant ton script, puis dépose la vidéo ici. Le Monteur coupe les blancs, recadre en vertical et ajoute les sous-titres.", [], "Fais l'essai du Monteur.", depot())}</div>`;
   const t = ["jaune", "rose", "peche", "or"];
-  return `<div class="grille" style="margin-bottom:18px"><div class="bloc jaune heros s12" style="min-height:220px"><span class="etiquette">Le Monteur · ${m.clips.length} vidéo${m.clips.length > 1 ? "s" : ""}</span>${motif(DESSINS.monteur)}<div><h2 class="t">Tes vidéos montées</h2><p>Dépose une vidéo filmée au téléphone : blancs coupés, format vertical, titre et sous-titres.</p>${depot()}</div></div></div>
+  return `<div class="grille" style="margin-bottom:18px"><div class="bloc accent heros s12" style="min-height:220px"><span class="etiquette">Le Monteur · ${m.clips.length} vidéo${m.clips.length > 1 ? "s" : ""}</span>${motif(DESSINS.monteur)}<div><h2 class="t">Tes vidéos montées</h2><p>Dépose une vidéo filmée au téléphone : blancs coupés, format vertical, titre et sous-titres.</p>${depot()}</div></div></div>
   <div class="clips">${m.clips.map((c, k) => `<div class="bloc ${t[k % t.length]}" style="padding:16px">
     ${c.video ? `<div class="tel"><video src="${f(c.video)}" ${c.apercu ? `poster="${f(c.apercu)}"` : ""} controls playsinline preload="metadata"></video></div>` : `<div class="tel" style="aspect-ratio:9/16;display:grid;place-items:center;color:#fff">Montage en cours…</div>`}
     <div style="padding:16px 6px 4px"><div class="puces" style="margin-bottom:10px"><span class="etiquette">${c.pret ? "Prête" : "En cours"}${c.duree ? " · " + virg(c.duree) + " s" : ""}</span></div>
@@ -623,7 +623,7 @@ function rendre(force){
   document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
   const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q"].includes(document.activeElement.id);
   if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
-  $("#vue").innerHTML = VUES[vue]();
+  $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + VUES[vue]();
   $("#profil-lien").innerHTML = E.profil ? `${rond("equipe")}<span>${esc(E.profil.prenom)}<br><span class="mini">Modifier mon profil</span></span>` : "";
   if (!E.profil && !$("#bienvenue").classList.contains("ouvert")) ouvrirBienvenue(0);
   if ($("#leg")) majLeg();
