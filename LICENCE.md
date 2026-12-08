@@ -1,6 +1,8 @@
 # Licence de Creator Skills
 
-Copyright (c) 2026 MrDreamax. Tous droits réservés.
+Copyright (c) 2026 MrDreamax (auteur du code). Tous droits réservés.
+
+Creator Skills est vendu par **BuilderCards (SASU)**, avec le jeu Creator Cards. « Acheter Creator Skills » veut dire l'acheter auprès de BuilderCards.
 
 Le code de Creator Skills est visible publiquement pour que l'installation soit simple. **Visible ne veut pas dire libre** : ce n'est pas un logiciel open source.
 
@@ -23,4 +25,4 @@ Creator Skills est fourni « tel quel », sans garantie de résultat (vues, abon
 Les services tiers (ChatGPT / Codex d'OpenAI, l'API Instagram de Meta) ont leurs propres conditions, que tu acceptes directement auprès d'eux. Creator Skills n'est affilié ni à OpenAI ni à Meta.
 
 ## Contact
-Pour toute autre utilisation : [adresse de contact à compléter].
+Pour toute autre utilisation : écris à BuilderCards (SASU), [adresse de contact à compléter].
