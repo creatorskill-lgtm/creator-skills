@@ -16,7 +16,7 @@ Plus tard, quand elle donne SES vidéos : refais `profil.md` (étape 0) et `voix
 
 ## Étape 0 : le profil (une seule fois)
 Si `profil.md` n'existe pas (ou commence par « (EXEMPLE) » alors que la personne parle de ses vraies vidéos) :
-- Si `../analyste/profil.md` existe, lis-le et reprends ses réponses.
+- Lis `../profil.md` (le questionnaire de bienvenue) et `../analyste/profil.md` s'ils existent, et reprends leurs réponses.
 - Pose seulement les questions qui manquent, une par une, attends chaque réponse, puis écris `profil.md` :
   1. Ta niche, en une phrase (ex. « coach sportif pour mamans pressées »).
   2. À qui tu parles : qui regarde tes vidéos ?
