@@ -3,3 +3,4 @@ pillow>=10.0
 numpy>=1.24
 opencv-python-headless>=4.8
 yt-dlp>=2024.1
+av>=12,<17
