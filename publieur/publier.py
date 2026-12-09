@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Le Publieur (Creator Skills, édition ChatGPT) : publie un reel sur Instagram, gratuitement, avec l'API officielle.
+"""Le Publieur (Creator Skills, édition ChatGPT) : publie un reel sur Instagram, gratuitement.
+Avec Zernio (clé ZERNIO_API_KEY, écrite par le tableau de bord) : Zernio publie à l'heure prévue depuis ses serveurs,
+ton ordi peut être éteint. Sans Zernio, l'ancienne méthode (clé Meta IG_TOKEN) reste possible.
 Marche sur Mac et Windows, rien à installer à part Python (aucune bibliothèque en plus).
 
 PAR DÉFAUT C'EST UN ESSAI : tout est vérifié (vidéo, légende, heure, clé Instagram), mais RIEN n'est publié.
@@ -32,6 +34,8 @@ import hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.parse,
 from datetime import datetime, timedelta
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(ICI))
+import zernio as ZERNIO
 VERSION = "v27.0"
 API = f"https://graph.instagram.com/{VERSION}"
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -282,7 +286,7 @@ def main():
     elif arg("--a"):
         quand, pourquoi = lire_heure(arg("--a")), "L'heure que tu as choisie."
         if quand < datetime.now(): sys.exit(f"Le {quand:%d/%m à %H:%M} est déjà passé : choisis une heure future, ou --maintenant.")
-        if quand - datetime.now() > timedelta(days=7):
+        if quand - datetime.now() > timedelta(days=7) and not ZERNIO.cle():
             alertes.append("Publication dans plus de 7 jours : l'ordi devra rester allumé tout ce temps. Mieux vaut relancer la veille.")
     else:
         quand, pourquoi = creneau()
@@ -298,13 +302,42 @@ def main():
     print("- Légende :\n" + "\n".join("    " + l for l in legende.splitlines()))
     for a in alertes: print(f"! {a}")
 
+    if ZERNIO.cle():   # la voie simple : Zernio publie depuis ses serveurs
+        try: compte = ZERNIO.compte_instagram()
+        except RuntimeError as e: sys.exit(f"Problème : {e}")
+        print(f"- Instagram : compte @{compte['username']}, relié par Zernio, droit de publier OK.")
+        code = code_ok(video, legende, quand)
+        if not pour_de_vrai:
+            print(f"OK : essai terminé, rien n'a été publié. Code de cet essai : {code}")
+            print(f"Pour publier, après ton « oui » : même commande + --publier --code {code}")
+            if quand is not None: print("À savoir : Zernio publiera tout seul à l'heure prévue, ton ordi peut être éteint.")
+            return
+        if arg("--code").upper() != code:
+            sys.exit("Le code ne correspond pas : la vidéo, la légende ou l'heure a changé depuis l'essai. Refais l'essai et redemande le « oui ».")
+        if quand is not None and quand < datetime.now() + timedelta(minutes=2): quand = None   # l'heure vient de passer : tout de suite
+        print(f"J'envoie la vidéo chez Zernio ({info['taille_mo']} Mo)…")
+        try:
+            post = ZERNIO.programmer(video, legende, quand, compte)
+            if quand is None:
+                print("Zernio publie sur Instagram (1 à 5 minutes)…")
+                statut, lien, erreur = ZERNIO.attendre_publication(post.get("id"))
+                if statut == "failed": sys.exit(f"Problème : Instagram a refusé la publication. {erreur or ''}".strip())
+                noter(video, legende, lien or "en cours (voir zernio.com)")
+                print(f"PUBLIÉ : {lien or 'en cours chez Zernio, le lien arrive dans quelques minutes'}. Noté dans publications.md.")
+            else:
+                noter(video, legende, f"programmé le {quand:%d/%m à %H:%M} (Zernio)")
+                print(f"PROGRAMMÉ : Zernio publiera le {JOURS[quand.weekday()]} {quand:%d/%m à %H:%M}. Ton ordi peut être éteint. Noté dans publications.md.")
+        except RuntimeError as e:
+            sys.exit(f"Problème : {e}")
+        return
+
     env = lire_env()
     if not env.get("IG_TOKEN"):
         if not pour_de_vrai:
-            print("- Instagram : clé absente, je n'ai pas pu vérifier ton compte. Pour publier, il faudra la clé (LISEZMOI.md, partie 3).")
+            print("- Instagram : clé absente, je n'ai pas pu vérifier ton compte. Pour publier : tableau de bord > « Connecter Instagram ».")
             print("OK : essai terminé, rien n'a été publié.")
             return
-        sys.exit("Il manque ta clé Instagram : ouvre le fichier .env et colle IG_TOKEN=... (voir LISEZMOI.md, partie 3).")
+        sys.exit("Il manque ta clé Instagram : dans le tableau de bord, clique sur « Connecter Instagram » et suis les étapes.")
     try:
         uid, nom, utilise, total = verifier_cle(env["IG_TOKEN"], env.get("IG_USER_ID"))
     except RuntimeError as e:

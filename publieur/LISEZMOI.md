@@ -13,19 +13,19 @@ Dans le Terminal (Mac) ou PowerShell (Windows), va dans ce dossier, tape `codex`
 
 Le Publieur vérifie tout (vidéo, légende, heure) et ne publie rien.
 
-## 3. Brancher Instagram (15 minutes si tu as déjà la clé de L'Analyste)
-Le Publieur reprend la clé de L'Analyste (le fichier `.env` du dossier `analyste`). Il lui faut juste UN droit en plus : publier.
-1. Retourne sur ton app : https://developers.facebook.com/apps (la même que pour L'Analyste).
-2. Ajoute le droit `instagram_business_content_publish` (en plus de `instagram_business_basic`), comme dans le guide officiel ci-dessous.
-3. Génère une nouvelle clé (« access token ») pour ton compte, avec ce droit. Guide officiel :
-   https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login
-4. Ouvre le fichier `.env` du dossier `analyste` et remplace l'ancienne clé après `IG_TOKEN=`. Les deux agents s'en servent.
-   (Tu peux aussi mettre un `.env` dans ce dossier : renomme `env.exemple` en `.env`. Il passe avant celui de L'Analyste.)
+## 3. Brancher Instagram (5 minutes, une seule fois)
+Le plus simple : dans ton tableau de bord, menu **Instagram**. Une page te guide pas à pas (5 minutes, gratuit) :
+1. Passe ton Instagram en compte pro (créateur ou entreprise).
+2. Crée un compte gratuit sur https://zernio.com (gratuit jusqu'à 2 comptes reliés).
+3. Sur Zernio : Connections → New connection → Instagram.
+4. Sur Zernio : API keys → Create API key → copie la clé (elle commence par `sk_`).
+5. Colle-la dans le tableau de bord, case « Colle ta clé ici ». Il vérifie et l'enregistre pour toi.
+
 Ne colle jamais cette clé dans le chat.
-Pour vérifier : demande un essai. La ligne « Instagram : compte @toi, droit de publier OK » = c'est branché.
-- « clé expirée ou fausse » : refais une clé (étape 3).
-- « il manque le droit de publier » : l'étape 2 n'est pas faite.
-Une clé « longue durée » marche 60 jours, puis on la refait.
+Juste après la connexion, Zernio met jusqu'à 1 heure à récupérer tes anciens posts.
+(L'ancienne clé Meta `IG_TOKEN` marche encore si tu l'avais déjà.)
+
+Avec Zernio, la publication à une heure future part depuis ses serveurs : ton ordi peut être éteint.
 
 ## 4. Utiliser
 Pour publier, Codex doit avoir le droit d'aller sur internet (il le coupe par défaut). Dans ce dossier, lance-le comme ça :
@@ -43,7 +43,7 @@ Si tu préfères : choisis « maintenant ».
 
 Tes publications sont notées dans `publications.md`.
 
-## 5. Si Instagram refuse l'envoi
+## 5. Si Instagram refuse l'envoi (ancienne clé Meta seulement)
 La doc de Meta dit que l'envoi direct d'une vidéo depuis ton ordi est prévu pour un autre type d'app (« Facebook Login for Business »). Avec la clé Instagram, ça n'a pas encore été testé en vrai.
 Si Le Publieur dit « Instagram refuse l'envoi direct avec ce type de clé », deux solutions :
 - Le plus simple : publie ce reel à la main dans l'appli Instagram. La légende est dans `legende.txt`, prête à copier.

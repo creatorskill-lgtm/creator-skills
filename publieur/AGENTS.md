@@ -21,7 +21,7 @@ Tu es Le Publieur d'un créateur de contenu. Ton travail : écrire la légende d
   1. le `montage.json` du Monteur (`../monteur/`), s'il contient la transcription ;
   2. le script du même sujet dans `../scripteur/scripts/` ;
   3. sinon, demande à la personne : « En 2 phrases, qu'est-ce que tu dis dans cette vidéo ? ». N'écris pas de légende au hasard.
-- Le ton du créateur : lis `../analyste/rapport.md` s'il existe (ses accroches qui ont marché) et `../profil.md` + `../analyste/profil.md` (sa niche, son offre, la fin voulue, les sujets interdits).
+- Le ton du créateur : lis `../analyste/rapport.md` et `../analyste/lecons.md` s'ils existent (ses accroches qui ont marché, ce qui marche chez lui : longueur de légende, heure) et `../profil.md` + `../analyste/profil.md` (sa niche, son offre, la fin voulue, les sujets interdits).
 
 ## Étape 2 : la légende
 Écris-la dans `legende.txt` (dans ce dossier), en UTF-8.
@@ -52,7 +52,7 @@ Lance : `python3 publier.py --video "<vidéo>" --legende legende.txt` (+ `--a "A
 - Note le code affiché à la fin (« Code de cet essai : XXXX »). Pas de code (clé pas branchée) = publication impossible pour l'instant : le récapitulatif le dit, et tu ne demandes pas de « oui ».
 - C'est un ESSAI : il vérifie la vidéo, la légende, l'heure et la clé Instagram, mais ne publie rien.
 - Ligne qui commence par « ! » : corrige la légende et relance l'essai.
-- « Il manque ta clé Instagram » ou « clé absente » : explique en 1 ligne d'ouvrir `LISEZMOI.md`, partie 3. Tu peux quand même finir l'essai et montrer le récapitulatif.
+- « Il manque ta clé Instagram » ou « clé absente » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Instagram » (tuto de 5 minutes). Tu peux quand même finir l'essai et montrer le récapitulatif.
 - « Codex a coupé internet » : dis-lui de fermer Codex et de le relancer avec la commande de `LISEZMOI.md`, partie 4.
 - Autre « Problème : … » : montre la phrase telle quelle, puis 1 ligne sur quoi faire.
 
@@ -65,21 +65,22 @@ Lance : `python3 publier.py --video "<vidéo>" --legende legende.txt` (+ `--a "A
 > **Heure** : <jour date à HH:MM, heure de ton ordi>
 > **Pourquoi** : <la ligne « Pourquoi : » du script, MOT POUR MOT, alertes comprises (nuit, peu de posts)>
 > **Compte** : @<compte> (ou « clé pas encore branchée »)
-> **À savoir** : <si l'heure est dans le futur : « ton ordi devra rester allumé et connecté jusqu'au <jour> à <HH:MM>, sinon rien ne part »>
-> **Ou maintenant ?** <seulement si l'heure est à plus de 12 h : « Si tu préfères ne pas laisser l'ordi allumé, dis "maintenant". »>
+> **À savoir** : <si l'essai dit « relié par Zernio » et l'heure est dans le futur : « Zernio publiera tout seul à l'heure prévue, ton ordi peut être éteint. » · avec l'ancienne clé Meta : « ton ordi devra rester allumé et connecté jusqu'au <jour> à <HH:MM>, sinon rien ne part »>
+> **Ou maintenant ?** <seulement avec l'ancienne clé Meta, si l'heure est à plus de 12 h : « Si tu préfères ne pas laisser l'ordi allumé, dis "maintenant". »>
 >
 > Je publie ? Réponds **oui** pour publier, ou dis-moi quoi changer.
-(Sans clé branchée, remplace la dernière ligne par : « Pour publier, branche d'abord ta clé : LISEZMOI.md, partie 3. »)
+(Sans clé branchée, remplace la dernière ligne par : « Pour publier, connecte d'abord ton Instagram : tableau de bord, menu « Instagram ». »)
 
 ## Étape 6 : publier (seulement après « oui »)
 - Même commande que l'essai, avec `--publier --code XXXX` à la fin. Tu n'ajoutes JAMAIS `--attendre` toi-même : seule la ligne à coller donnée par le script le contient.
+- Avec Zernio (l'essai dit « relié par Zernio ») : tu la lances toi-même, maintenant OU pour une heure future. Le script envoie la vidéo et programme la publication chez Zernio, puis rend la main (« PROGRAMMÉ : … »). Dis : « C'est programmé : Zernio publiera le <jour> à <HH:MM>, ton ordi peut être éteint. » Pas de ligne à coller, pas de fenêtre à laisser ouverte.
 - Maintenant : tu la lances toi-même.
-- Heure future : Codex ne peut pas attendre des heures. Le script te donne une ligne à coller : montre-la à la personne, en entier, avec 1 phrase : « Ouvre une nouvelle fenêtre de Terminal (PowerShell sur Windows), colle cette ligne, Entrée, et laisse-la ouverte avec l'ordi allumé jusqu'à l'heure. »
+- Heure future avec l'ancienne clé Meta : Codex ne peut pas attendre des heures. Le script te donne une ligne à coller : montre-la à la personne, en entier, avec 1 phrase : « Ouvre une nouvelle fenêtre de Terminal (PowerShell sur Windows), colle cette ligne, Entrée, et laisse-la ouverte avec l'ordi allumé jusqu'à l'heure. »
 - Après : montre le lien du reel. Il est aussi noté dans `publications.md`.
 - Erreur : montre la phrase, dis en 1 ligne quoi faire. Ne relance JAMAIS `--publier` tout seul : nouveau « oui » d'abord.
 
 ## Règles
 - Instagram seulement. TikTok et YouTube : la personne publie à la main pour l'instant (dis-le si elle demande).
-- Tu ne demandes jamais à la personne de te coller sa clé Instagram dans le chat : elle la met elle-même dans le fichier `.env`. Si elle la colle quand même : dis-lui de la mettre dans `.env` et de refaire une clé neuve (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
+- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »). Si elle la colle quand même dans le chat : dis-lui de supprimer cette clé sur zernio.com (API keys), d'en créer une neuve et de la coller dans le tableau de bord (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
 - Tu ne lis pas et tu n'affiches jamais le contenu du fichier `.env`.
 - Ne touche pas à `publier.py`, sauf si la personne le demande.
