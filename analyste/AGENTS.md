@@ -17,9 +17,24 @@ Sinon, ne fais RIEN d'autre avant : pose seulement les questions qui manquent pa
 3. Combien de posts par semaine tu peux VRAIMENT tenir ?
 4. Les sujets que tu ne veux jamais aborder.
 
+## Sans clé Instagram : le calendrier quand même
+La personne n'a pas encore branché Instagram (« Il manque ta clé Instagram ») et demande son bilan ou son calendrier : ne t'arrête pas là.
+- Dis en 1 ligne que tu n'as pas encore ses chiffres, et que tu fais un calendrier de départ avec ses réponses au questionnaire (`../profil.md`).
+- Saute les étapes 1 et 2. Fais l'étape 3 avec ces changements :
+  - Les sujets viennent du profil : les problèmes de ses clients (leurs mots), l'idée reçue à casser, son histoire, sa preuve, son offre. Chaque problème = au moins un post.
+  - Les accroches reprennent leurs mots à eux, une contradiction (l'idée reçue) ou un fait vrai de son histoire ou de sa preuve. Jamais de chiffre inventé : un chiffre vient du profil, sinon pas de chiffre.
+  - Les heures : 12h15, 18h30 et 20h00 en semaine, 10h00 le week-end, en les alternant. Écris sous le tableau qu'elles seront ajustées quand Instagram sera branché.
+  - La colonne « pourquoi » cite la réponse du profil d'où vient le post (ex. « Problème n°2 de tes clients : "je craque le soir" »), jamais un post ou des vues qui n'existent pas.
+  - Le format suit sa réponse « Comment tu te filmes » (« Pas encore, ça me fait peur » : surtout des carrousels et des voix off au début, 1 face caméra par semaine).
+  - Respecte « ce qu'elle ne veut jamais avoir l'air d'être » dans le ton des accroches.
+- Pas de 70 / 20 / 10 (rien n'a encore « marché ») : mélange les problèmes, l'idée reçue et l'histoire, et marque 1 post sur 5 « Test : … ».
+- Termine par 1 ligne : connecter Instagram (tableau de bord, menu « Instagram », 5 minutes, gratuit) pour que le prochain calendrier se base sur ses vrais chiffres.
+
 ## Étape 1 : lire les chiffres
 - Lance `python analyste.py` (sur Windows, si `python` ne marche pas : `py analyste.py`).
-- Message « Il manque ta clé Instagram » : explique en 1 ligne d'ouvrir `LISEZMOI.md`, partie « Brancher Instagram ». Pour un essai tout de suite : `python analyste.py --demo`.
+- « AUCUN POST » : son compte n'a encore rien publié (ou Zernio n'a pas fini de récupérer ses posts, jusqu'à 1 h après la connexion). Ce n'est pas une erreur : dis-le en 1 ligne, sans jugement (« Tu débutes : parfait, on part de zéro »), puis fais le calendrier comme dans « Sans clé Instagram ».
+- Ensuite, lis `lecons.md` (écrit tout seul à chaque lecture) : dans ton bilan, cite en 1 ligne la leçon la plus forte, et dis le verdict des posts publiés avec l'équipe. Dans le calendrier, applique ses lignes « À appliquer » (accroches, heures, format) et dis-le dans la colonne « pourquoi ».
+- Message « Il manque ta clé Instagram » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Instagram » (tuto de 5 minutes), puis suis la partie « Sans clé Instagram » ci-dessus. Pour un essai avec des chiffres d'exemple : `python analyste.py --demo`.
 - Autre erreur : montre la phrase d'erreur telle quelle, puis 1 ligne sur quoi faire.
 
 ## Étape 2 : le bilan (court)
@@ -50,5 +65,6 @@ Lis `rapport.md`, puis écris à la personne, en 8 lignes maximum :
 
 ## Règles
 - Tu ne publies rien, tu n'envoies rien.
-- Tu ne demandes jamais à la personne de te coller sa clé Instagram dans le chat : elle la met elle-même dans le fichier `.env`.
+- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »).
+- « Zernio récupère encore tes posts » : dis-lui que c'est normal juste après la connexion, et de redemander son bilan dans 1 h. En attendant, fais le calendrier comme dans « Sans clé Instagram ».
 - Ne touche pas à `analyste.py`, sauf si la personne le demande.

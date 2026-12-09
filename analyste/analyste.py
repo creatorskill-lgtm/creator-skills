@@ -2,11 +2,15 @@
 """L'Analyste (Creator Skills, édition ChatGPT) : lit les vrais chiffres de ton compte Instagram et sort un rapport simple.
 Marche sur Mac et Windows, gratuit, rien à installer à part Python (aucune bibliothèque en plus).
 
-  python analyste.py              -> lit ton compte via l'API officielle d'Instagram (clé dans le fichier .env)
+  python analyste.py              -> lit ton compte Instagram via Zernio (clé ZERNIO_API_KEY dans le fichier .env, écrite par le tableau de bord)
+                                     ou, à défaut, via l'ancienne clé Meta (IG_TOKEN)
   python analyste.py --demo       -> essai sans compte, sur exemple/demo.json
   python analyste.py --posts 60   -> nombre de posts à lire (défaut 50)
 
-Sortie : rapport.md (à lire par toi et par ChatGPT) + donnees.json (les chiffres bruts).
+  python analyste.py --chiffres -> les chiffres seulement (bouton « Actualiser » du tableau de bord)
+
+Sortie : rapport.md (à lire par toi et par ChatGPT) + donnees.json (les chiffres bruts) + lecons.md (ce que l'équipe apprend, voir apprendre.py).
+Compte sans aucun post : « AUCUN POST », pas d'erreur.
 Le fichier .env (à côté de ce script) contient 2 lignes :
   IG_TOKEN=ta_cle_instagram
   IG_USER_ID=ton_identifiant   (facultatif : retrouvé tout seul s'il manque)
@@ -167,13 +171,36 @@ def main():
         d = json.load(open(os.path.join(ICI, "exemple", "demo.json"), encoding="utf-8"))
     else:
         env = lire_env()
-        if not env.get("IG_TOKEN"): sys.exit("Il manque ta clé Instagram : ouvre le fichier .env et colle IG_TOKEN=... (voir LISEZMOI.md). Pour un essai : python analyste.py --demo")
-        print("Je lis ton compte Instagram…")
-        try: d = lire_compte(env["IG_TOKEN"], env.get("IG_USER_ID"), n)
-        except RuntimeError as e: sys.exit(f"Problème : {e}")
+        sys.path.insert(0, os.path.dirname(ICI)); import zernio
+        if zernio.cle():
+            print("Je lis ton compte Instagram (via Zernio)…")
+            try: d = zernio.lire_posts(n)
+            except RuntimeError as e: sys.exit(f"Problème : {e}")
+        elif env.get("IG_TOKEN"):
+            print("Je lis ton compte Instagram…")
+            try: d = lire_compte(env["IG_TOKEN"], env.get("IG_USER_ID"), n)
+            except RuntimeError as e: sys.exit(f"Problème : {e}")
+        else:
+            sys.exit("Il manque ta clé Instagram : dans le tableau de bord, clique sur « Connecter Instagram » et suis les étapes. Pour un essai : python analyste.py --demo")
+    lu_le = datetime.now().astimezone().isoformat(timespec="seconds")
+    if not [p for p in d["posts"] if p.get("views") is not None]:
+        # compte qui débute (ou Zernio pas encore synchronisé) : pas une erreur, le tableau de bord et l'Analyste le savent
+        json.dump({"profil": d["profil"], "posts": [], "aucun_post": True, "lu_le": lu_le},
+                  open(os.path.join(ICI, "donnees.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("AUCUN POST : ton compte n'a pas encore de post avec des vues. Normal si tu débutes "
+              "(si tu viens de connecter Instagram, Zernio peut mettre 1 h à récupérer tes posts).")
+        return
     a = analyser(d)
+    a["lu_le"] = lu_le
     json.dump({"profil": d["profil"], **{k: v for k, v in a.items() if k != "posts"}, "posts": a["posts"]},
               open(os.path.join(ICI, "donnees.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    try:   # ce que l'équipe apprend de tes posts (lecons.md), à chaque lecture
+        import apprendre
+        apprendre.ecrire(apprendre.apprendre(a["posts"]))
+    except Exception as e:
+        print(f"(Leçons pas mises à jour : {e})")
+    if "--chiffres" in sys.argv:   # le bouton « Actualiser » du tableau de bord : les chiffres seulement, le rapport et le bilan écrit ne bougent pas
+        return print(f"OK : {a['nb_posts']} posts lus. Chiffres : donnees.json")
     open(os.path.join(ICI, "rapport.md"), "w", encoding="utf-8").write(rapport(d, a))
     print(f"OK : {a['nb_posts']} posts lus. Rapport : rapport.md")
 
