@@ -1,0 +1,124 @@
+"""Essai automatique du circuit Zernio, sans internet ni vrai compte : un faux serveur Zernio sur l'ordi.
+Lancé par .github/workflows/essai.yml (Windows et Mac), depuis la racine du kit, avec le Python du kit :
+  python .github/essai_zernio.py
+Vérifie : la clé collée dans le tableau de bord, la lecture des chiffres, les leçons, le compte sans post,
+la publication programmée et immédiate. Nettoie derrière lui."""
+import json, os, re, subprocess, sys, threading, time
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+try: sys.stdout.reconfigure(encoding="utf-8")
+except Exception: pass
+KIT = Path(__file__).resolve().parent.parent
+CLE = "sk_" + "a" * 64
+ETAT = {"posts": True}
+
+
+def lignes():
+    if not ETAT["posts"]: return []
+    maintenant = datetime.now(timezone.utc)
+    out = []
+    for i in range(12):
+        t = maintenant - timedelta(days=2 + i * 2, hours=i)
+        out.append({"platformPostId": f"179{i}", "platformPostUrl": f"https://www.instagram.com/reel/T{i}/", "accountId": "acc_1",
+                    "publishedAt": t.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "syncStatus": "synced",
+                    "metrics": {"views": (3000 if i % 2 else 1400) + i * 37, "reach": 900 + i * 50, "likes": 40 + i, "comments": 5, "saves": 10 + i, "shares": 3},
+                    "post": {"content": ("Pourquoi tu stagnes ?" if i % 2 else "J'ai arrêté 3 mois") + f" n°{i}\nsuite", "mediaType": "video", "mediaProductType": "REELS"}})
+    return out
+
+
+class Faux(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def rep(self, code, obj):
+        b = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def ok(self):
+        if self.headers.get("Authorization") == "Bearer " + CLE: return True
+        self.rep(401, {"error": {"code": "invalid_credentials", "message": "bad key"}}); return False
+    def do_GET(self):
+        if not self.ok(): return
+        p = self.path
+        if p.startswith("/v2/accounts"): return self.rep(200, {"data": [{"id": "acc_1", "platform": "instagram", "username": "essai.kit", "status": "connected"}]})
+        if p.startswith("/v2/metrics/posts"): return self.rep(200, {"data": lignes(), "pagination": {"nextCursor": None, "hasMore": False}})
+        if p.startswith("/v2/metrics/accounts"): return self.rep(200, {"data": [{"metrics": {"followers": 321}}]})
+        m = re.match(r"/v2/posts/(\w+)", p)
+        if m: return self.rep(200, {"id": m.group(1), "platforms": [{"platform": "instagram", "status": "published", "platformPostUrl": "https://www.instagram.com/reel/NEUF/"}]})
+        self.rep(404, {"error": {"code": "not_found"}})
+    def do_PUT(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        assert self.headers.get("Authorization") is None, "la clé ne doit pas partir vers le stockage"
+        self.send_response(200); self.send_header("Content-Length", "0"); self.end_headers()
+    def do_POST(self):
+        corps = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if not self.ok(): return
+        if self.path == "/v2/media/uploads": return self.rep(201, {"id": "up_1", "uploadUrl": f"http://127.0.0.1:{PORT}/stockage/up_1", "url": "https://cdn.example/up_1.mp4"})
+        if self.path == "/v2/media/uploads/up_1/complete": return self.rep(200, {"id": "up_1", "url": "https://cdn.example/up_1.mp4", "status": "ready"})
+        if self.path == "/v2/posts":
+            assert corps["platforms"][0]["accountId"] == "acc_1" and corps["mediaItems"][0]["type"] == "video"
+            assert corps.get("publishNow") or re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$", corps.get("scheduledFor", "")), corps
+            return self.rep(201, {"id": "post_1"})
+        self.rep(404, {"error": {"code": "not_found"}})
+
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Faux); PORT = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+os.environ["ZERNIO_API_URL"] = f"http://127.0.0.1:{PORT}/v2"
+os.environ["PYTHONIOENCODING"] = "utf-8"
+
+
+def lancer(args, dossier):
+    r = subprocess.run([sys.executable] + args, cwd=KIT / dossier, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    print(f"$ {dossier}> python {' '.join(args)}\n{r.stdout}{r.stderr}")
+    assert r.returncode == 0, f"échec : {args}"
+    return r.stdout
+
+
+PERSO = [KIT / "analyste" / f for f in (".env", "instagram.json", "donnees.json", "lecons.md", "lecons.json", "rapport.md")] + [KIT / "publieur" / "publications.md"]
+sauve = {p: p.read_bytes() for p in PERSO if p.exists()}
+try:
+    sys.path.insert(0, str(KIT)); import tableau
+    try: tableau.brancher_zernio("sk_court"); raise SystemExit("une fausse clé aurait dû être refusée")
+    except ValueError as e: print("Clé fausse refusée :", e)
+    assert tableau.brancher_zernio(CLE) == "essai.kit"
+    assert tableau.cle_instagram() and tableau.instagram() == {"via": "zernio", "compte": "essai.kit"}
+    print("OK : clé collée dans le tableau de bord, compte @essai.kit")
+
+    assert "essai.kit" in lancer(["zernio.py"], ".")
+    lancer(["analyste.py", "--chiffres"], "analyste")
+    d = json.loads((KIT / "analyste" / "donnees.json").read_text(encoding="utf-8"))
+    assert len(d["posts"]) == 12 and d["profil"]["followers"] == 321 and d.get("lu_le"), d.get("profil")
+    assert (KIT / "analyste" / "lecons.json").exists() and not (KIT / "analyste" / "rapport.md").exists()
+    lancer(["analyste.py"], "analyste"); assert (KIT / "analyste" / "rapport.md").exists()
+    L = json.loads((KIT / "analyste" / "lecons.json").read_text(encoding="utf-8"))
+    assert L["nb_posts"] == 12 and any(l["cle"] == "question" and l["marche"] for l in L["lecons"]), L["lecons"]
+    a = tableau.etat()["analyste"]; assert a["mois"]["views"] > 0 and a["lecons"]
+    print("OK : chiffres, rapport, leçons, tableau de bord")
+
+    tableau.CHIFFRES.lancer()
+    while tableau.CHIFFRES.en_cours: time.sleep(0.3)
+    assert tableau.CHIFFRES.erreur is None, tableau.CHIFFRES.erreur
+    print("OK : bouton Actualiser")
+
+    video = "../monteur/clips/essai/final.mp4"
+    (KIT / "publieur" / "legende-essai.txt").write_text("Pourquoi tu stagnes ?\nEssai.", encoding="utf-8")
+    demain = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d 18:30")
+    base = ["publier.py", "--video", video, "--legende", "legende-essai.txt"]
+    sortie = lancer(base + ["--a", demain], "publieur")
+    code = re.search(r"Code de cet essai : (\w+)", sortie).group(1)
+    assert "PROGRAMMÉ" in lancer(base + ["--a", demain, "--publier", "--code", code], "publieur")
+    code = re.search(r"Code de cet essai : (\w+)", lancer(base + ["--maintenant"], "publieur")).group(1)
+    assert "PUBLIÉ" in lancer(base + ["--maintenant", "--publier", "--code", code], "publieur")
+    assert "reel/NEUF" in (KIT / "publieur" / "publications.md").read_text(encoding="utf-8")
+    print("OK : publication programmée et immédiate")
+
+    ETAT["posts"] = False
+    assert "AUCUN POST" in lancer(["analyste.py", "--chiffres"], "analyste")
+    assert json.loads((KIT / "analyste" / "donnees.json").read_text(encoding="utf-8")).get("aucun_post")
+    print("OK : compte sans aucun post")
+    print("\nZernio : tout est OK.")
+finally:
+    for p in PERSO:
+        if p in sauve: p.write_bytes(sauve[p])
+        elif p.exists(): p.unlink()
+    (KIT / "publieur" / "legende-essai.txt").unlink(missing_ok=True)
