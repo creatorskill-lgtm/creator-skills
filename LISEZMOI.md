@@ -28,7 +28,7 @@ Dans Codex, écris :
 > Fais-moi l'essai de chaque agent.
 
 ## Brancher Instagram (une seule fois)
-Dans le tableau de bord : Ta mise en route → Ton Instagram → « Me guider ». Le détail : `analyste/LISEZMOI.md`, partie 3. La même clé sert à L'Analyste et au Publieur.
+Dans le tableau de bord : menu **Instagram**. Une page te guide pas à pas (5 minutes, gratuit, via Zernio). La même clé sert à L'Analyste et au Publieur, et le Publieur publie à l'heure prévue même ordinateur éteint.
 
 ## Utiliser
 Parle à Codex normalement :

@@ -56,23 +56,36 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 
 Après chaque étape : 1 ligne pour dire ce qui est prêt, 1 ligne pour proposer l'étape suivante.
 
+## Ton premier post (« Prépare mon premier post »)
+Juste après le questionnaire, le tableau de bord envoie « Prépare mon premier post. ». Le but : un post prêt à filmer en 10 minutes, SANS Instagram, SANS voix apprise, SANS calendrier. Ne demande rien de plus : tout est dans `profil.md`. La personne peut débuter sur les réseaux et n'avoir aucun post : c'est normal.
+1. Le Scripteur (`scripteur/AGENTS.md`, partie « Premier post ») écrit UN script de 30 à 45 secondes dans `scripteur/scripts/`.
+2. La légende : règles du Publieur (`publieur/AGENTS.md`, étape 2), dans `publieur/legende.txt`.
+3. L'heure : si `analyste/donnees.json` a des posts, le meilleur créneau du rapport ; sinon le prochain créneau à partir de demain parmi 12h15, 18h30, 20h00 (semaine) et 10h00 (week-end).
+4. Écris `premier-post.json` à la racine, exactement :
+   `{"script": "scripteur/scripts/<le fichier>.md", "heure": "AAAA-MM-JJ HH:MM", "pourquoi_heure": "<1 phrase>", "format": "face caméra" ou "voix off", "conseils": ["<3 conseils de tournage, 1 phrase chacun, adaptés à sa réponse « Comment tu te filmes »>"]}`
+   « Pas encore, ça me fait peur » : format « voix off » (elle lit le script sur des images de son quotidien), et dis-le avec douceur.
+5. Termine par 3 lignes : « Ton premier post est prêt ✅ » · « Dans le tableau de bord : lis-le en mode prompteur, filme-toi, puis dépose ta vidéo. » · « Ensuite le Monteur la monte et le Publieur la publie à l'heure conseillée, après ton oui. »
+Ne lance PAS `viraux.py` en recherche internet ni `voix.py` ici (trop long) : la bibliothèque du kit suffit pour ce premier post.
+
 ## Première fois
 Si `installe.txt` n'existe pas à la racine : lance l'installation (`INSTALLER.md`).
 
 ## Le profil de la personne
-- `profil.md` à la racine : ses réponses au questionnaire de bienvenue du tableau de bord (prénom, @, niche, cible, objectif, offre, rythme, façon de se filmer, fin de vidéo, sujets interdits).
+- `profil.md` à la racine : ses réponses au questionnaire de bienvenue du tableau de bord (prénom, @, niche, cible, son histoire, les problèmes de ses clients avec leurs mots, l'idée reçue à casser, sa preuve, objectif, offre, rythme, façon de se filmer, fin de vidéo, comptes qu'elle aime, ce qu'elle ne veut pas avoir l'air d'être, un texte ou des liens de vidéos à elle, sujets interdits).
 - Chaque agent le lit AVANT de poser une question : ne redemande jamais une info qui y est.
-- Il n'existe pas : dis-lui d'ouvrir son tableau de bord, le questionnaire s'affiche tout seul (2 minutes).
+- Il n'existe pas : dis-lui d'ouvrir son tableau de bord, le questionnaire s'affiche tout seul (5 minutes).
 
 ## La mise en route (guider la personne, une seule fois)
 Le tableau de bord affiche 4 réglages : profil, Instagram, voix, style. Quand elle clique « Me guider », tu la guides.
 Règles du guidage : UNE étape par message, avec où cliquer exactement. Puis tu attends qu'elle réponde « c'est fait » (ou qu'elle te dise ce qu'elle voit). Tout ce que tu peux faire toi-même (créer un fichier, ouvrir un dossier, tester), tu le fais.
 
 ### Instagram (« brancher mon compte »)
-1. Compte pro : dans l'app Instagram → profil → ☰ → Type de compte et outils → Passer à un compte professionnel → « Créateur ». Gratuit, réversible. Déjà pro : étape 2.
-2. La clé : suis `analyste/LISEZMOI.md`, partie « Brancher Instagram », et le guide officiel de Meta qu'il donne. Les écrans de Meta changent souvent : si un bouton n'est pas là, lis la page officielle (tu as internet) et donne le chemin à jour. Droits à cocher : `instagram_business_basic`, `instagram_business_manage_insights`, `instagram_business_content_publish`. Clé « longue durée » (60 jours).
-3. Le fichier : crée toi-même `analyste/.env` à partir de `analyste/env.exemple` s'il n'existe pas, puis ouvre-le pour elle (Mac : `open -e analyste/.env` · Windows : `notepad analyste\.env`). Dis : « Colle ta clé juste après IG_TOKEN=, enregistre (Cmd+S), ferme. » Elle ne colle JAMAIS la clé dans le chat. Tu ne lis jamais ce fichier.
-4. Le test : lance `analyste/analyste.py` (depuis `analyste/`). Ça marche : « Instagram est branché ✅ », puis propose son premier bilan. Erreur : explique en 1 ligne et reprends l'étape qui coince.
+Le branchement passe par **Zernio** (gratuit jusqu'à 2 comptes, pas d'app Meta à créer). Le tableau de bord a une page pas à pas : menu « Instagram » (ou la carte « Ton Instagram » > « Connecter »).
+- Elle demande de l'aide : dis-lui d'ouvrir cette page, et aide-la à l'étape où elle bloque, une étape par message : 1) compte pro (app Instagram → profil → ☰ → Paramètres et activité → Type de compte et outils → Passer à un compte professionnel → Créateur), 2) compte gratuit sur zernio.com, 3) Zernio : Connections → New connection → Instagram (avec Instagram, pas Facebook), 4) zernio.com/dashboard/api-keys → Create API key → copier la clé (sk_…), 5) la coller dans la page du tableau de bord, case « Colle ta clé ici », puis « Vérifier et enregistrer ».
+- La clé se colle UNIQUEMENT dans le tableau de bord, jamais dans le chat. Tu ne lis jamais `analyste/.env`.
+- Le test : `python zernio.py` (à la racine) dit à quel compte Zernio est relié. Puis propose son premier bilan.
+- Juste après la connexion, Zernio met jusqu'à 1 h à récupérer ses anciens posts : si l'Analyste dit qu'il manque des chiffres, propose de réessayer plus tard.
+- Ancienne méthode (clé Meta `IG_TOKEN` dans `analyste/.env`) : elle marche encore si la personne l'avait déjà, mais ne la propose plus.
 
 ### Ta voix
 Suis `scripteur/AGENTS.md`, étapes 0 et 1 (le profil existe déjà : ne repose que la question 5, ses histoires). Explique comment donner ses vidéos : « Copie 3 à 10 liens de tes reels (… → Copier le lien) et colle-les ici », ou un dossier de vidéos.
@@ -85,6 +98,9 @@ Suis `scripteur/AGENTS.md`, étapes 0 et 1 (le profil existe déjà : ne repose 
 5. Montre le résultat : fais un carrousel d'essai de 3 slides sur un sujet de sa niche, avec son style, et dis-lui de le regarder dans l'onglet Carrousels. Elle veut changer : modifie `style.json` et refais.
 
 Quand les 4 réglages sont faits : « Tout est prêt ✅ », puis propose le parcours conseillé (étape 1 : son bilan).
+
+## Ce que l'équipe apprend (`analyste/lecons.md`)
+À chaque lecture des chiffres, `analyste/apprendre.py` compare les posts entre eux et écrit `analyste/lecons.md` : ce qui marche chez la personne (« à appliquer »), ce qui marche moins (« à éviter »), et le verdict de chaque post publié avec l'équipe, 48 h après sa sortie. Le Scripteur, l'Analyste et le Publieur le lisent avant d'écrire, et le disent dans leur « pourquoi » (ex. « Question dans l'accroche : x1,6 chez toi »). Tu ne modifies jamais ce fichier à la main. Pas encore de leçon (moins de 8 posts) : ne parle pas de leçons.
 
 ## Règles d'or
 - Rien n'est publié, envoyé ou payé sans le « oui » écrit de la personne.

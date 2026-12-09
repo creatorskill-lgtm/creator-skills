@@ -65,7 +65,20 @@ def analyste():
     moments = section_md(rapport, "Meilleurs moments")
     cal = lire(d / "calendrier.md")
     mesure = [l for l in cal.splitlines() if l.strip() and not l.strip().startswith("|")]
-    return {"profil": donnees.get("profil") or {}, "posts": posts, "mediane": mediane, "bilan": bilan,
+    # les 30 derniers jours, pour les cartes de chiffres
+    limite = time.time() - 30 * 86400
+    def quand(p):
+        try: return datetime.strptime((p.get("timestamp") or "")[:19], "%Y-%m-%dT%H:%M:%S").timestamp()
+        except ValueError: return 0
+    recents = [p for p in posts if quand(p) >= limite]
+    somme = lambda k: sum(p.get(k) or 0 for p in recents)
+    mois = {"posts": len(recents), **{k: somme(k) for k in ("views", "likes", "comments", "saves", "shares")}}
+    portee = sum(p.get("reach") or 0 for p in recents)
+    mois["enreg_100"] = round(100 * mois["saves"] / portee, 1) if portee else None
+    return {"profil": donnees.get("profil") or {}, "posts": posts, "mediane": mediane, "bilan": bilan, "mois": mois,
+            "par_jour": donnees.get("par_jour") or [], "par_heure": donnees.get("par_heure") or [], "par_format": donnees.get("par_format") or [],
+            "rythme": donnees.get("posts_par_semaine"), "lu_le": donnees.get("lu_le"), "aucun_post": bool(donnees.get("aucun_post")),
+            "lecons": lire_json(d / "lecons.json", None), "actualisation": CHIFFRES.etat(),
             "moments": puces(moments), "calendrier": tableau_md(cal), "mesure": mesure[-1] if mesure else "",
             "a_rapport": bool(rapport), "a_profil": (d / "profil.md").exists()}
 
@@ -120,14 +133,17 @@ def carrousel():
 def publieur():
     d = ICI / "publieur"
     pubs = tableau_md(lire(d / "publications.md"))
-    return {"legende": lire(d / "legende.txt"), "publications": pubs[::-1], "cle": (d / ".env").exists() and "IG_TOKEN" in lire(d / ".env")}
+    return {"legende": lire(d / "legende.txt"), "publications": pubs[::-1], "cle": cle_instagram()}
 
 
 # ------------------------------------------------------------------ toi : le questionnaire de bienvenue et la mise en route
 CHAMPS = [("prenom", "Prénom"), ("genre", "On parle de toi au"), ("insta", "Compte Instagram"), ("niche", "Niche"),
-          ("cible", "À qui tu parles"), ("objectif", "Objectif n°1 sur Instagram"), ("offre", "Ce que tu vends"),
+          ("cible", "À qui tu parles"), ("histoire", "Son histoire (pourquoi elle/lui, sur ce sujet)"),
+          ("problemes", "Les problèmes que ses clients racontent (leurs mots)"), ("croyances", "Idée reçue de sa niche à casser"),
+          ("preuve", "Vrai résultat à montrer"), ("objectif", "Objectif n°1 sur Instagram"), ("offre", "Ce que tu vends"),
           ("rythme", "Posts par semaine (tenable)"), ("format", "Comment tu te filmes"), ("fin", "Fin de vidéo voulue"),
-          ("interdits", "Sujets interdits")]
+          ("modeles", "Comptes qu'elle/il aime regarder"), ("antistyle", "Ce qu'elle/il ne veut jamais avoir l'air d'être"),
+          ("exemples", "Textes ou liens de vidéos à elle/lui (pour sa voix)"), ("interdits", "Sujets interdits")]
 
 
 def profil():
@@ -135,7 +151,7 @@ def profil():
 
 
 def ecrire_profil(corps):
-    p = {k: re.sub(r"\s+", " ", str(corps.get(k, ""))).strip()[:600] for k, _ in CHAMPS}
+    p = {k: re.sub(r"\s+", " ", str(corps.get(k, ""))).strip()[:2000 if k == "exemples" else 800] for k, _ in CHAMPS}
     if not p["prenom"] or not p["niche"]: raise ValueError("Il manque ton prénom ou ta niche.")
     if p["insta"] and not p["insta"].startswith("@"): p["insta"] = "@" + p["insta"].lstrip("@")
     (ICI / "profil.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -149,8 +165,73 @@ def ecrire_profil(corps):
 def cle_instagram():
     """Vrai si une clé est collée dans analyste/.env. La clé elle-même ne sort jamais d'ici."""
     for l in lire(ICI / "analyste" / ".env").splitlines():
-        if l.strip().startswith("IG_TOKEN=") and len(l.split("=", 1)[1].strip()) > 20: return True
+        if l.strip().startswith(("IG_TOKEN=", "ZERNIO_API_KEY=")) and len(l.split("=", 1)[1].strip()) > 20: return True
     return False
+
+
+def brancher_zernio(cle):
+    """Vérifie la clé Zernio collée dans la page, puis l'écrit dans analyste/.env (jamais ailleurs, jamais renvoyée)."""
+    cle = re.sub(r"\s+", "", str(cle or "")).strip('"\'')
+    if not re.fullmatch(r"sk_[0-9a-fA-F]{64}", cle):
+        raise ValueError("Ce n'est pas une clé Zernio : elle commence par sk_ et fait 67 caractères. Recopie-la en entier depuis zernio.com > API keys.")
+    sys.path.insert(0, str(ICI))
+    import zernio
+    try: compte = zernio.compte_instagram(cle)
+    except RuntimeError as e: raise ValueError(str(e)[0].upper() + str(e)[1:] + ".")
+    f = ICI / "analyste" / ".env"
+    lignes = [l for l in lire(f).splitlines() if not l.strip().startswith("ZERNIO_API_KEY=")]
+    f.write_text("\n".join(lignes + [f"ZERNIO_API_KEY={cle}"]) + "\n", encoding="utf-8")
+    try: os.chmod(f, 0o600)
+    except OSError: pass
+    (ICI / "analyste" / "instagram.json").write_text(json.dumps({"compte": compte["username"], "via": "zernio"}, ensure_ascii=False), encoding="utf-8")
+    return compte["username"]
+
+
+def instagram():
+    """Le compte relié (sans la clé) : {"via": "zernio" | "meta" | None, "compte": "@..."}."""
+    info = lire_json(ICI / "analyste" / "instagram.json", {}) or {}
+    env = lire(ICI / "analyste" / ".env")
+    via = "zernio" if "ZERNIO_API_KEY=sk_" in env else "meta" if cle_instagram() else None
+    return {"via": via, "compte": info.get("compte") if via == "zernio" else None}
+
+
+def premier_post():
+    """Le premier post préparé juste après le questionnaire (premier-post.json, écrit par l'équipe)."""
+    p = lire_json(ICI / "premier-post.json", None)
+    if not isinstance(p, dict): return None
+    f = ICI / str(p.get("script") or "")
+    if p.get("script") and f.is_file() and f.resolve().is_relative_to(ICI.resolve()):
+        p["texte"] = section_md(lire(f), "Script")
+        p["titre"] = next((l[2:].strip() for l in lire(f).splitlines() if l.startswith("# ")), f.stem)
+    p["legende"] = lire(ICI / "publieur" / "legende.txt")
+    return p
+
+
+class Chiffres:
+    """Le bouton « Actualiser mes chiffres » : relit Instagram sans passer par le chat (analyste.py --chiffres)."""
+    def __init__(self): self.en_cours, self.erreur, self.fin = False, None, None
+
+    def etat(self): return {"en_cours": self.en_cours, "erreur": self.erreur, "fin": self.fin}
+
+    def lancer(self):
+        if self.en_cours: return False
+        self.en_cours, self.erreur = True, None
+        threading.Thread(target=self._tourner, daemon=True).start()
+        return True
+
+    def _tourner(self):
+        try:
+            r = subprocess.run([sys.executable, "analyste.py", "--chiffres"], cwd=ICI / "analyste", capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=300, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            if r.returncode: self.erreur = ((r.stderr or r.stdout).strip().splitlines() or ["Erreur inconnue."])[-1].replace("Problème : ", "")[:300]
+        except subprocess.TimeoutExpired: self.erreur = "Zernio met trop de temps à répondre. Réessaie dans quelques minutes."
+        except Exception as e: self.erreur = str(e)[:300]
+        finally:
+            if self.erreur: self.erreur = self.erreur[0].upper() + self.erreur[1:]
+            self.en_cours, self.fin = False, time.time()
+
+
+CHIFFRES = Chiffres()
 
 
 def mise_en_route():
@@ -162,7 +243,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():
@@ -388,7 +469,7 @@ class Page(BaseHTTPRequestHandler):
         chemin = unquote(urlparse(self.path).path)
         if chemin in ("/", "/index.html"): return self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if chemin == "/api/etat": return self.envoyer(200, etat())
-        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "bloque": DANS_CODEX, "maj": MAJ.en_ligne})
+        if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "chiffres": CHIFFRES.en_cours, "bloque": DANS_CODEX, "maj": MAJ.en_ligne})
         if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
         if chemin.startswith("/f/"): return self.fichier(chemin[3:])
         self.envoyer(404, {"erreur": "introuvable"})
@@ -408,6 +489,12 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/profil":
             try: return self.envoyer(200, {"ok": True, "profil": ecrire_profil(corps)})
             except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
+        if route == "/api/instagram/cle":
+            try: return self.envoyer(200, {"ok": True, "compte": brancher_zernio(corps.get("cle"))})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
+        if route == "/api/chiffres":
+            if not cle_instagram(): return self.envoyer(400, {"erreur": "Connecte d'abord ton Instagram (menu « Instagram »)."})
+            CHIFFRES.lancer(); return self.envoyer(200, {"ok": True})
         if route == "/api/demander":
             texte = str(corps.get("texte", "")).strip()[:8000]
             if not texte: return self.envoyer(400, {"erreur": "demande vide"})

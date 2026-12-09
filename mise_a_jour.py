@@ -19,7 +19,8 @@ VERSION_EN_LIGNE = os.environ.get("CREATOR_SKILLS_VERSION") or f"https://raw.git
 
 # tes fichiers à toi : jamais écrasés, même si une version du kit en contenait un du même nom
 PERSO_NOMS = {".env", "profil.json", "profil.md", "ma-da.md", "voix.md", "voix-transcriptions.md", "donnees.json",
-              "rapport.md", "calendrier.md", "legende.txt", "publications.md", "installe.txt"}
+              "rapport.md", "calendrier.md", "legende.txt", "publications.md", "installe.txt", "instagram.json",
+              "lecons.md", "lecons.json", "premier-post.json"}
 PERSO_DOSSIERS = {".venv", ".git", ".github", "inspirations", "videos", "clips", "moments", "scripts", "transcriptions",
                   "carrousels", "photos", "viraux", ".cache", "__pycache__"}
 # dossiers d'exemple livrés avec le kit : eux, on les met à jour

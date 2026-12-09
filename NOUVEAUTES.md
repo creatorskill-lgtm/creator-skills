@@ -2,6 +2,15 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.09.4
+- Nouveau tableau de bord : menu noir, cartes de couleur, ton calendrier du mois et ta journée à droite.
+- Connecter Instagram en 5 minutes, gratuit, sans app Meta : menu « Instagram », une page te guide pas à pas (via Zernio).
+- Tes chiffres Instagram dans le tableau de bord (abonnés, vues sur 30 jours, enregistrements, meilleurs posts), mis à jour tout seuls, ou avec le bouton « Actualiser ».
+- Le Publieur publie à l'heure prévue, même ordinateur éteint (avec Zernio). Il attend toujours ton « oui ».
+- Ton premier post en 10 minutes, juste après le questionnaire : script, légende et heure, même si tu n'as encore jamais posté.
+- Ton équipe apprend de chaque post : ce qui marche chez toi (accroche, heure, format) est mesuré et appliqué à tes prochains scripts. Bilan → « Ce que ton équipe a appris ».
+- Questionnaire de bienvenue plus complet : sans Instagram, l'Analyste fait quand même ton calendrier et le Scripteur écrit avec tes mots. Déjà rempli ? « Mon profil » pour ajouter les nouvelles réponses.
+
 ## 2026.12.09.3
 - Illustrations dessinées dans les cartes « Ta mise en route » et « Une vidéo, en 4 étapes », cartes moins hautes.
 
