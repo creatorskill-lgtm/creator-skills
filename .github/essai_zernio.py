@@ -85,10 +85,12 @@ try:
     print("OK : clé collée dans le tableau de bord, compte @essai.kit")
 
     assert "essai.kit" in lancer(["zernio.py"], ".")
+    rap = KIT / "analyste" / "rapport.md"; avant = rap.read_bytes() if rap.exists() else None
     lancer(["analyste.py", "--chiffres"], "analyste")
     d = json.loads((KIT / "analyste" / "donnees.json").read_text(encoding="utf-8"))
     assert len(d["posts"]) == 12 and d["profil"]["followers"] == 321 and d.get("lu_le"), d.get("profil")
-    assert (KIT / "analyste" / "lecons.json").exists() and not (KIT / "analyste" / "rapport.md").exists()
+    assert (KIT / "analyste" / "lecons.json").exists()
+    assert (rap.read_bytes() if rap.exists() else None) == avant, "--chiffres ne doit pas toucher au rapport"
     lancer(["analyste.py"], "analyste"); assert (KIT / "analyste" / "rapport.md").exists()
     L = json.loads((KIT / "analyste" / "lecons.json").read_text(encoding="utf-8"))
     assert L["nb_posts"] == 12 and any(l["cle"] == "question" and l["marche"] for l in L["lecons"]), L["lecons"]
