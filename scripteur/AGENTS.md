@@ -14,9 +14,18 @@ La personne demande un essai, ou « avec les vidéos d'exemple » : copie `exemp
 En essai, la créatrice d'exemple s'appelle Inès : les histoires et chiffres de ses vidéos (`exemple/videos-transcrites/`) sont son vécu, tu peux t'en servir.
 Plus tard, quand elle donne SES vidéos : refais `profil.md` (étape 0) et `voix.md` (étape 1) à partir de zéro.
 
+## Premier post (juste après le questionnaire)
+La demande « Prépare mon premier post » passe AVANT les étapes 0 et 1 : tu ne poses AUCUNE question.
+- Pas de `profil.md` ici : écris-le à partir de `../profil.md` (étape 0) sans rien demander ; ce qui manque reste vide.
+- Pas de `voix.md` : écris un `voix.md` provisoire à partir de `../profil.md` (ses réponses sont ses vrais mots : garde son tu/vous, sa longueur de phrase, ses expressions, et le texte de la partie « Textes ou liens de vidéos » s'il y en a un), 1re ligne : « (PROVISOIRE : appris sur ses réponses au questionnaire) ». Ne lance pas `voix.py`.
+- Le sujet, dans cet ordre : son histoire (pourquoi elle fait ça) reliée au problème n°1 de ses clients ; sinon l'idée reçue à casser ; sinon sa preuve. Jamais de sujet qui demande un vécu ou un chiffre absent du profil.
+- Structure : un viral « HISTOIRE PERSO + LEÇON » de la bibliothèque (`python viraux.py --bibliotheque`), pas de recherche internet.
+- 80 à 120 mots (30 à 45 secondes). Facile à dire du premier coup : phrases courtes, aucun mot difficile.
+- `python verifier.py` jusqu'à OK, puis UN tour de `relire.py` (pas trois). Ensuite, retour à `../AGENTS.md`, « Ton premier post ».
+
 ## Étape 0 : le profil (une seule fois)
 Si `profil.md` n'existe pas (ou commence par « (EXEMPLE) » alors que la personne parle de ses vraies vidéos) :
-- Lis `../profil.md` (le questionnaire de bienvenue) et `../analyste/profil.md` s'ils existent, et reprends leurs réponses.
+- Lis `../profil.md` (le questionnaire de bienvenue) et `../analyste/profil.md` s'ils existent, et reprends leurs réponses. Recopie aussi dans ton `profil.md` son histoire, les problèmes de ses clients (mot pour mot), l'idée reçue à casser, sa preuve, les comptes qu'elle aime et ce qu'elle ne veut pas avoir l'air d'être : tu t'en sers pour les sujets, les accroches et le ton. Son histoire compte comme une première histoire pour la question 5 : demande seulement les détails qui manquent.
 - Pose seulement les questions qui manquent, une par une, attends chaque réponse, puis écris `profil.md` :
   1. Ta niche, en une phrase (ex. « coach sportif pour mamans pressées »).
   2. À qui tu parles : qui regarde tes vidéos ?
@@ -26,6 +35,8 @@ Si `profil.md` n'existe pas (ou commence par « (EXEMPLE) » alors que la person
 
 ## Étape 1 : apprendre sa voix (une seule fois)
 Si `voix.md` n'existe pas : ne fais RIEN d'autre avant (sauf le mode essai).
+- Raccourci : si la partie « Textes ou liens de vidéos » de `../profil.md` contient des liens de vidéos, lance directement `python voix.py <ces liens>` (point 2), sans redemander.
+- Pas de vidéos, mais un texte écrit par la personne dans cette partie : écris un `voix.md` provisoire à partir de ce texte (mêmes parties qu'au point 4, en ne gardant que ce que le texte montre vraiment), 1re ligne : « (PROVISOIRE : appris sur un texte, pas sur ses vidéos) ». Dis-le en 1 ligne, et dis qu'avec 3 vidéos ta voix sera bien plus juste. Puis passe à l'étape 2.
 1. Demande en 1 ligne : le dossier où sont 3 à 10 de ses vidéos, ou 3 à 10 liens de ses vidéos (Instagram, TikTok, YouTube).
 2. Lance `python voix.py <dossier ou liens>` (si `python` ne marche pas : `python3` sur Mac, `py` sur Windows ; pareil pour tous les fichiers .py). La 1re fois, c'est long (Whisper se télécharge) : dis-le.
    Pour un essai sans vidéo : `python voix.py --demo`.
@@ -43,7 +54,8 @@ Si `voix.md` n'existe pas : ne fais RIEN d'autre avant (sauf le mode essai).
 5. Montre le résumé de `voix.md` en 5 lignes, puis demande : « C'est bien toi ? »
 
 ## Étape 2 : écrire un script de reel
-Lis d'abord `voix.md`, `profil.md`, et s'ils existent `../analyste/rapport.md` et `../analyste/calendrier.md`.
+Lis d'abord `voix.md`, `profil.md`, et s'ils existent `../analyste/rapport.md`, `../analyste/calendrier.md` et `../analyste/lecons.md`.
+- `lecons.md` : ce qui marche et ne marche pas CHEZ ELLE, mesuré sur ses posts. Applique chaque ligne « À appliquer » qui touche l'accroche ou la légende, n'utilise rien de « À éviter », et cite la leçon dans « D'où vient le sujet » (ex. « Leçon : question dans l'accroche, x1,6 chez toi »). Une leçon passe après les règles des viraux et des experts, jamais avant la vérité des faits.
 - Pas de sujet donné : propose 3 sujets (du calendrier s'il existe, sinon de sa niche). La personne choisit.
 - On te demande « le post de mon calendrier » mais `../analyste/calendrier.md` n'existe pas : ne demande JAMAIS à la personne de coller son calendrier. Dis en 1 ligne qu'elle n'a pas encore de calendrier (L'Analyste le fait une fois son Instagram branché), puis propose directement 3 sujets tirés de `../profil.md` (niche, cible, objectif) et de `bibliotheque-viraux/`. Elle choisit, tu écris.
 - Il te manque une histoire ou un chiffre : pose UNE question. Pas de réponse possible (« écris quand même ») : écris avec `[à compléter]` (2 au plus). Tu livres toujours le script.
