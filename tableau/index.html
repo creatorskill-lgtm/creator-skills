@@ -22,7 +22,7 @@ button{font:inherit;color:inherit}
 .menu{background:var(--noir);color:#fff;border-radius:30px;padding:40px 28px 30px;position:sticky;top:38px;height:calc(100vh - 76px);display:flex;flex-direction:column;min-width:0}
 .logo{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:30px;letter-spacing:-.03em;margin:0 0 54px;color:#fff}
 .logo .marque{display:none}
-.menu nav{display:flex;flex-direction:column;gap:6px}
+.menu nav{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;scrollbar-width:none}
 .menu nav .groupe{font-size:15px;color:#8d8a85;padding:6px 0 14px;font-weight:500}
 .menu nav .groupe:not(:first-child){padding-top:40px}
 .menu nav button{all:unset;cursor:pointer;padding:9px 0 9px 4px;font-size:16.5px;font-weight:500;color:#fff;display:flex;align-items:center;gap:16px;position:relative;transition:.15s}
@@ -347,6 +347,55 @@ textarea:focus{box-shadow:0 0 0 2px var(--encre)}
 .liste-detail{align-items:stretch}
 .detail{min-height:0}
 .liste-detail .rangs{align-self:start}
+
+/* tuto Connecter Instagram */
+.tutos{display:flex;flex-direction:column;gap:14px}
+.tuto{background:var(--carte);border-radius:26px;overflow:hidden;transition:.2s}
+.tuto.ouvert{background:var(--c)}
+.tuto-tete{all:unset;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 22px;width:100%;box-sizing:border-box}
+.tuto-num{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.tuto.ok .tuto-num{background:var(--noir);color:#fff}
+.tuto-titre{flex:1;font-weight:600;font-size:18px;letter-spacing:-.015em}
+.tuto.ok .tuto-titre{opacity:.55}
+.tuto-corps{padding:0 26px 26px 80px;font-size:15.5px;line-height:1.6}
+.tuto-corps p{margin:0 0 14px}
+.pas{margin:0 0 18px;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.pas li::marker{font-weight:700}
+.chemin-menu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.chemin-menu>span:not(.sep){background:#fff;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.chemin-menu .sep svg.i{width:14px;height:14px;opacity:.6}
+.astuce{display:flex;gap:12px;align-items:flex-start;background:#ffffff8c;border-radius:16px;padding:12px 16px;margin-top:18px;font-size:14px}
+.astuce svg.i{width:18px;height:18px;margin-top:2px}
+.tuto-bas{display:flex;gap:16px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.tuto-corps code{background:#fff;border-radius:6px;padding:1px 6px;font-size:13px}
+.champ-cle{display:flex;gap:10px;flex-wrap:wrap}
+.champ-cle input{flex:1;min-width:220px;border:none;border-radius:999px;padding:15px 22px;font:inherit;font-size:16px;background:#fff;outline:none}
+.champ-cle input:focus{box-shadow:0 0 0 2px var(--encre)}
+.cle-msg{margin-top:12px;font-weight:600;display:flex;gap:10px;align-items:center;min-height:22px}
+.cle-msg.erreur{color:#9c2a17}
+.jauge-tuto{position:relative;height:8px;border-radius:99px;background:#ffffff8c;width:min(420px,60%);margin:22px 0 8px;overflow:hidden}
+.jauge-tuto i{display:block;height:100%;background:var(--noir);border-radius:99px}
+.tuto-mini{margin:0 0 14px;font-size:19px;font-weight:600;letter-spacing:-.02em;font-family:"Titre","Texte",sans-serif}
+.debloque{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.debloque .rond-coul{width:46px;height:46px}
+.liste-simple{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+@media(max-width:800px){.tuto-corps{padding:0 20px 22px}}
+
+/* premier post + leçons */
+.premier h2.t{max-width:80%}
+.pas-premier{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.pas-premier>div{background:#ffffff8c;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pas-premier .num{width:30px;height:30px;border-radius:50%;background:var(--noir);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.pas-premier b{font-size:17px}.pas-premier .bouton{white-space:nowrap}.pas-premier ul{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px}
+.lecons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lecon{display:flex;gap:16px;align-items:center;border-radius:22px;padding:18px 20px}
+.lecon.plus{background:var(--vert)}.lecon.moins{background:var(--rose)}
+.lecon .effet{background:#fff;border-radius:16px;padding:10px 12px;font-weight:700;font-size:18px;min-width:64px;text-align:center;flex:none}
+.lecon b{font-size:15.5px}.lecon .mini{opacity:.7;margin-top:3px}
+.ligne-eq{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:16px;align-items:center;padding:10px 6px;color:inherit;text-decoration:none;border-radius:14px}
+.ligne-eq:hover{background:#0000000a}.ligne-eq .nom{font-weight:600}
+.pastille{border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;text-align:center}
+@media(max-width:800px){.pas-premier,.lecons{grid-template-columns:minmax(0,1fr)}.ligne-eq{grid-template-columns:minmax(0,1fr)}.premier h2.t{max-width:100%}}
 </style>
 </head>
 <body>
@@ -363,6 +412,7 @@ textarea:focus{box-shadow:0 0 0 2px var(--encre)}
     <div class="groupe">Outils</div>
     <button data-v="carrousels"><span class="ico-nav" data-i="carrousels"></span>Carrousels</button>
     <button data-v="cartes"><span class="ico-nav" data-i="cartes"></span>Creator Cards</button>
+    <button data-v="instagram"><span class="ico-nav" data-i="vues"></span>Instagram</button>
   </nav>
   <button class="profil-lien" id="profil-lien" onclick="ouvrirBienvenue(1)"></button>
   <div class="bas"><span class="direct"></span>En direct, sur ton ordinateur</div>
@@ -503,7 +553,7 @@ function prompteur(ouvrir, texte){ $("#prompteur").classList.toggle("ouvert", ou
 function etapeSuivante(){
   const a = E.analyste, s = E.scripteur, m = E.monteur;
   const r = reglages().find(r => !r[3] && !passe(r[0]) && r[0] !== "profil");
-  if (r) return ["Ta mise en route", r[1] === "Ton style" ? "Crée ton style" : r[1] === "Ta voix" ? "Apprends ta voix à ton équipe" : "Branche ton Instagram", r[2], r[5], r[6]];
+  if (r) return ["Ta mise en route", r[1] === "Ton style" ? "Crée ton style" : r[1] === "Ta voix" ? "Apprends ta voix à ton équipe" : "Connecte ton Instagram", r[2], r[5], r[6], r[0] === "instagram" ? "instagram" : undefined];
   if (!a.calendrier.length) return ["L'Analyste", "Commence par ton bilan", "Il lit tes stats Instagram et prépare tes 14 prochains jours.", "Fais le bilan de mon compte et mon calendrier des 14 prochains jours.", DESSINS.analyste];
   if (!s.scripts.length) return ["Le Scripteur", "Écris ton premier script", `Premier post : « ${accroche(a.calendrier[0])} »`, "Écris le script du premier post de mon calendrier.", DESSINS.scripteur];
   if (!m.clips.some(x => x.pret)) return ["Le Monteur", "Filme-toi, puis monte", "Lis ton script en mode prompteur, filme-toi au téléphone, puis dépose la vidéo dans Montages.", "", DESSINS.monteur, "montages"];
@@ -518,11 +568,18 @@ const QUESTIONS = [
   {k:"insta", q:"Ton compte Instagram ?", aide:"Pas encore de compte ? Laisse vide.", ph:"@toncompte", libre:1},
   {k:"niche", q:"Tu fais du contenu sur quoi ?", aide:"En une phrase. Ex. « coach sportif pour mamans pressées ».", ph:"Ma niche…", long:1},
   {k:"cible", q:"À qui tu parles ?", aide:"Qui regarde tes vidéos, et ce que cette personne veut.", ph:"Ex. des mamans de 30-40 ans qui n'ont que 20 minutes par jour", long:1},
+  {k:"histoire", q:"Pourquoi toi, sur ce sujet ?", aide:"Ton parcours en 2 ou 3 phrases : ce que tu as vécu, fait ou appris. Ex. « J'ai perdu 15 kg après ma 2e grossesse, et j'ai coaché 40 mamans depuis ».", ph:"Mon histoire…", long:1},
+  {k:"problemes", q:"Les 3 problèmes que tes clients te racontent le plus ?", aide:"Avec leurs mots à eux, comme ils te les disent. Ex. « je n'ai jamais le temps », « je craque le soir ».", ph:"1. … 2. … 3. …", long:1},
+  {k:"croyances", q:"Une idée reçue de ta niche que tu veux casser ?", aide:"Ce que tout le monde croit et qui est faux, selon toi. Ex. « il faut 1 h de sport par jour pour voir des résultats ».", ph:"Tout le monde croit que…", long:1, libre:1},
+  {k:"preuve", q:"Un vrai résultat que tu peux montrer ?", aide:"Le tien ou celui d'un client, avec un chiffre si tu l'as. Ex. « Julie : 6 kg en 3 mois ». Rien encore ? Laisse vide : tes agents n'inventent jamais rien.", ph:"Mon résultat ou celui d'un client…", long:1, libre:1},
   {k:"objectif", q:"Ton objectif n°1 sur Instagram ?", choix:["Vendre mon offre", "Prendre des rendez-vous", "Trouver des clients", "Grossir mon audience"], autre:1},
   {k:"offre", q:"Tu vends quoi ?", aide:"Ton offre, et son prix si tu veux. Rien pour l'instant ? Laisse vide.", ph:"Ex. un coaching de 8 semaines à 297 €", long:1, libre:1},
   {k:"rythme", q:"Combien de posts par semaine tu peux VRAIMENT tenir ?", aide:"Sois honnête : mieux vaut 3 posts tenus que 7 abandonnés.", choix:["1 à 2", "3 à 4", "5 à 7", "Plus de 7"]},
   {k:"format", q:"Comment tu te filmes ?", choix:["Face caméra", "Voix off sur des images", "Les deux", "Pas encore, ça me fait peur"]},
   {k:"fin", q:"À la fin de tes vidéos, tu veux qu'on fasse quoi ?", choix:["S'abonner", "Enregistrer la vidéo", "Commenter un mot-clé", "M'écrire en privé", "Rien de spécial"], autre:1},
+  {k:"modeles", q:"3 comptes que tu aimes regarder ?", aide:"Dans ta niche ou pas. Tes agents s'inspirent de leur façon de faire, jamais de leurs mots.", ph:"@compte1, @compte2, @compte3", libre:1},
+  {k:"antistyle", q:"Tu ne veux JAMAIS avoir l'air…", choix:["Trop vendeur", "D'un gourou", "D'un prof ennuyeux", "Trop parfait"], autre:1, libre:1},
+  {k:"exemples", q:"Colle un texte écrit par toi", aide:"Une légende, un message à un client, un post : 5 à 10 lignes. Le Scripteur apprend ta façon de parler. Tu as des vidéos ? Colle plutôt 1 à 3 liens.", ph:"Mon texte, ou mes liens de vidéos…", long:1, libre:1},
   {k:"interdits", q:"Des sujets que tu ne veux jamais aborder ?", aide:"Ex. la politique, ta famille, tes revenus. Aucun ? Laisse vide.", ph:"Mes sujets interdits…", long:1, libre:1}];
 let BV = {i: 0, r: {}, edition: false};
 function ouvrirBienvenue(edition){
@@ -534,13 +591,13 @@ function dessinerBienvenue(){
   if (BV.i === 0) { el.innerHTML = `<div class="bv-motif"><div class="forme">${FORME.coeur}</div></div>
     <h1>Bienvenue dans Creator Skills</h1>
     <p class="aide" style="font-size:18px;color:var(--texte)">Tes 5 agents vont faire ton contenu Instagram avec toi. Pour bien travailler, ils doivent savoir qui tu es.</p>
-    <p class="aide">${n} questions rapides, 2 minutes. Ensuite, ton équipe te guide pour tout installer : ton Instagram, ta voix, ton style.</p>
+    <p class="aide">${n} questions, environ 5 minutes. Plus tu donnes de détails, meilleurs seront tes scripts, même sans Instagram branché. Ensuite, ton équipe te guide pour tout installer : ton Instagram, ta voix, ton style.</p>
     <div class="bv-bas"><span></span><button class="bouton" onclick="bvAller(1)">C'est parti ${ic("fleche")}</button></div>
     <div class="bv-prive">${ic("valide")} Tes réponses restent sur ton ordinateur.</div>`; return; }
   if (BV.i > n) { const p = esc(BV.r.prenom || ""); el.innerHTML = `<div class="bv-motif"><div class="forme" style="color:var(--d-jaune)">${FORME.plus}</div></div>
     <h1>Merci ${p} !</h1><p class="aide" style="font-size:18px;color:var(--texte)">Ton équipe sait qui tu es.</p>
-    <p class="aide">${BV.edition ? "Ton profil est à jour : tes agents s'en servent dès maintenant." : "Maintenant, on règle le reste ensemble, une chose à la fois : ton Instagram, ta voix et ton style. Ton équipe te guide dans le chat."}</p>
-    <div class="bv-bas"><span></span><button class="bouton" onclick="fermerBienvenue()">${BV.edition ? "Fermer" : "Voir ma mise en route"} ${ic("fleche")}</button></div>`; return; }
+    <p class="aide">${BV.edition ? "Ton profil est à jour : tes agents s'en servent dès maintenant." : "Maintenant, ton équipe prépare ton premier post : le script, sa légende et la meilleure heure. Environ 10 minutes, même si tu n'as encore jamais posté."}</p>
+    <div class="bv-bas">${BV.edition ? "<span></span>" : `<button class="lien" onclick="fermerBienvenue()">Plus tard</button>`}<button class="bouton" onclick="${BV.edition ? "fermerBienvenue()" : "fermerBienvenue();lancerPremier()"}">${BV.edition ? "Fermer" : "Préparer mon premier post"} ${ic("fleche")}</button></div>`; return; }
   const Q = QUESTIONS[BV.i - 1], v = BV.r[Q.k] || "";
   const champ = Q.long ? `<textarea class="bv-champ" id="bv-val" rows="3" placeholder="${esc(Q.ph || "")}">${esc(v)}</textarea>`
                        : `<input class="bv-champ" id="bv-val" placeholder="${esc(Q.ph || (Q.choix ? "Autre chose ? Écris-le ici" : ""))}" value="${esc(Q.choix && Q.choix.includes(v) ? "" : v)}">`;
@@ -577,7 +634,7 @@ function reglages(){
   const m = E.mise_en_route;
   return [
     ["profil", "Ton profil", "Tes agents savent qui tu es, à qui tu parles et ce que tu vends.", m.profil, "Modifier", "", "equipe"],
-    ["instagram", "Ton Instagram", "Ton compte en mode pro + une clé : l'Analyste lit tes vrais chiffres, le Publieur publie pour toi.", m.instagram, "Me guider", "Guide-moi pas à pas pour brancher mon compte Instagram au kit (compte pro, puis la clé).", "vues"],
+    ["instagram", "Ton Instagram", "5 minutes, gratuit : l'Analyste lit tes vrais chiffres, le Publieur publie pour toi, même ordinateur éteint.", m.instagram, "Connecter", "", "vues"],
     ["voix", "Ta voix", "Donne 3 à 10 de tes vidéos : le Scripteur apprend ta façon de parler.", m.voix, "Me guider", "Apprends ma voix : guide-moi pas à pas pour te donner mes vidéos.", "voix"],
     ["da", "Ton style", "Tes couleurs, tes polices, ton logo : tes carrousels et tes vidéos te ressemblent.", m.da, "Me guider", "Crée ma direction artistique (couleurs, polices, logo) pour mes carrousels et mes vidéos : guide-moi pas à pas.", "carrousels"]];
 }
@@ -585,7 +642,7 @@ function miseEnRoute(){
   const R = reglages(); if (R.every(r => r[3]) && !REGLAGES) return "";
   const ici = R.findIndex(r => !r[3] && !passe(r[0]));
   const cartes = R.map(([k, nom, txt, fait, lab, dem, des], i) => { const cl = i === ici ? "maintenant" : fait ? "faite" : "";
-    const action = k === "profil" ? "ouvrirBienvenue(1)" : `demander(${js(dem)})`;
+    const action = k === "profil" ? "ouvrirBienvenue(1)" : k === "instagram" ? "aller('instagram')" : `demander(${js(dem)})`;
     return `<div class="etape ${cl}" onclick="${action}"><div class="haut"><span class="illu-reglage">${ILLUS[{da: "style"}[k] || k]}</span><span class="statut" style="align-self:flex-start">${fait ? "Fait" : i === ici ? "À faire maintenant" : passe(k) ? "Plus tard" : "Ensuite"}</span></div>
       <h3>${nom}</h3><p>${txt}</p><button class="bouton" onclick="event.stopPropagation();${action}">${fait && k !== "profil" ? "Refaire" : lab}</button>
       ${!fait && k !== "profil" && !passe(k) ? `<button class="passer" onclick="event.stopPropagation();passer('${k}')">Plus tard</button>` : ""}</div>`; }).join("");
@@ -679,7 +736,7 @@ function vAccueil(){
   if (a.posts.length) {
     const ps = [...a.posts].sort((x, y) => (x.timestamp || "").localeCompare(y.timestamp || "")).slice(-12), top = ps.reduce((b, q) => (q.views || 0) > (b.views || 0) ? q : b, ps[0]);
     rose = `<div class="stat s7" style="background:var(--rose);--d:var(--d-rose)" onclick="aller('bilan')">${forme("coeur")}<h3>Tes vues :</h3>
-      <div class="metriques">${met(nb(a.mediane), "", "Post moyen", 1)}${met(nb(top.views), "", "Meilleur post")}${met(ps.length, " posts", "Lus")}</div>
+      <div class="metriques">${met(nb(a.mediane), "", "Post moyen", 1)}${met(nb(top.views), "", "Meilleur post")}${a.profil.followers != null ? met(nb(a.profil.followers), "", "Abonnés") : met(ps.length, " posts", "Lus")}</div>
       <div class="courbe">${courbe(ps.map(q => q.views || 0))}<div class="axe"><span>${jourCourt(ps[0].timestamp)}</span><span>${jourCourt(top.timestamp)}</span><span>${jourCourt(ps[ps.length - 1].timestamp)}</span></div></div></div>`;
   } else if (prochain) {
     const [r, d] = prochain, k = scriptDe(r);
@@ -687,7 +744,7 @@ function vAccueil(){
       <div class="metriques">${met(d.getDate(), " " + MOIS[d.getMonth()], "Jour", 1)}${met(hhmm(minutes(heure(r))) || "–", "", "Heure")}${met(esc((r["Format"] || "Post").split(" ")[0]), "", esc(r["Format"] || ""))}</div>
       <div class="vide-stat" style="opacity:1;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.3;max-width:78%">« ${esc(accroche(r))} »</div>
       <button class="bouton petit" style="margin-top:20px" onclick="event.stopPropagation();${k >= 0 ? `choixScript=${k};aller('scripts')` : `demander(${js("Écris le script du post du " + r["Date"] + " : " + (r["Sujet"] || ""))})`}">${k >= 0 ? "Lire le script" : "Écrire le script"} ${ic("fleche")}</button></div>`;
-  } else rose = `<div class="stat s7" style="background:var(--rose);--d:var(--d-rose)" onclick="aller('bilan')">${forme("coeur")}<h3>Tes vues :</h3><div class="vide-stat">L'Analyste n'a pas encore lu tes chiffres Instagram. Il te dira ce qui marche et préparera tes 14 prochains jours.</div>
+  } else rose = `<div class="stat s7" style="background:var(--rose);--d:var(--d-rose)" onclick="aller('bilan')">${forme("coeur")}<h3>Tes vues :</h3><div class="vide-stat">${(E.instagram || {}).via ? "Ton Instagram est branché : clique pour afficher tes vues et tes meilleurs posts." : "Connecte ton Instagram pour voir tes vues ici. L'Analyste te dira ce qui marche et préparera tes 14 prochains jours."}</div>
       <button class="bouton petit" style="margin-top:20px" onclick="event.stopPropagation();demander('Fais le bilan de mon compte et mon calendrier des 14 prochains jours.')">Faire mon bilan ${ic("fleche")}</button></div>`;
   const vert = `<div class="stat s6" style="background:var(--vert);--d:var(--d-vert)" onclick="${dem ? `demander(${js(dem)})` : `aller('${page}')`}">${forme("triangle")}<h3>Tes 4 étapes :</h3>
     <div class="metriques">${met(faits, " sur 4", "Faites", 1)}${met(esc(qui), "", "Prochain")}</div>
@@ -720,6 +777,7 @@ function vAccueil(){
     <h1 class="salut">Bonjour${prenom ? ", " + prenom : ""}</h1>
     <p class="sous-salut">Ton équipe te souhaite une bonne journée. ${cal.length ? `${cal.length} post${cal.length > 1 ? "s" : ""} prévu${cal.length > 1 ? "s" : ""} dans ton calendrier${prochain ? `, le prochain le ${prochain[1].getDate()} ${MOIS_LONGS[prochain[1].getMonth()]}` : ""}.` : "Ton calendrier est encore vide."} Prochaine étape : ${esc(titre.toLowerCase())}.</p>
     <div style="display:flex;justify-content:flex-end;margin:26px 0 14px"><button class="lien-plat" onclick="aller('bilan')">Tout voir …</button></div>
+    ${blocPremier()}
     <div class="stats">${jaune}${rose}${vert}${bleu}</div>
     ${miseEnRoute()}
     ${programme}
@@ -730,6 +788,190 @@ function vAccueil(){
       <button class="rond-bord" title="Copier mon calendrier" onclick="copier(${js(texteCal)}, 'Calendrier copié.')">${ic("copier")}</button></div>
     ${journee(ev)}
     <button class="bouton large" onclick="aller('bilan')">Voir tout le calendrier</button></aside></div>`;
+}
+
+// ---------------------------------------------------------------- Connecter Instagram (tuto pas à pas, via Zernio)
+const chemin = l => `<div class="chemin-menu">${l.map((x, i) => `${i ? `<span class="sep">${ic("droite")}</span>` : ""}<span>${esc(x)}</span>`).join("")}</div>`;
+const TUTO = [
+  {k: "pro", titre: "Passe ton Instagram en compte pro", duree: "2 min", couleur: "var(--jaune)", forme: "plus",
+   corps: `<p>Instagram ne partage tes chiffres et n'accepte les publications automatiques qu'avec un compte <b>pro</b> (créateur ou entreprise). C'est gratuit, tes abonnés ne voient aucune différence, et tu peux revenir en arrière quand tu veux.</p>
+    <ol class="pas">
+      <li>Ouvre l'app <b>Instagram</b> sur ton téléphone et va sur <b>ton profil</b> (ta photo, en bas à droite).</li>
+      <li>Touche le menu <b>☰</b> en haut à droite.</li>
+      <li>Suis ce chemin :${chemin(["Paramètres et activité", "Type de compte et outils", "Passer à un compte professionnel"])}</li>
+      <li>Choisis <b>Créateur</b> (ou <b>Entreprise</b> si tu vends un produit), puis une catégorie (ex. « Coach »).</li>
+      <li>Touche <b>OK</b> jusqu'à la fin. Les étapes « contact » ou « Facebook » peuvent être passées.</li>
+    </ol>
+    <div class="astuce">${ic("valide")}<span><b>Déjà en compte pro ?</b> Sous ton nom, tu vois « Tableau de bord professionnel ». Passe directement à l'étape 2.</span></div>`},
+  {k: "compte", titre: "Crée ton compte gratuit sur Zernio", duree: "1 min", couleur: "var(--rose)", forme: "coeur",
+   corps: `<p><b>Zernio</b> est le service qui relie ton Instagram à ton équipe. Il lit tes chiffres pour l'Analyste et publie à l'heure prévue pour le Publieur, <b>même ordinateur éteint</b>.</p>
+    <ol class="pas">
+      <li>Clique sur le bouton ci-dessous : la page d'inscription s'ouvre dans un nouvel onglet.</li>
+      <li>Inscris-toi avec ton e-mail (ou ton compte Google).</li>
+      <li>Aucune carte bancaire n'est demandée : c'est <b>gratuit jusqu'à 2 comptes</b>, et tu n'en relies qu'un.</li>
+    </ol>
+    <a class="bouton" href="https://zernio.com/signup" target="_blank" rel="noopener">Ouvrir zernio.com ${ic("droite")}</a>`},
+  {k: "relier", titre: "Relie ton Instagram à Zernio", duree: "1 min", couleur: "var(--vert)", forme: "triangle",
+   corps: `<p>Toujours sur Zernio, connecte ton compte Instagram pro.</p>
+    <ol class="pas">
+      <li>Dans le menu de Zernio, suis ce chemin :${chemin(["Connections", "New connection"])}</li>
+      <li>Choisis ton profil (celui créé avec ton compte), puis <b>Instagram</b>.</li>
+      <li>S'il te demande comment te connecter, choisis <b>avec Instagram</b> (pas avec Facebook).</li>
+      <li>Connecte-toi à ton Instagram et <b>accepte</b> les autorisations.</li>
+      <li>De retour sur Zernio, ton compte apparaît avec la mention <b>Connected</b>.</li>
+    </ol>
+    <div class="astuce">${ic("valide")}<span><b>Instagram refuse ?</b> Ton compte n'est sans doute pas encore pro : refais l'étape 1, puis recommence.</span></div>`},
+  {k: "cle", titre: "Crée ta clé", duree: "30 s", couleur: "var(--bleu)", forme: "etoile",
+   corps: `<p>La clé permet à ton équipe de parler à Zernio depuis ton ordinateur.</p>
+    <ol class="pas">
+      <li>Clique sur le bouton ci-dessous : la page des clés de Zernio s'ouvre.</li>
+      <li>Clique sur <b>Create API key</b>, donne-lui un nom (ex. « Creator Skills »).</li>
+      <li><b>Copie la clé tout de suite</b> : elle commence par <code>sk_</code> et Zernio ne l'affiche qu'une seule fois.</li>
+    </ol>
+    <a class="bouton" href="https://zernio.com/dashboard/api-keys" target="_blank" rel="noopener">Ouvrir mes clés Zernio ${ic("droite")}</a>
+    <div class="astuce">${ic("valide")}<span><b>Clé perdue ?</b> Pas grave : supprime-la sur Zernio et crées-en une nouvelle.</span></div>`},
+  {k: "coller", titre: "Colle ta clé ici", duree: "10 s", couleur: "var(--peche)", forme: "rond",
+   corps: `<p>Colle la clé dans la case, puis vérifie. On teste la connexion à ton Instagram tout de suite.</p>
+    <div class="champ-cle"><input id="cle-zernio" type="password" autocomplete="off" spellcheck="false" placeholder="sk_…" onkeydown="if(event.key==='Enter')enregistrerCle()">
+      <button class="bouton" id="btn-cle" onclick="enregistrerCle()">Vérifier et enregistrer ${ic("valide")}</button></div>
+    <div id="cle-msg" class="cle-msg"></div>
+    <div class="astuce">${ic("valide")}<span><b>Ta clé reste sur ton ordinateur.</b> Elle est rangée dans ton dossier Creator Skills, jamais affichée, jamais envoyée ailleurs que chez Zernio. Ne la colle jamais dans le chat.</span></div>`}];
+let ETAPE_IG = null;
+const igFait = k => localStorage.getItem("ig-" + k) === "1";
+function igEtape(i){ ETAPE_IG = i; rendre(true); setTimeout(() => { const el = document.getElementById("tuto-" + i); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); }, 40); }
+function igSuivant(i){ localStorage.setItem("ig-" + TUTO[i].k, "1"); igEtape(Math.min(i + 1, TUTO.length - 1)); }
+async function enregistrerCle(){
+  const v = ($("#cle-zernio").value || "").trim(), msg = $("#cle-msg"), b = $("#btn-cle");
+  if (!v) { msg.className = "cle-msg erreur"; msg.textContent = "Colle d'abord ta clé dans la case."; return; }
+  b.disabled = true; msg.className = "cle-msg"; msg.innerHTML = `<span class="roue"></span> Je vérifie avec Zernio…`;
+  try {
+    const r = await fetch("/api/instagram/cle", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({cle: v})});
+    const j = await r.json();
+    if (!r.ok) { msg.className = "cle-msg erreur"; msg.textContent = j.erreur || "La clé n'a pas marché."; b.disabled = false; return; }
+    $("#cle-zernio").value = ""; TUTO.forEach(t => localStorage.setItem("ig-" + t.k, "1"));
+    toast(`✅ Instagram relié : <b>@${esc(j.compte)}</b>`); await charger(true);
+  } catch(e) { msg.className = "cle-msg erreur"; msg.textContent = "Le tableau de bord ne répond plus. Relance-le."; b.disabled = false; }
+}
+function vInstagram(){
+  const ig = E.instagram || {};
+  if (ig.via === "zernio" && ETAPE_IG === null) return `<div class="grille">
+    <div class="bloc jaune heros s12" style="background:var(--vert);--d:var(--d-vert)">${forme("triangle")}<span class="etiquette">${ic("valide")} Instagram branché</span><h2 class="t">C'est relié${ig.compte ? " à @" + esc(ig.compte) : ""} !</h2>
+      <p>L'Analyste peut lire tes vrais chiffres, et le Publieur publie à l'heure prévue, même ordinateur éteint. Tu valides toujours chaque publication avant.</p>
+      <div class="aussi"><button class="bouton" onclick="demander('Fais le bilan de mon compte et mon calendrier des 14 prochains jours.')">Faire mon bilan ${ic("fleche")}</button><button class="puce sur-couleur" onclick="igEtape(4)">Changer de clé</button></div></div></div>
+    ${titreSection("Bon à savoir")}<div class="grille">
+      <div class="bloc s4"><h3 class="tuto-mini">Les chiffres arrivent en 1 h</h3><p class="mini" style="opacity:.8">Juste après la connexion, Zernio récupère tes anciens posts. Si l'Analyste dit qu'il manque des chiffres, réessaie un peu plus tard.</p></div>
+      <div class="bloc s4"><h3 class="tuto-mini">Gratuit pour toi</h3><p class="mini" style="opacity:.8">Zernio est gratuit jusqu'à 2 comptes reliés. Au-delà, il devient payant : ne relie que ton Instagram.</p></div>
+      <div class="bloc s4"><h3 class="tuto-mini">Instagram déconnecté ?</h3><p class="mini" style="opacity:.8">Si tu changes ton mot de passe, ton équipe te le dira. Sur zernio.com, ouvre « Connections » et reconnecte Instagram.</p></div></div>`;
+  const fait = TUTO.map(t => igFait(t.k)), ici = ETAPE_IG ?? Math.max(0, fait.indexOf(false));
+  const n = fait.filter(Boolean).length;
+  const etapes = TUTO.map((t, i) => { const ouvert = i === ici, ok = fait[i] && !ouvert;
+    return `<div class="tuto ${ouvert ? "ouvert" : ""} ${ok ? "ok" : ""}" id="tuto-${i}" style="--c:${t.couleur}">
+      <button class="tuto-tete" onclick="igEtape(${i})"><span class="tuto-num">${ok ? ic("valide") : i + 1}</span><span class="tuto-titre">${t.titre}</span><span class="heure-pil" style="--c:${ouvert ? "#fff" : t.couleur}">${t.duree}</span>${ic(ouvert ? "bas" : "droite")}</button>
+      ${ouvert ? `<div class="tuto-corps">${t.corps}${i < TUTO.length - 1 ? `<div class="tuto-bas"><button class="bouton" onclick="igSuivant(${i})">C'est fait, étape suivante ${ic("fleche")}</button>${i ? `<button class="lien" onclick="igEtape(${i - 1})">← Étape précédente</button>` : ""}</div>` : ""}</div>` : ""}</div>`; }).join("");
+  return `<div class="grille">
+    <div class="bloc heros s12" style="background:var(--rose);--d:var(--d-rose)">${forme("coeur")}<span class="etiquette">5 étapes · 5 minutes · gratuit</span><h2 class="t">Connecte ton Instagram</h2>
+      <p>Une seule fois. Ensuite l'Analyste lit tes vrais chiffres, et le Publieur publie pour toi à la bonne heure, même ordinateur éteint.</p>
+      <div class="jauge-tuto"><i style="width:${n / TUTO.length * 100}%"></i></div><span class="mini" style="position:relative">${n} étape${n > 1 ? "s" : ""} sur ${TUTO.length}</span></div>
+    <div class="s8"><div class="tutos">${etapes}</div></div>
+    <div class="s4"><div class="bloc" style="position:sticky;top:20px"><h3 class="tuto-mini">Ce que ça débloque</h3>
+      <div class="debloque"><span class="rond-coul" style="--c:var(--jaune)">${ic("bilan")}</span><div><b>L'Analyste</b><div class="mini">lit tes vues, tes enregistrements et tes meilleures heures.</div></div></div>
+      <div class="debloque"><span class="rond-coul" style="--c:var(--bleu)">${ic("publier")}</span><div><b>Le Publieur</b><div class="mini">publie à l'heure prévue, même ordinateur éteint, après ton « oui ».</div></div></div>
+      <h3 class="tuto-mini" style="margin-top:24px">Il te faut</h3>
+      <ul class="liste-simple"><li>Ton téléphone avec l'app Instagram</li><li>Ton mot de passe Instagram</li><li>Une adresse e-mail</li></ul>
+      <p class="mini" style="margin-top:18px">Bloqué à une étape ? Écris-le dans la barre du haut : ton équipe t'aide.</p></div></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- Chiffres Instagram (bouton « Actualiser »)
+let ACTU = false, ACTU_SILENCE = false;
+const ilYa = iso => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 2 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+async function actualiser(silence){
+  if (ACTU) return;
+  if (!(E.instagram || {}).via) return aller("instagram");
+  ACTU = true; ACTU_SILENCE = !!silence; rendre(true);
+  try { const r = await fetch("/api/chiffres", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"});
+    if (!r.ok) { ACTU = false; if (!silence) toast((await r.json()).erreur || "Impossible d'actualiser."); rendre(true); return; } } catch(e) { ACTU = false; rendre(true); return; }
+  const fini = async () => { const v = await (await fetch("/api/version")).json(); if (v.chiffres) return setTimeout(fini, 1500);
+    ACTU = false; await charger(true); const e = E.analyste.actualisation || {};
+    if (e.erreur) { if (!ACTU_SILENCE) toast("⚠️ " + esc(e.erreur)); } else if (!ACTU_SILENCE) toast("✅ <b>Chiffres à jour</b>"); };
+  setTimeout(fini, 1200);
+}
+function boutonActu(clair){
+  const a = E.analyste, err = (a.actualisation || {}).erreur;
+  return `<span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${a.lu_le ? `<span class="mini" style="color:var(--doux)">Mis à jour ${ilYa(a.lu_le)}</span>` : ""}
+    <button class="${clair ? "puce sur-couleur" : "bouton petit"}" onclick="actualiser()" ${ACTU ? "disabled" : ""}>${ACTU ? `<span class="roue"></span> Je lis Instagram…` : `${ic("fleche")} Actualiser`}</button></span>
+    ${err && !ACTU ? `<div class="mini" style="color:#9c2a17;flex-basis:100%;text-align:right">${esc(err)}</div>` : ""}`;
+}
+function meilleurs(a){
+  if (a.moments.length) return a.moments.slice(0, 3).map(m => m.replace(/ \(\d+ posts?\)/, ""));
+  const fiable = l => l.filter(x => x[1] >= 2)[0] || l[0], out = [];
+  const j = fiable(a.par_jour), h = fiable(a.par_heure), f = fiable(a.par_format);
+  if (j) out.push(`Le ${String(j[0]).toLowerCase()}`);
+  if (h) out.push(`Vers ${h[0]} h`);
+  if (f && a.par_format.length > 1) out.push({REELS: "En reel", CAROUSEL_ALBUM: "En carrousel", IMAGE: "En photo", VIDEO: "En vidéo"}[f[0]] || f[0]);
+  return out;
+}
+function blocChiffres(a){
+  const m = a.mois || {}, ab = a.profil.followers;
+  const carte = (coul, d, forme_, titre, val, sous) => `<div class="stat s3" style="background:var(--${coul});--d:var(--d-${d})" onclick="document.getElementById('posts-ig')?.scrollIntoView({behavior:'smooth'})">${forme(forme_)}<h3 style="font-size:19px;margin-bottom:14px">${titre}</h3><div class="chiffre" style="position:relative">${val}</div><div class="mini" style="position:relative;margin-top:8px;opacity:.7">${sous}</div></div>`;
+  return `${titreSection(`Tes chiffres${a.profil.username ? ` <span style="opacity:.45;font-weight:500">@${esc(a.profil.username)}</span>` : ""}`, boutonActu())}
+  <div class="stats" style="margin-bottom:22px">
+    ${carte("jaune", "jaune", "plus", "Abonnés", nb(ab), a.rythme ? `${virg(a.rythme)} posts par semaine` : "")}
+    ${carte("rose", "rose", "coeur", "Vues · 30 jours", nb(m.views), `${m.posts || 0} post${m.posts > 1 ? "s" : ""} publiés`)}
+    ${carte("vert", "vert", "triangle", "Ta barre", nb(a.mediane), "vues pour un post moyen")}
+    ${carte("bleu", "bleu", "etoile", "Enregistrements · 30 j", nb(m.saves), m.enreg_100 != null ? `${virg(m.enreg_100)} pour 100 personnes touchées · ${nb(m.shares)} partages` : `${nb(m.shares)} partages`)}
+  </div>`;
+}
+
+// ---------------------------------------------------------------- Ton premier post (juste après le questionnaire)
+const DEMANDE_PREMIER = "Prépare mon premier post.";
+function lancerPremier(){ localStorage.setItem("premier-demande", "1"); demander(DEMANDE_PREMIER); rendre(true); }
+function heureFr(s){ const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s || ""); if (!m) return esc(s || "");
+  const d = new Date(+m[1], m[2] - 1, +m[3]); return `${["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][d.getDay()]} ${d.getDate()} ${MOIS_LONGS[d.getMonth()]} à ${m[4]}h${m[5]}`; }
+function blocPremier(){
+  if (!E.profil || E.publieur.publications.length) return "";
+  const p = E.premier;
+  if (p && p.texte) {
+    const lignes = p.texte.split("\n").filter(Boolean), conseils = (p.conseils || []).slice(0, 3);
+    return `<div class="bloc heros premier" style="background:var(--jaune);--d:var(--d-jaune);margin-bottom:22px">${forme("etoile")}
+      <span class="etiquette">${ic("valide")} Ton premier post est prêt</span>
+      <h2 class="t">« ${esc(lignes[0] || p.titre || "")} »</h2>
+      <p>${esc(p.format === "voix off" ? "En voix off : tu lis le script sur des images de ton quotidien. Personne ne voit ton visage." : "Face caméra, 30 à 45 secondes. Pas besoin de l'apprendre : le prompteur fait défiler le texte.")}</p>
+      <div class="pas-premier">
+        <div><span class="num">1</span><b>Lis-le</b><button class="bouton petit" onclick="prompteur(true, ${js(lignes.map(l => `<p>${esc(l)}</p>`).join(""))})">${ic("ecran")} Mode prompteur</button></div>
+        <div><span class="num">2</span><b>Filme-toi</b>${conseils.length ? `<ul>${conseils.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
+        <div><span class="num">3</span><b>Dépose ta vidéo</b><span class="mini">Le Monteur la monte, puis le Publieur la programme pour <b>${heureFr(p.heure)}</b>${p.pourquoi_heure ? ` (${esc(p.pourquoi_heure)})` : ""}, après ton « oui ».</span><button class="bouton petit" onclick="aller('montages')">Déposer ma vidéo ${ic("fleche")}</button></div>
+      </div>
+      <div class="aussi" style="margin-top:20px">${p.legende ? `<button class="puce sur-couleur" onclick="copier(${js(p.legende)})">${ic("copie")} Copier la légende</button>` : ""}<button class="puce sur-couleur" onclick="demander('Écris-moi un autre premier post, sur un autre sujet.')">Un autre sujet</button></div></div>`;
+  }
+  if (CONV.en_cours && localStorage.getItem("premier-demande") === "1")
+    return `<div class="bloc heros premier" style="background:var(--jaune);--d:var(--d-jaune);margin-bottom:22px">${forme("etoile")}<span class="etiquette"><span class="roue"></span> En cours</span>
+      <h2 class="t">Ton équipe prépare ton premier post</h2><p>Le script, la légende et la meilleure heure, à partir de tes réponses. Environ 10 minutes : tu peux suivre dans le chat.</p></div>`;
+  return `<div class="bloc heros premier" style="background:var(--jaune);--d:var(--d-jaune);margin-bottom:22px">${forme("etoile")}<span class="etiquette">10 minutes · sans Instagram</span>
+    <h2 class="t">Ton premier post, prêt à filmer</h2><p>Même si tu n'as encore jamais posté : ton équipe écrit ton script à partir de tes réponses, avec sa légende et la bonne heure.</p>
+    <div class="aussi"><button class="bouton" onclick="lancerPremier()">Préparer mon premier post ${ic("fleche")}</button></div></div>`;
+}
+
+// ---------------------------------------------------------------- Ce que ton équipe a appris (analyste/lecons.json)
+const VERDICT = {"au-dessus": ["vert", "Au-dessus de ta barre"], "dans ta moyenne": ["jaune", "Dans ta moyenne"], "en dessous": ["rose", "En dessous"], "trop tôt": ["carte2", "Verdict dans 48 h"]};
+function blocLecons(a){
+  const L = a.lecons; if (!L) return "";
+  const fr = x => String(x).replace(".", ",");
+  let corps;
+  if (L.nb_posts < L.min_posts) corps = `<div class="bloc creme"><div class="t" style="font-size:22px">Encore ${L.min_posts - L.nb_posts} post${L.min_posts - L.nb_posts > 1 ? "s" : ""} et ton équipe tire ses premières leçons</div>
+      <p class="mini" style="opacity:.75;margin:8px 0 14px">Elle compare tes posts entre eux (accroche, heure, format) pour savoir ce qui marche chez toi. Il en faut au moins ${L.min_posts}.</p>
+      <div class="jauge-tuto" style="background:#0000000f;width:min(420px,100%)"><i style="width:${L.nb_posts / L.min_posts * 100}%"></i></div><span class="mini">${L.nb_posts} sur ${L.min_posts}</span></div>`;
+  else if (!L.lecons.length) corps = `<div class="bloc creme"><div class="t" style="font-size:22px">Pas encore de différence nette</div><p class="mini" style="opacity:.75">Tes posts se ressemblent : ton équipe glisse un test sur 5 pour trouver ce qui marche chez toi.</p></div>`;
+  else corps = `<div class="lecons">${L.lecons.map(l => `<div class="lecon ${l.marche ? "plus" : "moins"}"><span class="effet">${l.marche ? "x" + fr(Math.round(l.effet * 10) / 10) : "−" + Math.round((1 - l.effet) * 100) + " %"}</span>
+      <div><b>${esc(l.regle)}</b><div class="mini">${esc(l.texte)} · sur ${l.n} posts contre ${l.n_autres}</div></div></div>`).join("")}</div>`;
+  const c = L.comparaison;
+  const eq = L.posts_equipe.length ? `${titreSection("Tes posts faits avec l'équipe", c ? `<span class="etiquette">x${fr(c.equipe)} de ta barre, contre x${fr(c.avant)} avant</span>` : "")}
+    <div class="bloc" style="display:grid;gap:10px">${L.posts_equipe.map(e => { const [coul, lib] = VERDICT[e.verdict] || VERDICT["trop tôt"];
+      return `<a class="ligne-eq" href="${esc(e.lien || "#")}" target="_blank" rel="noopener"><span class="pastille" style="background:var(--${coul})">${lib}</span>
+        <div style="min-width:0"><div class="nom">« ${esc(e.accroche)} »</div><div class="mini" style="opacity:.6">${jourCourt(e.date)}${e.traits.length ? " · " + esc(e.traits.join(" · ")) : ""}</div></div>
+        <b>${e.verdict === "trop tôt" ? nb(e.vues) + " vues" : "x" + fr(e.x)}</b></a>`; }).join("")}</div>` : "";
+  return `${titreSection("Ce que ton équipe a appris", `<span class="mini" style="color:var(--doux)">Mesuré sur tes posts, appliqué à tes prochains scripts</span>`)}${corps}${eq}`;
 }
 
 function blocVues(a, span){
@@ -754,13 +996,15 @@ const calendrierLignes = a => a.calendrier.map((r, i) => `<div class="ligne">${d
 const blocBilan = a => a.bilan.length ? titreSection("Ce que dit l'Analyste", `<button class="lien" onclick="demander('Refais mon bilan avec mes derniers chiffres.')">Mettre à jour ${ic("fleche")}</button>`) + `<div class="bloc" style="display:grid;gap:16px">${a.bilan.map((b, i) => `<div style="display:flex;gap:16px;align-items:flex-start"><span class="num-rond" style="--f:var(--${FAM_TOUR[i % 6]})">${i + 1}</span><span style="font-size:16.5px;padding-top:5px">${esc(b)}</span></div>`).join("")}</div>` : "";
 function vBilanSansChiffres(a){
   return `<div class="grille"><div class="bloc or heros s12" style="min-height:250px"><span class="etiquette">L'Analyste · ${a.calendrier.length} posts prévus</span>${motif(DESSINS.analyste)}<div><h2 class="t">Tes 14 prochains jours sont prêts</h2><p>Chaque post a sa date, son heure et sa première phrase. Clique sur le crayon pour que le Scripteur l'écrive.</p>
-    <div class="aussi"><button class="bouton" onclick="demander(${js(demandeScript())})">Écrire le premier script ${ic("plume")}</button><button class="puce sur-couleur" onclick="demander('Fais le bilan de mon compte et mon calendrier des 14 prochains jours.')">Lire mes chiffres Instagram</button></div></div></div></div>
+    <div class="aussi"><button class="bouton" onclick="demander(${js(demandeScript())})">Écrire le premier script ${ic("plume")}</button><button class="puce sur-couleur" onclick="(E.instagram || {}).via ? actualiser() : aller('instagram')">Lire mes chiffres Instagram</button></div></div></div></div>
   ${blocBilan(a)}
   ${titreSection("Tes 14 prochains jours", `<button class="lien" onclick="demander('Refais mon calendrier des 14 prochains jours.')">Le refaire ${ic("fleche")}</button>`)}${calendrierLignes(a)}`;
 }
 function vBilan(){
   const a = E.analyste;
   if (!a.posts.length && a.calendrier.length) return vBilanSansChiffres(a);
+  if (!a.posts.length && a.aucun_post && !a.calendrier.length) return `<div class="grille">${vide("or", DESSINS.analyste, "Tu pars de zéro : parfait", "Ton Instagram est branché mais n'a pas encore de post. Commence par ton premier post : dès qu'il est en ligne, l'Analyste suit ses chiffres et ton équipe apprend de chaque post.", [null], null, `<div class="aussi" style="margin-top:18px;position:relative"><button class="bouton" onclick="${E.premier ? "aller('accueil')" : "lancerPremier()"}">${E.premier ? "Voir mon premier post" : "Préparer mon premier post"} ${ic("fleche")}</button><button class="puce sur-couleur" onclick="demander('Fais mon calendrier des 14 prochains jours.')">Mon calendrier de départ</button>${boutonActu(true)}</div>`)}</div>`;
+  if (!a.posts.length && (E.instagram || {}).via) return `<div class="grille">${vide("or", DESSINS.analyste, ACTU ? "Je lis ton Instagram…" : "Ton Instagram est branché", ACTU ? "Ça prend quelques secondes." : "Clique pour afficher tes vues, tes abonnés et tes meilleurs posts.", [null], null, `<div style="margin-top:18px;position:relative">${boutonActu()}</div>`)}</div>`;
   if (!a.posts.length) return `<div class="grille">${vide("or", DESSINS.analyste, "Pas encore de bilan", "L'Analyste lit les chiffres de ton compte Instagram, te dit ce qui marche et prépare tes 14 prochains jours.", ["Faire mon bilan", "Fais le bilan de mon compte et mon calendrier des 14 prochains jours."], "Fais l'essai de l'Analyste.")}</div>`;
   const posts = a.posts.map((p, i) => { const x = p.x, cl = x >= 1.3 ? "haut" : x < .7 ? "bas" : "";
     return `<a class="post" href="${esc(p.permalink || "#")}" target="_blank" rel="noopener"><div class="vis ${p.image ? "photo" : TEINTES[i % 6]}" ${p.image ? `style="background-image:url('${esc(p.image)}')"` : ""}>${p.image ? "" : `${motif(DESSINS_POSTS[i % DESSINS_POSTS.length], "petit")}`}<span class="x ${cl}">${x != null ? "x" + virg(x) : esc(p.type)}</span><span class="ti">${esc((p.caption || "").split("\n")[0])}</span></div>
@@ -770,11 +1014,12 @@ function vBilan(){
       <div style="min-width:0"><div class="nom">« ${esc(accroche(r))} »</div><div class="sous">${esc(r["Format"] || "")} · ${esc(r["Sujet"] || "")}</div></div>
       <div class="sous" style="font-size:13px">${esc(r["Pourquoi ce choix"] || r["Pourquoi"] || "")}</div><div><div class="heure">${esc(heure(r))}</div><div class="sous">${esc(r["Date"] || "")}</div></div>
       <button class="rond" title="Écrire ce script" onclick="demander(${js("Écris le script du post du " + r["Date"] + " : " + (r["Sujet"] || ""))})">${ic("plume")}</button></div>`).join("");
-  return `<div class="grille">${blocVues(a, "s8")}
-    <div class="bloc or s4" style="display:flex;flex-direction:column;justify-content:space-between;min-height:300px">${motif(DESSINS.analyste)}<span class="etiquette" style="align-self:flex-start">${a.profil.username ? "@" + esc(a.profil.username) : "Ton compte"}</span><div style="position:relative"><div class="mini">Meilleurs moments</div>${a.moments.slice(0, 3).map(m => `<div class="t" style="font-size:22px;margin-top:4px">${esc(m.replace(/ \(\d+ posts?\)/, ""))}</div>`).join("")}</div></div>
+  return `${blocChiffres(a)}<div class="grille">${blocVues(a, "s8")}
+    <div class="bloc or s4" style="display:flex;flex-direction:column;justify-content:space-between;min-height:300px">${motif(DESSINS.analyste)}<span class="etiquette" style="align-self:flex-start">${a.profil.username ? "@" + esc(a.profil.username) : "Ton compte"}</span><div style="position:relative"><div class="mini">Tes meilleurs moments</div>${meilleurs(a).map(m => `<div class="t" style="font-size:22px;margin-top:4px">${esc(m)}</div>`).join("")}</div></div>
   </div>
   ${a.bilan.length ? titreSection("Ce que dit l'Analyste", `<button class="lien" onclick="demander('Refais mon bilan avec mes derniers chiffres.')">Mettre à jour ${ic("fleche")}</button>`) + `<div class="bloc creme" style="display:grid;gap:12px">${a.bilan.map((b, i) => `<div style="display:flex;gap:14px;align-items:flex-start"><span style="width:28px;height:28px;border-radius:50%;background:var(--${TEINTES[i % 6]});flex:none;display:grid;place-items:center;font-weight:800;font-size:13px">${i + 1}</span><span style="font-size:16px">${esc(b)}</span></div>`).join("")}</div>` : ""}
-  ${titreSection("Tes derniers posts", `<span class="mini" style="color:var(--doux)">Vert = au-dessus de ta barre · rouge = en dessous</span>`)}<div class="posts">${posts}</div>
+  ${titreSection("Tes derniers posts", `<span class="mini" style="color:var(--doux)">Vert = au-dessus de ta barre · rouge = en dessous</span>`)}<div class="posts" id="posts-ig">${posts}</div>
+  ${blocLecons(a)}
   ${titreSection("Tes 14 prochains jours", `<button class="lien" onclick="demander('Refais mon calendrier des 14 prochains jours.')">Le refaire ${ic("fleche")}</button>`)}${cal || puces(["Fais mon calendrier des 14 prochains jours."])}
   ${a.mesure ? `<p style="color:var(--doux);margin:16px 10px 0">${esc(a.mesure)}</p>` : ""}`;
 }
@@ -857,7 +1102,7 @@ function vPublication(){
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span class="compteur" id="cpt"></span><span class="mini" style="color:var(--doux)">Après un changement, le Publieur redemande ton « oui ».</span></div></div>
       <div class="bloc orange heros" style="min-height:0">${motif(DESSINS.publieur, "petit")}<h2 class="t" style="margin:0;font-size:34px">Pour publier</h2>
         <div class="etapes" style="max-width:62%;position:relative"><div><b>1</b>Clique sur le bouton.</div><div><b>2</b>Le Publieur te montre la vidéo, la légende et l'heure, dans le chat en bas.</div><div><b>3</b>Tu réponds « oui ». Sans ce mot, rien ne part.</div></div>
-        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;position:relative"><button class="bouton" onclick="demander('Prépare la publication de ma dernière vidéo montée.')">Préparer la publication ${ic("envoi")}</button>${p.cle ? "" : `<span class="etiquette">Instagram pas encore branché</span>`}</div></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;position:relative"><button class="bouton" onclick="demander('Prépare la publication de ma dernière vidéo montée.')">Préparer la publication ${ic("envoi")}</button>${p.cle ? "" : `<button class="puce sur-couleur" onclick="aller('instagram')">Connecter Instagram ${ic("droite")}</button>`}</div></div>
     </div></div>
   ${titreSection("Déjà publié")}${rangs || `<p style="color:var(--doux);margin:0 10px">Rien n'a encore été publié.</p>`}`;
 }
@@ -893,7 +1138,7 @@ function tirer(){
 }
 
 // ---------------------------------------------------------------- moteur
-const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes};
+const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, instagram:vInstagram};
 function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
 function rendre(force){
   if (!E) return;
@@ -944,7 +1189,8 @@ async function surveiller(){
     if (v !== version) { const avant = version; await charger(); if (avant) toast("✨ <b>Nouveau résultat</b> d'un de tes agents."); } } catch(e) {}
   setTimeout(surveiller, 2500);
 }
-charger(true).then(() => { surveiller(); suivre(); });
+charger(true).then(() => { surveiller(); suivre();
+  const lu = E.analyste.lu_le; if ((E.instagram || {}).via === "zernio" && (!lu || Date.now() - new Date(lu) > 6 * 3600e3)) actualiser(true); });
 </script>
 </body>
 </html>
