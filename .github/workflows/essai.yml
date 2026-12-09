@@ -54,3 +54,5 @@ jobs:
           python publier.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt
       - name: Tableau de bord (lit les résultats des agents, ne sert aucun fichier secret)
         run: python tableau.py --essai
+      - name: Zernio (faux serveur : clé, chiffres, leçons, compte sans post, publication)
+        run: python .github/essai_zernio.py
