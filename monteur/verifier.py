@@ -11,7 +11,7 @@ Résultat : verif.json dans le dossier du clip. Code de sortie 0 = tout est bon,
 import difflib, json, sys
 from pathlib import Path
 
-from outils import ICI, blancs, dire, energie, erreur, lufs, sonde, transcrire
+from outils import ICI, blancs, calme, dire, energie, erreur, lufs, sonde, transcrire
 
 ZONE_HAUT, ZONE_BAS = 270, 1480
 
@@ -42,9 +42,16 @@ def verifier(dossier):
          f"{info['w']}x{info['h']}, {info['fps']:.0f} images/s, {dur:.1f} s")
 
     # 1. blancs : silences mesurés au son de la voix (18 dB sous la voix normale), plus les gros trous entre les mots
-    calmes = [(round(a, 1), round(b - a, 2)) for a, b in blancs(energie(dossier / "coupe.mp4"), mini=0.5)]
+    db = energie(dossier / "coupe.mp4")
+    calmes = [(round(a, 1), round(b - a, 2)) for a, b in blancs(db, mini=0.5)]
+    cm = calme(db) if len(db) else []
+    def surtout_calme(a, b):
+        # un trou entre deux mots n'est un blanc que s'il est vraiment calme : des rires ou un mot que
+        # Whisper n'a pas entendu, ce n'est pas un blanc (et Whisper ne place pas les mots pareil sur chaque ordinateur)
+        z = cm[int(a / 0.02): int(b / 0.02)]
+        return len(z) == 0 or sum(bool(x) for x in z) / len(z) >= 0.4
     trous = [(round(km[i]["fin"], 1), round(km[i + 1]["debut"] - km[i]["fin"], 2)) for i in range(len(km) - 1)
-             if km[i + 1]["debut"] - km[i]["fin"] > 1.0]
+             if km[i + 1]["debut"] - km[i]["fin"] > 1.0 and surtout_calme(km[i]["fin"], km[i + 1]["debut"])]
     if km and km[0]["debut"] > 0.5:
         trous.insert(0, (0.0, round(km[0]["debut"], 2)))
     note("blancs", not calmes and not trous,
