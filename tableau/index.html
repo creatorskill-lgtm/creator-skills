@@ -41,15 +41,16 @@ button{font:inherit;color:inherit}
 @keyframes pouls{0%{box-shadow:0 0 0 0 #9ad27a88}70%{box-shadow:0 0 0 8px #9ad27a00}100%{box-shadow:0 0 0 0 #9ad27a00}}
 /* colonne principale + barre du haut */
 .colonne{min-width:0;display:flex;flex-direction:column}
-.haut-page{display:flex;align-items:center;gap:24px;height:66px;position:relative;z-index:40;margin:4px 0 34px}
-.haut-page .zone-saisie{flex:1;position:relative;height:66px;max-width:900px}
+.haut-page{display:flex;align-items:center;justify-content:flex-end;gap:24px;height:56px;position:relative;z-index:40;margin:4px 0 26px}
+/* le chat de l'équipe : en bas de l'écran, il s'ouvre vers le haut */
+.zone-saisie{position:sticky;bottom:18px;z-index:40;height:66px;width:100%;max-width:900px;align-self:center;margin-top:34px}
 .icones-haut{display:flex;gap:0;margin-left:auto}
 .icones-haut button{all:unset;cursor:pointer;width:56px;height:56px;border-radius:50%;background:var(--noir);color:#fff;display:grid;place-items:center;margin-left:-6px;box-shadow:0 0 0 3px var(--fond);transition:.15s}
 .icones-haut button:hover{transform:translateY(-2px)}
 .icones-haut svg{width:24px;height:24px}
-.barre-bas{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;border-radius:33px;transition:.2s}
+.barre-bas{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;border-radius:33px;transition:.2s;background:var(--fond);box-shadow:0 18px 40px -18px #14141440}
 .barre-bas.ouverte{background:var(--panneau);box-shadow:0 30px 60px -20px #14141455,0 0 0 1.5px #e9e1d2}
-.saisie{order:-1;display:flex;align-items:center;gap:14px;padding:5px;height:66px}
+.saisie{order:1;display:flex;align-items:center;gap:14px;padding:5px;height:66px}
 .barre-bas .av{width:52px;height:52px;border-radius:50%;background:var(--rose);display:grid;place-items:center;flex:none;color:var(--encre)}
 .barre-bas .av svg{width:24px;height:24px}
 .barre-bas .champ{flex:1;display:flex;align-items:center;gap:12px;background:transparent;border:1.5px solid #e6dccb;border-radius:999px;height:56px;padding:0 6px 0 22px;min-width:0;background:#fffaf2}
@@ -365,7 +366,7 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 .bv-prive{display:flex;gap:10px;align-items:center;color:var(--doux);font-size:14px;margin-top:22px;position:relative}
 @media(max-width:1350px){.accueil{grid-template-columns:minmax(0,1fr)}.droite{position:static}}
 @media(max-width:1200px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}.chemin{grid-template-columns:repeat(2,minmax(0,1fr))}.cibles{display:none}}
-@media(max-width:800px){.coque{grid-template-columns:minmax(0,1fr);margin:0;padding:10px;gap:14px;border:none}.menu{position:static;height:auto;padding:16px;border-radius:22px}.menu nav{flex-direction:row;overflow-x:auto;gap:18px}.menu nav .groupe,.menu .bas,.menu .profil-lien{display:none}.menu nav button.actif::before{display:none}.logo{margin:0 0 12px;font-size:24px}.haut-page{margin:0 0 20px}.icones-haut{display:none}.salut{font-size:36px}.grille,.stats{grid-template-columns:minmax(0,1fr)}.s3,.s4,.s5,.s6,.s7,.s8,.s12{grid-column:1/-1}.heros h2,.heros p{max-width:100%}.heros h2{font-size:34px}.ligne{grid-template-columns:52px 1fr}.ligne>:nth-child(n+3){display:none}.liste-detail{grid-template-columns:minmax(0,1fr)}.rang.actif{margin-right:0;border-radius:24px;padding-right:18px}.detail{margin:12px 0 0;border-radius:28px}.chemin{grid-template-columns:1fr}.vide .t{font-size:32px;max-width:100%}.vide p,.depot{max-width:100%}.bv-carte{padding:28px 22px}.bv-carte h1{font-size:30px}.clips{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.coque{grid-template-columns:minmax(0,1fr);margin:0;padding:10px;gap:14px;border:none}.menu{position:static;height:auto;padding:16px;border-radius:22px}.menu nav{flex-direction:row;overflow-x:auto;gap:18px}.menu nav .groupe,.menu .bas,.menu .profil-lien{display:none}.menu nav button.actif::before{display:none}.logo{margin:0 0 12px;font-size:24px}.haut-page{display:none}.icones-haut{display:none}.salut{font-size:36px}.grille,.stats{grid-template-columns:minmax(0,1fr)}.s3,.s4,.s5,.s6,.s7,.s8,.s12{grid-column:1/-1}.heros h2,.heros p{max-width:100%}.heros h2{font-size:34px}.ligne{grid-template-columns:52px 1fr}.ligne>:nth-child(n+3){display:none}.liste-detail{grid-template-columns:minmax(0,1fr)}.rang.actif{margin-right:0;border-radius:24px;padding-right:18px}.detail{margin:12px 0 0;border-radius:28px}.chemin{grid-template-columns:1fr}.vide .t{font-size:32px;max-width:100%}.vide p,.depot{max-width:100%}.bv-carte{padding:28px 22px}.bv-carte h1{font-size:30px}.clips{grid-template-columns:minmax(0,1fr)}}
 
 @font-face{font-family:"Titre";src:url("/f/monteur/polices/Outfit.ttf") format("truetype");font-weight:100 900}
 .salut,.titre-section h2,.stat h3,.jour-titre,.heros h2,.vide .t,.bv-carte h1,.t,.lecture p:first-child{font-family:"Titre","Texte",sans-serif}
@@ -450,18 +451,18 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 </aside>
 <div class="colonne">
   <div class="haut-page">
-    <div class="zone-saisie"><div class="barre-bas" id="barre">
-      <div class="fil-tete"><b>Ton équipe</b><div class="puces"><button class="puce" onclick="nouvelle()">Nouvelle conversation</button><button class="puce" onclick="replier()">Réduire</button></div></div>
-      <div class="fil" id="fil"></div>
-      <div class="saisie">
-        <div class="av" id="av"></div>
-        <div class="qui"><span id="etat-equipe"></span></div>
-        <label class="champ"><input id="q" placeholder="Demande à ton équipe…" onkeydown="if(event.key==='Enter')envoyerSaisie()" onfocus="if(CONV.messages.length)deplier()"><span class="cibles"><span>Pour :</span><button class="cible actif" data-c="" onclick="choisirCible(this)">Équipe</button><button class="cible" data-c="Pour l'Analyste" onclick="choisirCible(this)">Analyste</button><button class="cible" data-c="Pour le Scripteur" onclick="choisirCible(this)">Scripteur</button><button class="cible" data-c="Pour le Monteur" onclick="choisirCible(this)">Monteur</button><button class="cible" data-c="Pour le Publieur" onclick="choisirCible(this)">Publieur</button></span><button class="envoyer" id="envoyer" title="Envoyer" onclick="CONV.en_cours?arreter():envoyerSaisie()"></button></label>
-      </div>
-    </div></div>
     <div class="icones-haut"><button title="Mon profil" data-i="profil" onclick="ouvrirBienvenue(1)"></button><button title="Ton équipe" data-i="cloche" onclick="basculerChat()"></button><button title="Mes réglages" data-i="reglages" onclick="voirReglages()"></button></div>
   </div>
   <main id="vue"></main>
+  <div class="zone-saisie"><div class="barre-bas" id="barre">
+    <div class="fil-tete"><b>Ton équipe</b><div class="puces"><button class="puce" onclick="nouvelle()">Nouvelle conversation</button><button class="puce" onclick="replier()">Réduire</button></div></div>
+    <div class="fil" id="fil"></div>
+    <div class="saisie">
+      <div class="av" id="av"></div>
+      <div class="qui"><span id="etat-equipe"></span></div>
+      <label class="champ"><input id="q" placeholder="Demande à ton équipe…" onkeydown="if(event.key==='Enter')envoyerSaisie()" onfocus="if(CONV.messages.length)deplier()"><span class="cibles"><span>Pour :</span><button class="cible actif" data-c="" onclick="choisirCible(this)">Équipe</button><button class="cible" data-c="Pour l'Analyste" onclick="choisirCible(this)">Analyste</button><button class="cible" data-c="Pour le Scripteur" onclick="choisirCible(this)">Scripteur</button><button class="cible" data-c="Pour le Monteur" onclick="choisirCible(this)">Monteur</button><button class="cible" data-c="Pour le Publieur" onclick="choisirCible(this)">Publieur</button></span><button class="envoyer" id="envoyer" title="Envoyer" onclick="CONV.en_cours?arreter():envoyerSaisie()"></button></label>
+    </div>
+  </div></div>
 </div>
 </div>
 <div class="grand" id="grand" onclick="if(event.target===this)fermerGrand()"></div>
@@ -569,7 +570,7 @@ function dessinerFil(){
     + (!CONV.en_cours && dernier && dernier.qui === "equipe" && /\?\s*$|«\s*oui\s*»|\*\*oui\*\*/i.test(dernier.texte.slice(-220)) ? `<div class="reponses">${/oui/i.test(dernier.texte.slice(-220)) ? `<button class="puce" onclick="demander('oui')">Oui</button>` : ""}<button class="puce" onclick="$('#q').focus()">Répondre…</button></div>` : "");
   if (!CONV.en_cours && dernier && dernier.qui === "erreur" && /Connecter Claude/.test(dernier.texte))
     $("#fil").innerHTML += `<div class="reponses"><button class="puce" onclick="connecterClaude()">${ic("fleche")} Connecter Claude</button></div>`;
-  if (!m.length) $("#fil").innerHTML = `<div class="msg equipe">Salut ! Écris ce que tu veux dans la barre ci-dessus : un script, un bilan, une légende… Ton équipe s'en occupe ici.</div>`;
+  if (!m.length) $("#fil").innerHTML = `<div class="msg equipe">Salut ! Écris ce que tu veux dans la barre ci-dessous : un script, un bilan, une légende… Ton équipe s'en occupe ici.</div>`;
   const f = $("#fil"); if (m.length !== vuMsg) { f.scrollTop = f.scrollHeight; vuMsg = m.length; }
   $("#av").innerHTML = CONV.en_cours ? `<span class="roue"></span>` : avatar();
   const b = $("#envoyer"); b.classList.toggle("stop", CONV.en_cours); b.innerHTML = ic(CONV.en_cours ? "stop" : "fleche"); b.title = CONV.en_cours ? "Arrêter" : "Envoyer";
@@ -928,7 +929,7 @@ function vInstagram(){
       <div class="debloque"><span class="rond-coul" style="--c:var(--bleu)">${ic("publier")}</span><div><b>Le Publieur</b><div class="mini">publie à l'heure prévue, même ordinateur éteint, après ton « oui ».</div></div></div>
       <h3 class="tuto-mini" style="margin-top:24px">Il te faut</h3>
       <ul class="liste-simple"><li>Ton téléphone avec l'app Instagram</li><li>Ton mot de passe Instagram</li><li>Une adresse e-mail</li></ul>
-      <p class="mini" style="margin-top:18px">Bloqué à une étape ? Écris-le dans la barre du haut : ton équipe t'aide.</p></div></div>
+      <p class="mini" style="margin-top:18px">Bloqué à une étape ? Écris-le dans la barre du bas : ton équipe t'aide.</p></div></div>
   </div>`;
 }
 
