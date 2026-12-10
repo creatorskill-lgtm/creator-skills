@@ -116,6 +116,34 @@ def fiche_voix(d):
             "phrases": guillemets(section(v, "10 phrases"))[:6], "jamais": section(v, "ce qu").strip()[:300]}
 
 
+def strategie():
+    """Ta stratégie (strategie.json, écrit par ton équipe) : client idéal, thématiques, problèmes, angles, accroches."""
+    d = lire_json(ICI / "strategie.json", None)
+    return d if isinstance(d, dict) and d.get("accroches") is not None else None
+
+
+def notes():
+    """Note ton post : les notes sur 100 (scripteur/notes/*.json), la plus récente d'abord."""
+    out = []
+    for f in sorted((ICI / "scripteur" / "notes").glob("*.json"), reverse=True)[:20]:
+        n = lire_json(f, None)
+        if not isinstance(n, dict) or n.get("note") is None: continue
+        n["texte"] = lire(ICI / str(n.get("fichier", ""))) if n.get("fichier") and ".." not in str(n.get("fichier")) else ""
+        out.append(n)
+    attente = [f.name for f in (ICI / "scripteur" / "notes").glob("a-noter-*.txt") if not f.with_name(f.name[8:-4] + ".json").exists()]
+    return {"liste": out, "en_attente": len(attente)}
+
+
+def a_noter(texte):
+    """Le texte collé dans « Note ton post » : écrit dans un fichier, l'équipe reçoit juste son chemin."""
+    texte = str(texte or "").replace("\r\n", "\n").strip()
+    if len(texte) < 20: raise ValueError("Colle un texte un peu plus long (ton script, ta légende ou ton carrousel).")
+    d = ICI / "scripteur" / "notes"; d.mkdir(parents=True, exist_ok=True)
+    f = d / f"a-noter-{time.strftime('%Y-%m-%d-%H%M%S')}.txt"
+    f.write_text(texte[:8000], encoding="utf-8")
+    return rel(f)
+
+
 def monteur():
     d = ICI / "monteur" / "clips"
     clips = []
@@ -371,13 +399,13 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():
     """Change dès qu'un agent écrit un résultat : la page se met à jour toute seule."""
     v = 0.0
-    for sous in ["profil.json", "ma-da.md", "carrousel/inspirations", "monteur/inspirations", "analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
+    for sous in ["profil.json", "strategie.json", "scripteur/notes", "ma-da.md", "carrousel/inspirations", "monteur/inspirations", "analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
         p = ICI / sous
         if not p.exists(): continue
         fichiers = [p] if p.is_file() else [p] + [x for x in p.rglob("*") if "calques" not in x.parts and "__pycache__" not in x.parts]
@@ -744,6 +772,9 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/chiffres":
             if not cle_instagram(): return self.envoyer(400, {"erreur": "Connecte d'abord ton Instagram (menu « Instagram »)."})
             CHIFFRES.lancer(); return self.envoyer(200, {"ok": True})
+        if route == "/api/noter":
+            try: return self.envoyer(200, {"ok": True, "fichier": a_noter(corps.get("texte"))})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/demander":
             texte = str(corps.get("texte", "")).strip()[:8000]
             if not texte: return self.envoyer(400, {"erreur": "demande vide"})

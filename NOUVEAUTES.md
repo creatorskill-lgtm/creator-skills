@@ -2,6 +2,10 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.7
+- Nouveau menu « Ma stratégie » : ton équipe pose une fois pour toutes ton client idéal (avec ses mots et 3 questions pour vérifier sur de vrais clients), tes 4 thématiques, les vrais problèmes de ta cible, tes angles et 100 accroches. Clique sur une accroche : le Scripteur en fait un script. Tes scripts et ta semaine partent ensuite de ta stratégie.
+- Nouveau menu « Note ton post » : colle n'importe quel texte (script, légende, carrousel). Ton équipe le note sur 100 (accroche, corps, fin), te montre les 3 phrases à changer d'abord et te propose 10 autres accroches.
+
 ## 2026.12.10.6
 - Nouvelle carte « Ta voix » en haut de la page Scripts : tes chiffres (mots par phrase, phrases courtes, tu ou vous), tes petits mots, tes expressions et tes phrases à toi, gardées mot pour mot. Tu vois d'un coup d'œil comment ton équipe a appris à parler comme toi. Elle apparaît dès que le Scripteur a analysé tes vidéos.
 - Le titre des carrousels s'affiche proprement dans le tableau de bord.

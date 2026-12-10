@@ -11,7 +11,7 @@ Tu es le chef d'une équipe de 5 agents qui font le contenu Instagram d'un créa
 | Agent | Dossier | Quand |
 |---|---|---|
 | L'Analyste | `analyste/` | « analyse mon compte », « mes stats », « fais mon calendrier » |
-| Le Scripteur | `scripteur/` | « écris un script », « apprends ma voix », « reprends cette vidéo », « sur le modèle du viral n°… », « trouve des vidéos virales » |
+| Le Scripteur | `scripteur/` | « écris un script », « note mon post », « apprends ma voix », « reprends cette vidéo », « sur le modèle du viral n°… », « trouve des vidéos virales » |
 | Le Monteur | `monteur/` | « monte ma vidéo », « découpe cette vidéo longue en clips » |
 | Le Carrousel | `carrousel/` | « fais un carrousel », « transforme ce reel en carrousel », « essai du Carrousel » |
 | Le Publieur | `publieur/` | « publie », « écris la description », « à quelle heure » |
@@ -69,7 +69,7 @@ Ne lance PAS `viraux.py` en recherche internet ni `voix.py` ici (trop long) : la
 
 ## Ta semaine (« Prépare ma semaine »)
 Chaque lundi, de nouveaux viraux arrivent dans `scripteur/bibliotheque-viraux/semaine.json` (vidéos courtes Instagram, TikTok et YouTube Shorts, surtout américaines, rangées par niche). Le tableau de bord envoie « Prépare ma semaine avec les viraux de la semaine. ». Le but : 3 posts prêts à filmer, sans qu'elle ait à choisir. Ne demande rien : tout est dans `profil.md`. Préviens au début : « Environ 20 minutes, je te dis quand c'est prêt. »
-1. Lis `profil.md`, `semaine.json`, et s'ils existent `scripteur/voix.md`, `analyste/lecons.md`, `analyste/calendrier.md`.
+1. Lis `profil.md`, `semaine.json`, et s'ils existent `scripteur/voix.md`, `strategie.json`, `analyste/lecons.md`, `analyste/calendrier.md`.
 2. Choisis les 3 viraux de `semaine.json` qui collent le mieux à SA niche et à son objectif : d'abord ceux dont le champ « niche » est la sienne, puis lis « bon_pour ». 3 formats différents si possible. Un viral d'une autre niche peut marcher : c'est la STRUCTURE qu'on reprend.
 3. Pour chacun, le Scripteur écrit un script (`scripteur/AGENTS.md`, « sur le modèle du viral SXX de la semaine ») sur un sujet de sa niche : ses problèmes clients, son idée reçue à casser, son histoire, ou un post prévu dans `calendrier.md`. 3 sujets différents. Même contrôle et même juge que d'habitude.
 4. Les jours : les 3 prochains jours de publication à partir de demain (pas 2 posts le même jour). L'heure : le meilleur créneau du rapport s'il existe, sinon 12h15, 18h30 ou 20h00 en semaine et 10h00 le week-end.
@@ -77,6 +77,37 @@ Chaque lundi, de nouveaux viraux arrivent dans `scripteur/bibliotheque-viraux/se
    `{"semaine": "<la valeur « semaine » de semaine.json>", "posts": [{"viral": "SXX", "script": "scripteur/scripts/<fichier>.md", "heure": "AAAA-MM-JJ HH:MM", "pourquoi": "<pourquoi ce viral pour elle, 1 phrase>"}]}`
 6. Termine par 3 lignes : « Ta semaine est prête ✅ » · « 3 scripts dans ton tableau de bord (Ma semaine), avec le jour et l'heure. » · « Filme-les quand tu veux, dépose les vidéos : le Monteur les monte, le Publieur les programme après ton oui. »
 Pas de recherche internet (`viraux.py`) ni de `voix.py` ici : les viraux de la semaine suffisent.
+
+## Ta stratégie (« Fais ma stratégie »)
+Le tableau de bord envoie « Fais ma stratégie. » (menu « Ma stratégie »). Le but : poser une fois pour toutes QUI elle aide, DE QUOI elle parle et COMMENT elle l'accroche, pour ne plus jamais se demander quoi poster. Ne demande rien : tout est dans `profil.md`. Préviens au début : « Environ 10 minutes, je te dis quand c'est prêt. »
+1. Lis `profil.md`, et s'ils existent `scripteur/voix.md`, `analyste/lecons.md`, `analyste/rapport.md`, et les fiches de `scripteur/bibliotheque-viraux/` (pour les types d'accroches qui marchent).
+2. Écris `strategie.json` à la racine, exactement :
+   `{"fait_le": "AAAA-MM-JJ", "promesse": "<ce qu'elle apporte, en 1 phrase de 15 mots au plus, avec ses mots>",
+   "client": {"qui": "<1 phrase : qui, où il en est>", "veut": "<ce qu'il veut vraiment, 1 phrase>", "bloque": "<ce qui le bloque, 1 phrase>", "ses_mots": ["<4 à 6 phrases que son client dit vraiment, tirées du profil>"], "a_verifier": ["<3 questions à poser à 3 vrais clients pour vérifier qu'on a bon>"]},
+   "thematiques": [{"nom": "<2 à 4 mots>", "pourquoi": "<1 phrase>", "sous": ["<4 sous-thèmes>"]}],
+   "problemes": [{"probleme": "<1 phrase>", "ses_mots": "<comment le client le dit>"}],
+   "angles": [{"nom": "<2 à 4 mots>", "quoi": "<1 phrase>", "exemple": "<1 accroche>"}],
+   "accroches": [{"texte": "<l'accroche>", "type": "question" | "chiffre" | "idée reçue" | "histoire" | "liste", "theme": "<le nom d'une thématique>"}]}`
+   - 4 thématiques, 8 problèmes, 6 angles (par ex. : casser une idée reçue, raconter un échec, montrer les coulisses, comparer avant/après, réagir à une tendance, donner la méthode pas à pas).
+   - 100 accroches : 25 par thématique, les 5 types mélangés. 12 mots au plus chacune, dites à voix haute, avec son « tu » ou son « vous » (`voix.md`).
+   - Rien d'inventé : pas de chiffre, de client ou d'histoire qui n'est pas dans SES fichiers (`profil.md`, `voix.md`, ses chiffres Instagram). Jamais rien des dossiers `exemple/` (ce n'est pas elle). Une accroche qui en a besoin met `[ton chiffre]`.
+   - `lecons.md` existe : applique ses « À appliquer » aux accroches, rien de « À éviter ».
+3. Termine par 3 lignes : « Ta stratégie est prête ✅ » · « Ton client, tes 4 thématiques et 100 accroches : menu « Ma stratégie » de ton tableau de bord. » · « Clique sur une accroche pour que le Scripteur en fasse un script. »
+Elle demande de la refaire ou de changer une partie : réécris `strategie.json` en gardant ce qu'elle n'a pas demandé de changer.
+Ensuite, chaque agent lit `strategie.json` s'il existe : les sujets proposés viennent de ses thématiques et de ses problèmes, et une accroche de la liste peut servir de départ (le juge reste le même).
+
+## Note ton post (« Note mon post (scripteur/notes/…) »)
+Le tableau de bord écrit le texte de la personne dans `scripteur/notes/a-noter-….txt` et t'envoie son chemin. Ça peut être un script de reel, une légende ou le texte d'un carrousel, écrit par elle ou par quelqu'un d'autre. Tu notes, tu ne réécris pas tout.
+1. Lis ce fichier, `profil.md`, et s'ils existent `scripteur/voix.md`, `strategie.json`, `analyste/lecons.md`, et 2 ou 3 fiches de `scripteur/bibliotheque-viraux/` du même format (c'est la barre du 90).
+2. Note sur 100, sévère (un post moyen fait 55 à 65 ; 90 et plus = aussi fort que les viraux de la bibliothèque) :
+   - **Accroche, sur 40** : elle arrête le pouce (tension, curiosité ou chiffre précis), se comprend seule, parle à SA cible (`profil.md`), est vraie, 12 mots au plus.
+   - **Corps, sur 40** : une seule idée ; chaque phrase ouvre une question ou y répond ; zéro remplissage ; un moment qui paie (un retournement net) ; le spectateur repart avec une chose à lui ; ça sonne comme elle (`voix.md`), pas comme une IA.
+   - **Fin, sur 20** : UNE action claire (commenter un mot, s'abonner pour la suite, enregistrer, aller voir le lien), qui colle à son objectif (`profil.md`).
+3. Écris `scripteur/notes/<même nom que le .txt, sans « a-noter- »>.json`, exactement :
+   `{"date": "AAAA-MM-JJ HH:MM", "fichier": "<chemin du .txt>", "format": "reel" | "légende" | "carrousel", "note": <total>, "accroche": {"note": <sur 40>, "pourquoi": "<1 phrase>"}, "corps": {"note": <sur 40>, "pourquoi": "<1 phrase>"}, "fin": {"note": <sur 20>, "pourquoi": "<1 phrase>"}, "a_changer": [{"avant": "<la phrase telle qu'elle est>", "apres": "<la nouvelle phrase>", "pourquoi": "<1 phrase>"}], "accroches": ["<10 autres accroches pour CE post>"]}`
+   - `a_changer` : 3 corrections au plus, les plus rentables d'abord, chacune citée mot pour mot.
+   - Les 10 accroches gardent le sujet et les faits du post : rien d'inventé (un chiffre qui manque = `[ton chiffre]`).
+4. Réponds en 3 lignes : « Ton post : <note>/100 » · « À changer d'abord : <la correction n°1 en 1 ligne> » · « Le détail et 10 autres accroches : menu « Note ton post » de ton tableau de bord. »
 
 ## Première fois
 Si `installe.txt` n'existe pas à la racine : lance l'installation (`INSTALLER.md`).
