@@ -1255,44 +1255,58 @@ const semaineFraiche = () => { const d = dateDe(E.semaine && E.semaine.semaine);
 const dateCourte = t => { const d = dateDe(t); return d ? `${d.getDate()} ${MOIS[d.getMonth()]}` : ""; };
 function viralSemaine(n){ return (E.semaine.viraux || []).find(x => x.n === n); }
 function reprendreSemaine(n){ const v = viralSemaine(n); fermerGrand(); demander(`Écris-moi un script sur le modèle du viral ${v.n} de la semaine (« ${v.type} »), avec une de mes histoires.`); }
-const lecteurIG = (v, h) => `<iframe class="ig" src="https://www.instagram.com/reel/${encodeURIComponent(v.code)}/embed" style="height:${h}px" loading="lazy" allowfullscreen scrolling="no" title="Reel de @${esc(v.compte)}"></iframe>`;
-function jouer(el, n){ const v = viralSemaine(n); el.outerHTML = lecteurIG(v, 560); }
+// Instagram, YouTube Shorts ou TikTok : le lecteur officiel de chaque plateforme
+const PLATEFORMES = {instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok"};
+const plateforme = v => PLATEFORMES[v.plateforme] ? v.plateforme : "instagram";
+const nomCompte = v => v.nom || String(v.compte || "").replace(/^(yt|tt):(channel\/)?@?/, "");
+function lecteur(v, h){
+  const id = encodeURIComponent(v.code), p = plateforme(v);
+  const src = p === "youtube" ? `https://www.youtube.com/embed/${id}?rel=0&playsinline=1` : p === "tiktok" ? `https://www.tiktok.com/embed/v2/${id}` : `https://www.instagram.com/reel/${id}/embed`;
+  return `<iframe class="ig" src="${src}" style="height:${h}px" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" scrolling="no" title="Vidéo de ${esc(nomCompte(v))} sur ${PLATEFORMES[p]}"></iframe>`;
+}
+function jouer(el, n){ const v = viralSemaine(n); el.outerHTML = lecteur(v, 560); }
 function ouvrirSemaine(n){
   const v = viralSemaine(n);
   $("#grand").innerHTML = `<div class="fiche-v large" onclick="event.stopPropagation()">
-    <div class="video-v">${lecteurIG(v, 640)}</div>
+    <div class="video-v">${lecteur(v, 640)}</div>
     <div>
-      <div class="puces" style="margin-bottom:14px"><span class="etiquette ${TEINTE_V[v.format] || ""}">${esc(v.format)}</span><span class="etiquette">${esc(v.niche)}</span></div>
-      <h3>${esc(v.type)}</h3><div style="color:var(--doux)">@${esc(v.compte)} · ${dateCourte(v.date)} · ${v.duree} s</div>
+      <div class="puces" style="margin-bottom:14px"><span class="etiquette ${TEINTE_V[v.format] || ""}">${esc(v.format)}</span><span class="etiquette">${esc(v.niche)}</span><span class="etiquette">${PLATEFORMES[plateforme(v)]}</span></div>
+      <h3>${esc(v.type)}</h3><div style="color:var(--doux)">${esc(nomCompte(v))} · ${dateCourte(v.date)} · ${v.duree} s</div>
       <div class="chiffres-v"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).replace(".", ","))}</b>que d'habitude</div><div><b>${vuesCourt(v.likes || 0)}</b>likes</div><div><b>${nb(v.commentaires || 0)}</b>commentaires</div></div>
       <div class="boite" style="background:#0000000d;font-size:18px;font-weight:600;margin-top:18px">« ${esc(v.accroche)} »<div style="font-size:13.5px;font-weight:500;color:var(--doux);margin-top:6px">En VO : « ${esc(v.accroche_en)} »</div></div>
       <div class="t" style="font-size:20px;margin:24px 0 0">La structure, temps par temps</div>
       <ol>${v.structure.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
       <div class="t" style="font-size:20px;margin:22px 0 0">Bon pour</div><div class="boite" style="background:#0000000d">${esc(v.bon_pour)}</div>
       <div class="t" style="font-size:20px;margin:22px 0 0">Ce que ton script reprend</div><div class="boite" style="background:#0000000d">La forme, jamais les mots : ${esc(v.reprendre)}</div>
-      <div class="puces" style="margin-top:24px;align-items:center"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><a class="puce" href="${esc(v.lien)}" target="_blank" rel="noopener">${ic("lecture")} Ouvrir sur Instagram</a><button class="puce" onclick="fermerGrand()">Fermer</button></div>
+      <div class="puces" style="margin-top:24px;align-items:center"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><a class="puce" href="${esc(v.lien)}" target="_blank" rel="noopener">${ic("lecture")} Ouvrir sur ${PLATEFORMES[plateforme(v)]}</a><button class="puce" onclick="fermerGrand()">Fermer</button></div>
     </div></div>`;
   $("#grand").classList.add("ouvert");
 }
 function carteSemaine(v){
   return `<div class="viral ${TEINTE_V[v.format] || "bloc"}">
     <div class="haut"><span class="etiquette">${esc(v.format)}</span><span class="mini" style="opacity:.75;font-weight:600">${esc(v.niche)}</span></div>
-    <button class="ecran-v" onclick="jouer(this,'${v.n}')"><span class="play">${ic("lecture")}</span><span>Voir la vidéo</span><span class="mini">@${esc(v.compte)} · ${v.duree} s</span></button>
+    <button class="ecran-v" onclick="jouer(this,'${v.n}')"><span class="play">${ic("lecture")}</span><span>Voir la vidéo</span><span class="mini">${PLATEFORMES[plateforme(v)]} · ${esc(nomCompte(v))} · ${v.duree} s</span></button>
     <div class="acc">${esc(v.accroche)}</div>
     <div class="chiffres"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).split(".")[0])}</b>que d'habitude</div><div><b>${vuesCourt(v.likes || 0)}</b>likes</div></div>
     <div class="bas-v"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><button class="puce sur-couleur" onclick="ouvrirSemaine('${v.n}')">Voir le détail</button></div>
   </div>`;
 }
+let NICHE_V = null;
 function vBibliotheque(){
-  const S = (E.semaine && E.semaine.viraux) || [], B = E.bibliotheque || [];
-  if (!S.length) ONGLET_V = "classiques";
+  const S0 = (E.semaine && E.semaine.viraux) || [], B = E.bibliotheque || [], mes = E.ma_niche || [];
+  if (!S0.length) ONGLET_V = "classiques";
+  const niches = [...new Set(S0.map(v => v.niche))].sort((a, b) => S0.filter(v => v.niche === b).length - S0.filter(v => v.niche === a).length);
+  const aMoi = S0.filter(v => mes.includes(v.niche));
+  if (NICHE_V === null || (NICHE_V === "ma" && !aMoi.length) || (NICHE_V !== "ma" && NICHE_V !== "toutes" && !niches.includes(NICHE_V))) NICHE_V = aMoi.length ? "ma" : "toutes";
+  const S = NICHE_V === "ma" ? aMoi : NICHE_V === "toutes" ? S0 : S0.filter(v => v.niche === NICHE_V);
   const liste0 = ONGLET_V === "semaine" ? S : B;
   const filtres = FORMATS_V.filter(f => f === "Tous" || liste0.some(v => v.format === f));
   if (!filtres.includes(FILTRE_V)) FILTRE_V = "Tous";
   const liste = liste0.filter(v => FILTRE_V === "Tous" || v.format === FILTRE_V).sort((a, b) => b.x * Math.log10(b.vues) - a.x * Math.log10(a.vues));
   const onglet = (k, t) => `<button class="puce ${ONGLET_V === k ? "actif" : ""}" onclick="ONGLET_V='${k}';FILTRE_V='Tous';rendre(true)">${t}</button>`;
-  return `<div class="grille"><div class="bloc or heros s12" style="min-height:250px"><span class="etiquette">${S.length ? `Sélection du ${dateCourte(E.semaine.semaine)} · ${S.length} reels Instagram · renouvelée chaque lundi` : `${B.length} viraux décortiqués`}</span>${motif("idee")}<div><h2 class="t">Les viraux de la semaine</h2><p>Les reels qui ont fait bien plus de vues que d'habitude sur leur compte, surtout aux États-Unis, découpés phrase par phrase et traduits. Choisis un modèle : ton équipe écrit ton script sur sa structure, avec ton histoire à toi.</p><button class="bouton" onclick="demander('Trouve des vidéos virales dans ma niche.')">Trouver des viraux dans ma niche ${ic("fleche")}</button></div></div></div>
-  <div class="titre-section"><div class="puces">${S.length ? onglet("semaine", "Cette semaine") : ""}${onglet("classiques", "Les classiques")}<span style="width:14px"></span>${filtres.map(f => `<button class="puce ${FILTRE_V === f ? "actif" : ""}" onclick="FILTRE_V=${js(f)};rendre(true)">${esc(f)}</button>`).join("")}</div><span class="mini" style="color:var(--doux)">${liste.length} modèle${liste.length > 1 ? "s" : ""}</span></div>
+  return `<div class="grille"><div class="bloc or heros s12" style="min-height:250px"><span class="etiquette">${S0.length ? `Sélection du ${dateCourte(E.semaine.semaine)} · ${S0.length} vidéos (${Object.keys(PLATEFORMES).filter(p => S0.some(v => plateforme(v) === p)).map(p => PLATEFORMES[p]).join(", ")}) · renouvelée chaque lundi` : `${B.length} viraux décortiqués`}</span>${motif("idee")}<div><h2 class="t">Les viraux de la semaine</h2><p>Les vidéos courtes qui ont fait bien plus de vues que d'habitude sur leur compte, surtout aux États-Unis, découpées phrase par phrase et traduites. Choisis un modèle : ton équipe écrit ton script sur sa structure, avec ton histoire à toi.</p><button class="bouton" onclick="demander('Trouve des vidéos virales dans ma niche.')">Trouver des viraux dans ma niche ${ic("fleche")}</button></div></div></div>
+  ${ONGLET_V === "semaine" && S0.length ? `<div class="puces" style="margin:18px 0 -4px;align-items:center"><span class="mini" style="color:var(--doux);font-weight:700">Niche :</span>${aMoi.length ? `<button class="puce ${NICHE_V === "ma" ? "actif" : ""}" onclick="NICHE_V='ma';FILTRE_V='Tous';rendre(true)">Ma niche (${aMoi.length})</button>` : ""}<button class="puce ${NICHE_V === "toutes" ? "actif" : ""}" onclick="NICHE_V='toutes';FILTRE_V='Tous';rendre(true)">Toutes (${S0.length})</button><select class="puce" onchange="NICHE_V=this.value;FILTRE_V='Tous';rendre(true)"><option value="">Une autre niche…</option>${niches.map(n => `<option value="${esc(n)}" ${NICHE_V === n ? "selected" : ""}>${esc(n)} (${S0.filter(v => v.niche === n).length})</option>`).join("")}</select>${!mes.length ? `<span class="mini" style="color:var(--doux)">Ta niche n'est pas encore suivie : choisis la plus proche, ou clique « Trouver des viraux dans ma niche ».</span>` : ""}</div>` : ""}
+  <div class="titre-section"><div class="puces">${S0.length ? onglet("semaine", "Cette semaine") : ""}${onglet("classiques", "Les classiques")}<span style="width:14px"></span>${filtres.map(f => `<button class="puce ${FILTRE_V === f ? "actif" : ""}" onclick="FILTRE_V=${js(f)};rendre(true)">${esc(f)}</button>`).join("")}</div><span class="mini" style="color:var(--doux)">${liste.length} modèle${liste.length > 1 ? "s" : ""}</span></div>
   <div class="biblio">${liste.map(ONGLET_V === "semaine" ? carteSemaine : carteViral).join("")}</div>`;
 }
 // ---------------------------------------------------------------- moteur
