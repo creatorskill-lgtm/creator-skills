@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.8
+- Le chat avec ton équipe revient en haut de l'écran. Clique dans la barre : la conversation s'ouvre en grand. Clique à côté ou sur « Réduire » pour la refermer.
+
 ## 2026.12.10.7
 - Nouveau menu « Ma stratégie » : ton équipe pose une fois pour toutes ton client idéal (avec ses mots et 3 questions pour vérifier sur de vrais clients), tes 4 thématiques, les vrais problèmes de ta cible, tes angles et 100 accroches. Clique sur une accroche : le Scripteur en fait un script. Tes scripts et ta semaine partent ensuite de ta stratégie.
 - Nouveau menu « Note ton post » : colle n'importe quel texte (script, légende, carrousel). Ton équipe le note sur 100 (accroche, corps, fin), te montre les 3 phrases à changer d'abord et te propose 10 autres accroches.
