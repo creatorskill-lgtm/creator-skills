@@ -96,7 +96,24 @@ def scripteur():
                         "script": corps, "accroches": [re.sub(r"^\d+\.\s*", "", l) for l in section_md(t, "Autres accroches").splitlines() if l.strip()],
                         "source": section_md(t, "D'où vient le sujet"), "note": note.group(1) if note else None,
                         "mots": len(corps.split())})
-    return {"scripts": scripts, "voix": lire(d / "voix.md"), "a_profil": (d / "profil.md").exists()}
+    return {"scripts": scripts, "voix": lire(d / "voix.md"), "fiche_voix": fiche_voix(d), "a_profil": (d / "profil.md").exists()}
+
+
+def fiche_voix(d):
+    """Ta voix, en clair : les chiffres calculés par voix.py (voix-transcriptions.md) + ce que le Scripteur a retenu (voix.md)."""
+    t, v = lire(d / "voix-transcriptions.md"), lire(d / "voix.md")
+    if not v.strip() or v.lstrip().startswith("(EXEMPLE)"): return None
+    nb = lambda motif: (lambda m: m.group(1).replace(",", ".") if m else None)(re.search(motif, t))
+    section = lambda txt, debut: next((section_md(txt, x) for x in [l[3:].strip() for l in txt.splitlines() if l.startswith("## ")] if x.lower().startswith(debut)), "")
+    guillemets = lambda txt: [x.strip() for x in re.findall(r"«\s*([^»]{2,140}?)\s*»", txt)]
+    tics = [(m.group(1), int(m.group(2))) for m in re.finditer(r"«\s*([^»]+?)\s*»\s*:\s*(\d+)\s*fois", section(v, "ses tics") or section(t, "tes petits mots"))]
+    expr = [(m.group(1), int(m.group(2))) for m in re.finditer(r"«\s*([^»]+?)\s*»\s*:\s*(\d+)\s*fois", section(t, "tes expressions"))]
+    vid = re.search(r"(\d+) vidéos? · (\d+) mots", t)
+    return {"videos": int(vid.group(1)) if vid else None, "mots": int(vid.group(2)) if vid else None,
+            "mots_phrase": nb(r"Longueur moyenne d'une phrase : ([\d.,]+)"), "courtes": nb(r"Phrases courtes \(8 mots ou moins\) : (\d+)"),
+            "tu": nb(r"« tu » et ses formes : (\d+)"), "vous": nb(r"« vous » et ses formes : (\d+)"),
+            "tics": tics[:6], "expressions": expr[:8], "mots_a_soi": guillemets(section(v, "ses mots"))[:10],
+            "phrases": guillemets(section(v, "10 phrases"))[:6], "jamais": section(v, "ce qu").strip()[:300]}
 
 
 def monteur():
@@ -125,7 +142,7 @@ def carrousel():
         plan = lire_json(c / "plan.json", {}) or {}
         premiere = (plan.get("slides") or [{}])[0]
         out.append({"nom": c.name, "slides": slides, "legende": lire(c / "legende.txt").strip(),
-                    "titre": premiere.get("titre") or c.name, "auteur": (plan.get("auteur") or {}).get("nom", ""),
+                    "titre": re.sub(r"\s+", " ", re.sub(r"\*\*|==|\|", " ", premiere.get("titre") or c.name)).strip(), "auteur": (plan.get("auteur") or {}).get("nom", ""),
                     "date": datetime.fromtimestamp(c.stat().st_mtime).strftime("%Y-%m-%d %H:%M")})
     return {"carrousels": out}
 

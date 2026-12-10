@@ -2,6 +2,10 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.6
+- Nouvelle carte « Ta voix » en haut de la page Scripts : tes chiffres (mots par phrase, phrases courtes, tu ou vous), tes petits mots, tes expressions et tes phrases à toi, gardées mot pour mot. Tu vois d'un coup d'œil comment ton équipe a appris à parler comme toi. Elle apparaît dès que le Scripteur a analysé tes vidéos.
+- Le titre des carrousels s'affiche proprement dans le tableau de bord.
+
 ## 2026.12.10.5
 - Le chat avec ton équipe est maintenant en bas de l'écran, toujours à portée de main. La conversation s'ouvre vers le haut.
 
