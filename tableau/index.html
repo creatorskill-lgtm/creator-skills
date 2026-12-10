@@ -522,7 +522,7 @@ const DESSINS_POSTS = ["commentaire", "accroche", "like", "vues", "objectif", "i
 function toast(t){ const el = $("#toast"); el.innerHTML = t; el.classList.add("vu"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("vu"), 4500); }
 async function copier(t, msg){ try { await navigator.clipboard.writeText(t) } catch(e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } toast(msg || "Copié."); }
 // ---------------------------------------------------------------- la conversation
-// Un bouton = une demande écrite dans le chat du bas, qui part toute seule chez ton équipe (Codex).
+// Un bouton = une demande écrite dans le chat du bas, qui part toute seule chez ton équipe (Claude ou Codex, selon l'installation).
 let CONV = {messages: [], en_cours: false}, vuMsg = -1, suivi = null, CIBLE = "", REGLAGES = false;
 function choisirCible(b){ CIBLE = b.dataset.c; document.querySelectorAll(".cible").forEach(x => x.classList.toggle("actif", x === b)); $("#q").focus(); }
 function basculerChat(){ $("#barre").classList.contains("ouverte") ? replier() : deplier(); }
@@ -567,11 +567,29 @@ function dessinerFil(){
   $("#fil").innerHTML = m.map(x => x.qui === "etape" ? (x === dernier && CONV.en_cours ? `<div class="msg pas"><span class="roue"></span>${esc(x.texte)}</div>` : "")
     : `<div class="msg ${x.qui}">${x.qui === "equipe" ? mdLeger(x.texte) : esc(x.texte)}</div>`).join("")
     + (!CONV.en_cours && dernier && dernier.qui === "equipe" && /\?\s*$|«\s*oui\s*»|\*\*oui\*\*/i.test(dernier.texte.slice(-220)) ? `<div class="reponses">${/oui/i.test(dernier.texte.slice(-220)) ? `<button class="puce" onclick="demander('oui')">Oui</button>` : ""}<button class="puce" onclick="$('#q').focus()">Répondre…</button></div>` : "");
+  if (!CONV.en_cours && dernier && dernier.qui === "erreur" && /Connecter Claude/.test(dernier.texte))
+    $("#fil").innerHTML += `<div class="reponses"><button class="puce" onclick="connecterClaude()">${ic("fleche")} Connecter Claude</button></div>`;
   if (!m.length) $("#fil").innerHTML = `<div class="msg equipe">Salut ! Écris ce que tu veux dans la barre ci-dessus : un script, un bilan, une légende… Ton équipe s'en occupe ici.</div>`;
   const f = $("#fil"); if (m.length !== vuMsg) { f.scrollTop = f.scrollHeight; vuMsg = m.length; }
   $("#av").innerHTML = CONV.en_cours ? `<span class="roue"></span>` : avatar();
   const b = $("#envoyer"); b.classList.toggle("stop", CONV.en_cours); b.innerHTML = ic(CONV.en_cours ? "stop" : "fleche"); b.title = CONV.en_cours ? "Arrêter" : "Envoyer";
   majEtat();
+}
+// Claude : la 1re fois, il faut le connecter à son compte (une page s'ouvre, on clique « Autoriser »).
+async function connecterClaude(){
+  const r = await (await fetch("/api/claude/connecter", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})).json().catch(() => ({}));
+  if (!r.ok) return toast("Claude est introuvable sur cet ordinateur. Installe l'application Claude (claude.com/download), ouvre une fois l'onglet Code, puis réessaie.");
+  toast("Une page s'ouvre dans ton navigateur : connecte-toi à Claude et clique <b>Autoriser</b>, puis reviens ici.");
+  for (let i = 0; i < 60; i++) {
+    await new Promise(ok => setTimeout(ok, 4000));
+    const e = await (await fetch("/api/claude")).json().catch(() => ({}));
+    if (e.connecte) {
+      toast("✅ <b>Claude est connecté.</b> Je renvoie ta demande.");
+      const moi = CONV.messages.filter(x => x.qui === "moi").pop();
+      if (moi) demander(moi.texte);
+      return;
+    }
+  }
 }
 function majEtat(){ if (!E) return; $("#etat-equipe").textContent = CONV.en_cours ? "Au travail…" : "Prochaine étape : " + etapeSuivante()[1].toLowerCase(); }
 const puces = (l, cls = "") => `<div class="puces">${l.map(t => { const [lab, dem] = Array.isArray(t) ? t : [t, t]; return `<button class="puce ${cls}" title="${esc(dem)}" onclick="demander(${js(dem)})">${esc(lab)}</button>`; }).join("")}</div>`;
