@@ -314,6 +314,10 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 .chiffres-v{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--doux);font-weight:600}
 .chiffres-v b{display:block;font-size:22px;color:var(--encre)}
 @media(max-width:800px){.fiche-v.large{grid-template-columns:1fr}.fiche-v.large .video-v{position:static}}
+.semaine-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;width:100%;position:relative;z-index:1}
+.post-sem{background:#ffffff8c;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.post-sem .acc-sem{font-weight:700;font-size:16.5px;line-height:1.3}
+@media(max-width:800px){.semaine-posts{grid-template-columns:1fr}}
 .jeu{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:30px 22px}
 .flip{perspective:1600px;cursor:pointer;outline:none}
 .flip .int{position:relative;aspect-ratio:297.75/419.25;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.75,.25,1.15)}
@@ -697,6 +701,7 @@ function evenements(){
   const ev = [];
   E.analyste.calendrier.forEach((r, i) => ev.push({type: "post", jour: cle(dateDe(r["Date"])), mn: minutes(heure(r)), titre: r["Sujet"] || accroche(r), sous: (r["Format"] || "Post") + " · à publier", ico: icoFormat(r["Format"]), c: "var(--rose)", action: `PROG=${i};rendre(true)`}));
   E.scripteur.scripts.forEach((s, i) => ev.push({type: "script", jour: cle(dateDe(s.date)), mn: null, titre: s.titre, sous: `Script prêt · ${s.mots} mots`, ico: "scripts", c: "var(--jaune)", action: `choixScript=${i};aller('scripts')`}));
+  ((E.ma_semaine && E.ma_semaine.posts) || []).filter(p => p.texte && p.heure).forEach((p, k) => ev.push({type: "post", jour: cle(dateDe(p.heure)), mn: minutes(String(p.heure).split(" ")[1]), titre: p.titre || "Post de la semaine", sous: "Prêt à filmer" + (p.modele && p.modele.compte ? " · modèle @" + p.modele.compte : ""), ico: "scripts", c: "var(--rose)", action: `ouvrirScriptSemaine(${k})`}));
   E.monteur.clips.forEach(c => ev.push({type: "video", jour: cle(dateDe(c.date)), mn: minutes(String(c.date || "").split(" ")[1]), titre: c.titre || c.nom, sous: c.pret ? `Vidéo montée · ${virg(c.duree)} s` : "Montage en cours", ico: "montages", c: "var(--vert)", action: "aller('montages')"}));
   return ev;
 }
@@ -804,7 +809,7 @@ function vAccueil(){
     <h1 class="salut">Bonjour${prenom ? ", " + prenom : ""}</h1>
     <p class="sous-salut">Ton équipe te souhaite une bonne journée. ${cal.length ? `${cal.length} post${cal.length > 1 ? "s" : ""} prévu${cal.length > 1 ? "s" : ""} dans ton calendrier${prochain ? `, le prochain le ${prochain[1].getDate()} ${MOIS_LONGS[prochain[1].getMonth()]}` : ""}.` : "Ton calendrier est encore vide."} Prochaine étape : ${esc(titre.toLowerCase())}.</p>
     <div style="display:flex;justify-content:flex-end;margin:26px 0 14px"><button class="lien-plat" onclick="aller('bilan')">Tout voir …</button></div>
-    ${blocPremier()}
+    ${blocPremier()}${blocSemaine()}
     <div class="stats">${jaune}${rose}${vert}${bleu}</div>
     ${miseEnRoute()}
     ${programme}
@@ -978,6 +983,39 @@ function blocPremier(){
   return `<div class="bloc heros premier" style="background:var(--jaune);--d:var(--d-jaune);margin-bottom:22px">${forme("etoile")}<span class="etiquette">10 minutes · sans Instagram</span>
     <h2 class="t">Ton premier post, prêt à filmer</h2><p>Même si tu n'as encore jamais posté : ton équipe écrit ton script à partir de tes réponses, avec sa légende et la bonne heure.</p>
     <div class="aussi"><button class="bouton" onclick="lancerPremier()">Préparer mon premier post ${ic("fleche")}</button></div></div>`;
+}
+
+// ---------------------------------------------------------------- Ma semaine prête (viraux du lundi -> 3 scripts)
+const DEMANDE_SEMAINE = "Prépare ma semaine avec les viraux de la semaine.";
+function lancerSemaine(){ localStorage.setItem("semaine-demande", E.semaine.semaine); demander(DEMANDE_SEMAINE); rendre(true); }
+function blocSemaine(){
+  const S = E.semaine || {}, m = E.ma_semaine;
+  if (!E.profil || !(S.viraux || []).length) return "";
+  const prete = m && m.semaine === S.semaine && (m.posts || []).some(p => p.texte);
+  if (prete) {
+    const posts = m.posts.filter(p => p.texte);
+    return `<div class="bloc heros premier" style="background:var(--rose);--d:var(--d-rose);margin-bottom:22px">${forme("etoile")}
+      <span class="etiquette">${ic("valide")} Ta semaine est prête · ${posts.length} posts</span>
+      <h2 class="t">Tes ${posts.length} posts de la semaine</h2><p>Écrits sur les reels qui ont cartonné cette semaine, avec ton histoire et tes mots. Filme-les quand tu veux, puis dépose les vidéos.</p>
+      <div class="semaine-posts">${posts.map((p, k) => { const l = p.texte.split("\n").filter(Boolean), mo = p.modele || {};
+        return `<div class="post-sem"><div class="mini" style="font-weight:700;opacity:.8">${heureFr(p.heure)}</div>
+          <div class="acc-sem">« ${esc(l[0] || p.titre || "")} »</div>
+          ${mo.compte ? `<div class="mini">Sur le modèle de @${esc(mo.compte)} (x${esc(String(mo.x).split(".")[0])} que d'habitude) · ${esc(mo.format || "")}</div>` : ""}
+          ${p.pourquoi ? `<div class="mini" style="opacity:.75">${esc(p.pourquoi)}</div>` : ""}
+          <div class="puces" style="margin-top:auto"><button class="bouton petit" onclick="prompteur(true, ${js(l.map(x => `<p>${esc(x)}</p>`).join(""))})">${ic("ecran")} Prompteur</button><button class="puce sur-couleur" onclick="ouvrirScriptSemaine(${k})">Le script</button></div></div>`; }).join("")}</div>
+      <div class="aussi" style="margin-top:18px"><button class="bouton petit" onclick="aller('montages')">Déposer mes vidéos ${ic("fleche")}</button><button class="puce sur-couleur" onclick="aller('bibliotheque')">Voir les viraux de la semaine</button></div></div>`;
+  }
+  if (CONV.en_cours && localStorage.getItem("semaine-demande") === S.semaine)
+    return `<div class="bloc heros premier" style="background:var(--rose);--d:var(--d-rose);margin-bottom:22px">${forme("etoile")}<span class="etiquette"><span class="roue"></span> En cours</span>
+      <h2 class="t">Ton équipe prépare ta semaine</h2><p>Elle choisit les 3 viraux qui collent à ta niche et écrit tes scripts dessus. Environ 20 minutes : tu peux suivre dans le chat.</p></div>`;
+  const top = [...S.viraux].sort((a, b) => b.x - a.x).slice(0, 3);
+  return `<div class="bloc heros premier" style="background:var(--rose);--d:var(--d-rose);margin-bottom:22px">${forme("etoile")}<span class="etiquette">Nouveau · viraux du ${dateCourte(S.semaine)}</span>
+    <h2 class="t">Ta semaine, prête en 1 clic</h2><p>${S.viraux.length} reels ont cartonné cette semaine (jusqu'à x${esc(String(top[0].x).split(".")[0])} que d'habitude). Ton équipe choisit les 3 qui collent à ta niche et écrit tes 3 scripts dessus, avec le jour et l'heure.</p>
+    <div class="aussi"><button class="bouton" onclick="lancerSemaine()">Préparer ma semaine ${ic("fleche")}</button><button class="puce sur-couleur" onclick="aller('bibliotheque')">Voir les viraux</button></div></div>`;
+}
+function ouvrirScriptSemaine(k){
+  const p = E.ma_semaine.posts.filter(x => x.texte)[k], i = E.scripteur.scripts.findIndex(s => s.fichier === p.script);
+  if (i >= 0) { choixScript = i; aller("scripts"); } else prompteur(true, p.texte.split("\n").filter(Boolean).map(x => `<p>${esc(x)}</p>`).join(""));
 }
 
 // ---------------------------------------------------------------- Ce que ton équipe a appris (analyste/lecons.json)
