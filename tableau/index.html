@@ -288,6 +288,32 @@ textarea:focus{box-shadow:0 0 0 2px var(--encre)}
 .post .ch{display:flex;flex-wrap:wrap;gap:4px 12px;padding:12px 16px 16px;color:var(--doux);font-size:13px}
 .post .ch b{width:100%;color:var(--texte);font-size:18px;font-weight:700}
 /* cartes à retourner */
+.biblio{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.viral{border-radius:var(--r);padding:26px 26px 22px;display:flex;flex-direction:column;gap:16px;min-height:300px;position:relative;cursor:pointer;transition:.18s}
+.viral:hover{transform:translateY(-3px)}
+.viral .haut{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.viral .acc{font-size:21px;line-height:1.28;font-weight:600;letter-spacing:-.02em;flex:1}
+.viral .acc::before{content:"« "}.viral .acc::after{content:" »"}
+.viral .chiffres{display:flex;gap:18px;font-size:13.5px;color:#14141499;font-weight:600}
+.viral .chiffres b{display:block;font-size:22px;color:var(--encre);letter-spacing:-.02em}
+.viral .bas-v{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pastille-nouv{background:var(--noir);color:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.menu nav button .nouv{margin-left:auto;background:var(--rose-vif);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px}
+.menu nav button .nouv:empty{display:none}
+.fiche-v{width:min(760px,94vw);max-height:88vh;overflow-y:auto;background:var(--fond);border-radius:28px;padding:34px 36px;text-align:left}
+.fiche-v h3{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.fiche-v ol{margin:12px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.5}
+.fiche-v .boite{margin-top:12px}
+.ecran-v{all:unset;cursor:pointer;border-radius:20px;background:#14141414;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;transition:.15s}
+.ecran-v:hover{background:#14141426}
+.ecran-v .play{width:46px;height:46px;border-radius:50%;background:var(--noir);color:#fff;display:grid;place-items:center;margin-bottom:4px}
+.ecran-v .play svg.i{width:20px;height:20px}
+iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
+.fiche-v.large{width:min(1100px,95vw);display:grid;grid-template-columns:380px minmax(0,1fr);gap:30px;align-items:start}
+.fiche-v.large .video-v{position:sticky;top:0}
+.chiffres-v{display:flex;gap:22px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--doux);font-weight:600}
+.chiffres-v b{display:block;font-size:22px;color:var(--encre)}
+@media(max-width:800px){.fiche-v.large{grid-template-columns:1fr}.fiche-v.large .video-v{position:static}}
 .jeu{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:30px 22px}
 .flip{perspective:1600px;cursor:pointer;outline:none}
 .flip .int{position:relative;aspect-ratio:297.75/419.25;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.75,.25,1.15)}
@@ -410,6 +436,7 @@ textarea:focus{box-shadow:0 0 0 2px var(--encre)}
     <button data-v="montages"><span class="ico-nav" data-i="montages"></span>Montages<span class="num" data-n="3">3</span></button>
     <button data-v="publication"><span class="ico-nav" data-i="publier"></span>Publier<span class="num" data-n="4">4</span></button>
     <div class="groupe">Outils</div>
+    <button data-v="bibliotheque"><span class="ico-nav" data-i="idee"></span>Bibliothèque<span class="nouv" id="nouv-biblio"></span></button>
     <button data-v="carrousels"><span class="ico-nav" data-i="carrousels"></span>Carrousels</button>
     <button data-v="cartes"><span class="ico-nav" data-i="cartes"></span>Creator Cards</button>
     <button data-v="instagram"><span class="ico-nav" data-i="vues"></span>Instagram</button>
@@ -1137,8 +1164,83 @@ function tirer(){
   [...$("#grand").querySelectorAll(".flip .int")].forEach((el, k) => { el.style.animation = `donne .9s cubic-bezier(.2,.75,.25,1.1) ${k * .14}s backwards`; el.addEventListener("animationend", () => el.style.animation = "", {once: true}); });
 }
 
+// ---------------------------------------------------------------- Bibliothèque de viraux
+const FORMATS_V = ["Tous", "Histoire", "Contre-pied", "Chiffres & paradoxes", "Question", "Liste & tuto"];
+const TEINTE_V = {"Histoire": "rose", "Contre-pied": "or", "Chiffres & paradoxes": "orange", "Question": "peche", "Liste & tuto": "jaune", "Autres": ""};
+let FILTRE_V = "Tous";
+const estNouveau = v => { const d = dateDe(v.ajoute); return !!d && (aujourdhui() - d) / 864e5 <= 7; };
+const vuesCourt = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + " M" : n >= 1e3 ? Math.round(n / 1e3) + " k" : nb(n);
+const demandeReprise = v => `Écris-moi un script sur le modèle du viral n°${v.n} de la bibliothèque (« ${v.type} »), avec une de mes histoires.`;
+function reprendreViral(n){ const v = E.bibliotheque.find(x => x.n === n); fermerGrand(); demander(demandeReprise(v)); }
+function ouvrirViral(n){
+  const v = E.bibliotheque.find(x => x.n === n);
+  $("#grand").innerHTML = `<div class="fiche-v" onclick="event.stopPropagation()">
+    <div class="puces" style="margin-bottom:14px"><span class="etiquette ${TEINTE_V[v.format] || ""}">${esc(v.format)}</span>${estNouveau(v) ? `<span class="pastille-nouv">Nouveau</span>` : ""}</div>
+    <h3>${esc(v.type)}</h3><div style="color:var(--doux)">${esc(v.createur)} · ${vuesCourt(v.vues)} de vues · x${esc(v.x)} par rapport à d'habitude · ${v.mots} mots</div>
+    <div class="boite" style="background:#0000000d;font-size:19px;font-weight:600;margin-top:20px">« ${esc(v.accroche)} »</div>
+    <div class="t" style="font-size:20px;margin:26px 0 0">La structure, temps par temps</div>
+    <ol>${v.structure.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    ${v.bon_pour ? `<div class="t" style="font-size:20px;margin:24px 0 0">Bon pour</div><div class="boite" style="background:#0000000d">${esc(v.bon_pour)}</div>` : ""}
+    ${v.reprendre ? `<div class="t" style="font-size:20px;margin:24px 0 0">Ce que ton script reprend</div><div class="boite" style="background:#0000000d">La forme, jamais les mots : ${esc(v.reprendre)}</div>` : ""}
+    <div class="puces" style="margin-top:26px;align-items:center"><button class="bouton petit" onclick="reprendreViral('${v.n}')">${ic("plume")} Reprendre ce modèle</button>${v.lien ? `<a class="puce" href="${esc(v.lien)}" target="_blank" rel="noopener">${ic("lecture")} Voir la vidéo d'origine</a>` : ""}<button class="puce" onclick="fermerGrand()">Fermer</button></div>
+  </div>`;
+  $("#grand").classList.add("ouvert");
+}
+function carteViral(v){
+  return `<div class="viral ${TEINTE_V[v.format] || "bloc"}" onclick="ouvrirViral('${v.n}')">
+    <div class="haut"><span class="etiquette">${esc(v.format)}</span>${estNouveau(v) ? `<span class="pastille-nouv">Nouveau</span>` : ""}</div>
+    <div class="acc">${esc(v.accroche)}</div>
+    <div class="chiffres"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).split(".")[0])}</b>que d'habitude</div><div><b>${v.mots}</b>mots</div></div>
+    <div class="bas-v"><button class="bouton petit" onclick="event.stopPropagation();reprendreViral('${v.n}')">${ic("plume")} Reprendre ce modèle</button><button class="puce sur-couleur" onclick="event.stopPropagation();ouvrirViral('${v.n}')">Voir le détail</button></div>
+  </div>`;
+}
+let ONGLET_V = "semaine";
+const semaineFraiche = () => { const d = dateDe(E.semaine && E.semaine.semaine); return !!d && (aujourdhui() - d) / 864e5 <= 7; };
+const dateCourte = t => { const d = dateDe(t); return d ? `${d.getDate()} ${MOIS[d.getMonth()]}` : ""; };
+function viralSemaine(n){ return (E.semaine.viraux || []).find(x => x.n === n); }
+function reprendreSemaine(n){ const v = viralSemaine(n); fermerGrand(); demander(`Écris-moi un script sur le modèle du viral ${v.n} de la semaine (« ${v.type} »), avec une de mes histoires.`); }
+const lecteurIG = (v, h) => `<iframe class="ig" src="https://www.instagram.com/reel/${encodeURIComponent(v.code)}/embed" style="height:${h}px" loading="lazy" allowfullscreen scrolling="no" title="Reel de @${esc(v.compte)}"></iframe>`;
+function jouer(el, n){ const v = viralSemaine(n); el.outerHTML = lecteurIG(v, 560); }
+function ouvrirSemaine(n){
+  const v = viralSemaine(n);
+  $("#grand").innerHTML = `<div class="fiche-v large" onclick="event.stopPropagation()">
+    <div class="video-v">${lecteurIG(v, 640)}</div>
+    <div>
+      <div class="puces" style="margin-bottom:14px"><span class="etiquette ${TEINTE_V[v.format] || ""}">${esc(v.format)}</span><span class="etiquette">${esc(v.niche)}</span></div>
+      <h3>${esc(v.type)}</h3><div style="color:var(--doux)">@${esc(v.compte)} · ${dateCourte(v.date)} · ${v.duree} s</div>
+      <div class="chiffres-v"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).replace(".", ","))}</b>que d'habitude</div><div><b>${vuesCourt(v.likes || 0)}</b>likes</div><div><b>${nb(v.commentaires || 0)}</b>commentaires</div></div>
+      <div class="boite" style="background:#0000000d;font-size:18px;font-weight:600;margin-top:18px">« ${esc(v.accroche)} »<div style="font-size:13.5px;font-weight:500;color:var(--doux);margin-top:6px">En VO : « ${esc(v.accroche_en)} »</div></div>
+      <div class="t" style="font-size:20px;margin:24px 0 0">La structure, temps par temps</div>
+      <ol>${v.structure.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      <div class="t" style="font-size:20px;margin:22px 0 0">Bon pour</div><div class="boite" style="background:#0000000d">${esc(v.bon_pour)}</div>
+      <div class="t" style="font-size:20px;margin:22px 0 0">Ce que ton script reprend</div><div class="boite" style="background:#0000000d">La forme, jamais les mots : ${esc(v.reprendre)}</div>
+      <div class="puces" style="margin-top:24px;align-items:center"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><a class="puce" href="${esc(v.lien)}" target="_blank" rel="noopener">${ic("lecture")} Ouvrir sur Instagram</a><button class="puce" onclick="fermerGrand()">Fermer</button></div>
+    </div></div>`;
+  $("#grand").classList.add("ouvert");
+}
+function carteSemaine(v){
+  return `<div class="viral ${TEINTE_V[v.format] || "bloc"}">
+    <div class="haut"><span class="etiquette">${esc(v.format)}</span><span class="mini" style="opacity:.75;font-weight:600">${esc(v.niche)}</span></div>
+    <button class="ecran-v" onclick="jouer(this,'${v.n}')"><span class="play">${ic("lecture")}</span><span>Voir la vidéo</span><span class="mini">@${esc(v.compte)} · ${v.duree} s</span></button>
+    <div class="acc">${esc(v.accroche)}</div>
+    <div class="chiffres"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).split(".")[0])}</b>que d'habitude</div><div><b>${vuesCourt(v.likes || 0)}</b>likes</div></div>
+    <div class="bas-v"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><button class="puce sur-couleur" onclick="ouvrirSemaine('${v.n}')">Voir le détail</button></div>
+  </div>`;
+}
+function vBibliotheque(){
+  const S = (E.semaine && E.semaine.viraux) || [], B = E.bibliotheque || [];
+  if (!S.length) ONGLET_V = "classiques";
+  const liste0 = ONGLET_V === "semaine" ? S : B;
+  const filtres = FORMATS_V.filter(f => f === "Tous" || liste0.some(v => v.format === f));
+  if (!filtres.includes(FILTRE_V)) FILTRE_V = "Tous";
+  const liste = liste0.filter(v => FILTRE_V === "Tous" || v.format === FILTRE_V).sort((a, b) => b.x * Math.log10(b.vues) - a.x * Math.log10(a.vues));
+  const onglet = (k, t) => `<button class="puce ${ONGLET_V === k ? "actif" : ""}" onclick="ONGLET_V='${k}';FILTRE_V='Tous';rendre(true)">${t}</button>`;
+  return `<div class="grille"><div class="bloc or heros s12" style="min-height:250px"><span class="etiquette">${S.length ? `Sélection du ${dateCourte(E.semaine.semaine)} · ${S.length} reels Instagram · renouvelée chaque lundi` : `${B.length} viraux décortiqués`}</span>${motif("idee")}<div><h2 class="t">Les viraux de la semaine</h2><p>Les reels qui ont fait bien plus de vues que d'habitude sur leur compte, surtout aux États-Unis, découpés phrase par phrase et traduits. Choisis un modèle : ton équipe écrit ton script sur sa structure, avec ton histoire à toi.</p><button class="bouton" onclick="demander('Trouve des vidéos virales dans ma niche.')">Trouver des viraux dans ma niche ${ic("fleche")}</button></div></div></div>
+  <div class="titre-section"><div class="puces">${S.length ? onglet("semaine", "Cette semaine") : ""}${onglet("classiques", "Les classiques")}<span style="width:14px"></span>${filtres.map(f => `<button class="puce ${FILTRE_V === f ? "actif" : ""}" onclick="FILTRE_V=${js(f)};rendre(true)">${esc(f)}</button>`).join("")}</div><span class="mini" style="color:var(--doux)">${liste.length} modèle${liste.length > 1 ? "s" : ""}</span></div>
+  <div class="biblio">${liste.map(ONGLET_V === "semaine" ? carteSemaine : carteViral).join("")}</div>`;
+}
 // ---------------------------------------------------------------- moteur
-const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, instagram:vInstagram};
+const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
 function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
 function rendre(force){
   if (!E) return;
@@ -1152,6 +1254,7 @@ function rendre(force){
   if ($("#leg")) majLeg();
   majEtat();
   const faits = {1: E.analyste.posts.length || E.analyste.calendrier.length, 2: E.scripteur.scripts.length, 3: E.monteur.clips.some(x => x.pret), 4: E.publieur.publications.length};
+  const nv = semaineFraiche() ? ((E.semaine && E.semaine.viraux) || []).length : 0; $("#nouv-biblio").textContent = nv ? nv : "";
   document.querySelectorAll("#menu .num").forEach(n => { const ok = !!faits[n.dataset.n]; n.classList.toggle("ok", ok); n.innerHTML = ok ? ic("ok") : n.dataset.n; });
 }
 document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.v));
