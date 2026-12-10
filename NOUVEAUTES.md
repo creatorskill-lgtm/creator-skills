@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.5
+- Le chat avec ton équipe est maintenant en bas de l'écran, toujours à portée de main. La conversation s'ouvre vers le haut.
+
 ## 2026.12.10.4
 - Les viraux de la semaine viennent maintenant d'**Instagram, TikTok et YouTube Shorts**, dans une vingtaine de niches (sport, bien-être, beauté, immobilier, argent, artisans, santé…).
 - Ta niche d'abord : la Bibliothèque affiche « Ma niche » en premier, et « Prépare ma semaine » choisit d'abord les viraux de ta niche. Tu peux aussi regarder une autre niche.
