@@ -150,6 +150,48 @@ def profil():
     return lire_json(ICI / "profil.json", None)
 
 
+# Les niches de la veille du lundi (semaine.json), et les mots qui y mènent depuis la réponse « Niche » du questionnaire.
+NICHES_VEILLE = {
+    "business & marketing": "business, entrepreneur, entreprise, marketing, vente, vendre, infopreneur, formation en ligne, reseaux sociaux, community manager, personal branding, closing, coach business, contenu, ugc, createur de contenu, createrice de contenu, creatrice de contenu",
+    "sport & fitness": "sport, sportif, sportive, fitness, musculation, pilates, running, crossfit, preparateur physique, remise en forme, salle de sport, coach sportif, coach sportive, coaching sportif, entrainement, entraineur, entraineuse",
+    "bien-être & thérapie": "therapeute, therapie, psy, psychologue, sophrologue, sophrologie, naturopathe, hypnose, hypnotherapeute, coach de vie, developpement personnel, bien-etre, bien etre, meditation, yoga, energetique, couple, mindset, estime de soi",
+    "beauté & esthétique": "beaute, estheticienne, esthetique, coiffure, coiffeur, coiffeuse, ongles, onglerie, prothesiste ongulaire, maquillage, maquilleuse, cils, sourcils, skincare, soin du visage, barbier, institut",
+    "nutrition & santé": "nutrition, nutritionniste, dieteticien, dieteticienne, dietetique, alimentation, perte de poids, micronutrition, reequilibrage alimentaire",
+    "immobilier": "immobilier, agent immobilier, mandataire, investissement locatif, courtier, location courte duree, airbnb, conciergerie",
+    "argent & finances": "finance, finances, argent, investissement, bourse, patrimoine, budget, crypto, conseiller financier, epargne",
+    "freelances créatifs": "photographe, photographie, graphiste, graphisme, videaste, designer, illustrateur, illustratrice, monteur video, webdesigner, creatif, creative",
+    "conseil & consultants": "consultant, consultante, conseil, freelance, rh, recrutement, management, strategie",
+    "cuisine & métiers de bouche": "cuisine, chef, patisserie, patissier, patissiere, boulanger, boulangerie, traiteur, restaurant, restauration, food",
+    "artisans & bâtiment": "artisan, plombier, electricien, menuisier, renovation, batiment, btp, macon, peintre en batiment, decoratrice, decorateur, architecte",
+    "juridique & comptabilité": "avocat, avocate, juriste, notaire, comptable, expert-comptable, fiscalite, droit",
+    "santé & soins": "kine, kinesitherapeute, dentiste, medecin, osteopathe, osteo, infirmier, infirmiere, chiropracteur, orthophoniste, sage-femme, pharmacien",
+    "éducation & formation": "prof, professeur, professeure, enseignant, enseignante, formateur, formatrice, soutien scolaire, langues, anglais, education",
+    "mariage & événementiel": "mariage, wedding, evenementiel, evenement, wedding planner, dj",
+    "animaux": "chien, chiens, chat, chats, animal, animaux, veterinaire, educateur canin, educatrice canine, toiletteur, toiletteuse, equitation",
+    "mode & stylisme": "mode, styliste, stylisme, relooking, vetements, fashion, conseillere en image, couture",
+    "e-commerce & marques": "e-commerce, ecommerce, boutique en ligne, marque, shop, dropshipping, bougies, bijoux",
+    "IA & tech": "ia, intelligence artificielle, tech, developpeur, no-code, automatisation, saas, informatique",
+}
+
+
+def sans_accents(t):
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", str(t or "").lower()) if unicodedata.category(c) != "Mn")
+
+
+def ma_niche():
+    """Les niches de la veille qui correspondent à la personne (d'après sa réponse « Niche », sinon son offre)."""
+    p = profil() or {}
+    for champ in ("niche", "offre", "cible"):
+        t = " " + re.sub(r"[^a-z0-9-]+", " ", sans_accents(p.get(champ))) + " "
+        trouve = []
+        for nom, mots in NICHES_VEILLE.items():
+            score = sum(len(m.split()) for m in (x.strip() for x in mots.split(",")) if f" {m} " in t)
+            if score: trouve.append((score, nom))
+        if trouve: return [n for _, n in sorted(trouve, reverse=True)][:2]
+    return []
+
+
 def ecrire_profil(corps):
     p = {k: re.sub(r"\s+", " ", str(corps.get(k, ""))).strip()[:2000 if k == "exemples" else 800] for k, _ in CHAMPS}
     if not p["prenom"] or not p["niche"]: raise ValueError("Il manque ton prénom ou ta niche.")
@@ -312,7 +354,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_semaine": ma_semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():

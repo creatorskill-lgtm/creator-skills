@@ -2,6 +2,11 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.4
+- Les viraux de la semaine viennent maintenant d'**Instagram, TikTok et YouTube Shorts**, dans une vingtaine de niches (sport, bien-être, beauté, immobilier, argent, artisans, santé…).
+- Ta niche d'abord : la Bibliothèque affiche « Ma niche » en premier, et « Prépare ma semaine » choisit d'abord les viraux de ta niche. Tu peux aussi regarder une autre niche.
+- Chaque vidéo se regarde directement dans le tableau de bord, quelle que soit la plateforme.
+
 ## 2026.12.10.3
 - Creator Skills marche maintenant aussi avec **Claude** (application Claude, onglet Code), en plus de ChatGPT. Mêmes agents, même tableau de bord. La 1re fois, le chat du tableau de bord affiche « Connecter Claude » : un clic, et c'est réglé.
 - Le Monteur ne prend plus des rires ou un mot mal entendu pour un blanc : moins de fausses alertes au contrôle final.
