@@ -251,6 +251,14 @@ svg.illus{display:block;width:100%;height:auto}
 .phrases-voix div{background:#ffffff66;border-radius:18px;padding:14px 16px;font-size:17px;font-weight:600;line-height:1.35}
 .voix-tout summary{cursor:pointer;font-weight:600;color:var(--doux);padding:6px 2px}
 pre.voix{white-space:pre-wrap;font:inherit;font-size:14px;margin:0;max-height:420px;overflow:auto}
+/* stratégie et note */
+.strat-l{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:12px 12px 12px 18px}
+.strat-l .ty{font-size:12px;font-weight:700;color:var(--doux);margin-top:3px}
+.sous-l{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}.sous-l li{background:#ffffff8c;border-radius:12px;padding:7px 12px;font-size:14px}
+.note-gros{font-family:inherit;font-weight:800;font-size:96px;line-height:1;letter-spacing:-3px}.note-gros small{font-size:28px;letter-spacing:0;color:#0008}
+.jauge-note{display:grid;grid-template-columns:110px 1fr 64px;gap:12px;align-items:center;margin-top:12px;font-weight:600}
+.jauge-note .b{height:12px;border-radius:8px;background:#00000014;overflow:hidden}.jauge-note .b i{display:block;height:100%;border-radius:8px;background:var(--encre)}
+.avant-apres{display:grid;gap:6px;background:#fff;border-radius:18px;padding:14px 18px}.avant-apres s{color:var(--doux)}
 .boite{background:#ffffffa6;border-radius:18px;padding:14px 18px;white-space:pre-wrap;font-size:14.5px}
 /* vidéos */
 .tel{border-radius:32px;background:var(--noir);padding:7px;position:relative;z-index:1}
@@ -451,6 +459,8 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
     <button data-v="montages"><span class="ico-nav" data-i="montages"></span>Montages<span class="num" data-n="3">3</span></button>
     <button data-v="publication"><span class="ico-nav" data-i="publier"></span>Publier<span class="num" data-n="4">4</span></button>
     <div class="groupe">Outils</div>
+    <button data-v="strategie"><span class="ico-nav" data-i="objectif"></span>Ma stratégie</button>
+    <button data-v="noter"><span class="ico-nav" data-i="valide"></span>Note ton post</button>
     <button data-v="bibliotheque"><span class="ico-nav" data-i="idee"></span>Bibliothèque<span class="nouv" id="nouv-biblio"></span></button>
     <button data-v="carrousels"><span class="ico-nav" data-i="carrousels"></span>Carrousels</button>
     <button data-v="cartes"><span class="ico-nav" data-i="cartes"></span>Creator Cards</button>
@@ -1155,6 +1165,61 @@ function vScripts(){
   </div>`;
 }
 
+// ---------------------------------------------------------------- Ma stratégie (strategie.json)
+let FILTRE_S = "";
+function vStrategie(){
+  const g = E.strategie;
+  if (!g) return `<div class="grille">${vide("or", DESSINS.analyste, "Pas encore de stratégie", "Ton équipe pose une fois pour toutes ton client idéal, tes 4 thématiques, ses vrais problèmes, tes angles et 100 accroches prêtes à filmer. Tu ne te demandes plus jamais quoi poster.", ["Faire ma stratégie", "Fais ma stratégie."], null)}</div>`;
+  const c = g.client || {}, th = g.thematiques || [], acc = (g.accroches || []).filter(a => !FILTRE_S || a.theme === FILTRE_S), T = ["rose", "jaune", "peche", "orange", "or", "creme"];
+  return `<div class="grille">
+    <div class="bloc or heros s12" style="min-height:220px"><span class="etiquette">Ta stratégie${g.fait_le ? " · " + esc(dateFr(g.fait_le)) : ""}</span>${motif(DESSINS.analyste)}<div><h2 class="t">${esc(g.promesse || "Ta stratégie de contenu")}</h2><p>Ton client, tes thématiques et ${(g.accroches || []).length} accroches. Clique sur une accroche : le Scripteur en fait un script.</p></div></div>
+    <div class="bloc rose s7"><span class="etiquette">Ton client idéal</span>
+      <h3 class="t" style="font-size:26px;margin:16px 0 10px">${esc(c.qui || "")}</h3>
+      ${c.veut ? `<p style="margin:0 0 6px"><b>Il veut :</b> ${esc(c.veut)}</p>` : ""}${c.bloque ? `<p style="margin:0"><b>Ce qui le bloque :</b> ${esc(c.bloque)}</p>` : ""}
+      ${(c.ses_mots || []).length ? `<div class="mini" style="font-weight:700;margin:18px 0 8px">Ce qu'il dit, avec ses mots</div><div class="phrases-voix">${c.ses_mots.map(m => `<div>« ${esc(m)} »</div>`).join("")}</div>` : ""}</div>
+    <div class="bloc creme s5"><span class="etiquette">À vérifier avec 3 vrais clients</span><p class="mini" style="margin:14px 0 10px">Pose-leur ces questions. Leurs réponses disent si on vise juste.</p>
+      <div style="display:grid;gap:8px">${(c.a_verifier || []).map((q, i) => `<div class="boite">${i + 1}. ${esc(q)}</div>`).join("")}</div></div>
+    <div class="s12">${titreSection("Tes thématiques")}</div>
+    ${th.map((t, i) => `<div class="bloc ${T[i % T.length]} s3"><div class="t" style="font-size:22px">${esc(t.nom)}</div><p class="mini" style="margin:8px 0 0">${esc(t.pourquoi || "")}</p><ul class="sous-l">${(t.sous || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+    ${(g.problemes || []).length ? `<div class="s12">${titreSection("Les vrais problèmes de ta cible")}</div><div class="bloc creme s12" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">${g.problemes.map(p => `<div class="boite"><b>${esc(p.probleme)}</b>${p.ses_mots ? `<br><span style="color:var(--doux)">« ${esc(p.ses_mots)} »</span>` : ""}</div>`).join("")}</div>` : ""}
+    ${(g.angles || []).length ? `<div class="s12">${titreSection("Tes angles")}</div>${g.angles.map((a, i) => `<div class="bloc ${T[(i + 2) % T.length]} s4"><div class="t" style="font-size:20px">${esc(a.nom)}</div><p style="margin:8px 0 12px">${esc(a.quoi || "")}</p>${a.exemple ? `<div class="boite">« ${esc(a.exemple)} »</div>` : ""}</div>`).join("")}` : ""}
+    <div class="s12">${titreSection("Tes accroches", `<span class="mini" style="color:var(--doux)">${acc.length} accroche${acc.length > 1 ? "s" : ""}</span>`)}
+      <div class="puces" style="margin:-4px 0 14px"><button class="puce ${!FILTRE_S ? "actif" : ""}" onclick="FILTRE_S='';rendre(true)">Toutes</button>${th.map(t => `<button class="puce ${FILTRE_S === t.nom ? "actif" : ""}" onclick="FILTRE_S=${js(t.nom)};rendre(true)">${esc(t.nom)}</button>`).join("")}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px">${acc.map(a => `<div class="strat-l"><div style="min-width:0"><div style="font-weight:600">${esc(a.texte)}</div><div class="ty">${esc(a.type || "")}${a.theme ? " · " + esc(a.theme) : ""}</div></div>
+        <div class="puces"><button class="rond" title="Copier" onclick="copier(${js(a.texte)})">${ic("copier")}</button><button class="rond" title="En faire un script" onclick="demander(${js("Écris un script à partir de cette accroche de ma stratégie : « " + a.texte + " »")})">${ic("plume")}</button></div></div>`).join("")}</div>
+      <div style="margin-top:22px">${aussi([["La refaire", "Refais ma stratégie."], ["50 accroches de plus", "Ajoute 50 accroches à ma stratégie."], ["Changer de client idéal", "Change le client idéal de ma stratégie : [qui tu veux viser]"]], "")}</div></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- Note ton post (scripteur/notes/*.json)
+let TEXTE_NOTER = "", CHOIX_NOTE = 0;
+async function noterPost(){
+  const t = ($("#anoter") || {}).value || TEXTE_NOTER;
+  if (t.trim().length < 20) return toast("Colle d'abord ton texte : ton script, ta légende ou ton carrousel.");
+  if (CONV.en_cours) return toast("Ton équipe travaille déjà. Attends la fin, ou clique sur le carré rouge pour arrêter.");
+  let r; try { r = await (await fetch("/api/noter", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({texte: t})})).json(); } catch(e) { r = {erreur: "le tableau de bord ne répond plus"}; }
+  if (!r.ok) return toast(esc(r.erreur || "Ça n'a pas marché."));
+  TEXTE_NOTER = ""; CHOIX_NOTE = 0; demander("Note mon post (" + r.fichier + ").");
+}
+function vNoter(){
+  const N = (E.notes || {}).liste || [], x = N[Math.min(CHOIX_NOTE, N.length - 1)];
+  const coul = n => n >= 85 ? "jaune" : n >= 65 ? "or" : "peche", teinte = n => n >= 85 ? "vert" : n >= 65 ? "jaune" : "peche";
+  const jauge = (nom, p, sur) => p ? `<div class="jauge-note"><span>${nom}</span><span class="b"><i style="width:${Math.max(0, Math.min(100, 100 * p.note / sur))}%"></i></span><b>${esc(p.note)}/${sur}</b></div><p class="mini" style="margin:4px 0 0 122px">${esc(p.pourquoi || "")}</p>` : "";
+  const saisie = `<div class="bloc orange heros s12" style="min-height:0;display:block">${motif(DESSINS.scripteur)}<span class="etiquette">Note ton post</span>
+    <h2 class="t" style="margin:16px 0 6px">Ton post vaut combien ?</h2><p style="margin:0 0 16px">Colle ton script, ta légende ou le texte de ton carrousel. Ton équipe le note sur 100 (accroche, corps, fin), te dit quoi changer et te propose 10 autres accroches.</p>
+    <textarea id="anoter" placeholder="Colle ton texte ici…" oninput="TEXTE_NOTER=this.value" style="position:relative;z-index:1">${esc(TEXTE_NOTER)}</textarea>
+    <div style="margin-top:14px;position:relative"><button class="bouton" onclick="noterPost()">Noter mon post ${ic("valide")}</button></div></div>`;
+  if (!x) return `<div class="grille">${saisie}</div>`;
+  return `<div class="grille">${saisie}
+    <div class="bloc ${coul(+x.note)} s5" style="display:flex;flex-direction:column;justify-content:space-between;min-height:300px"><span class="etiquette" style="align-self:flex-start">${esc(x.format || "post")}${x.date ? " · " + esc(x.date) : ""}</span>
+      <div><div class="note-gros">${esc(x.note)}<small>/100</small></div>${x.texte ? `<p class="mini" style="margin:12px 0 0">« ${esc(x.texte.split("\n").find(l => l.trim()) || "")} »</p>` : ""}</div></div>
+    <div class="bloc s7">${jauge("Accroche", x.accroche, 40)}${jauge("Corps", x.corps, 40)}${jauge("Fin", x.fin, 20)}</div>
+    ${(x.a_changer || []).length ? `<div class="s12">${titreSection("À changer d'abord")}</div><div class="s12" style="display:grid;gap:10px">${x.a_changer.map((c, i) => `<div class="avant-apres"><span class="mini" style="font-weight:700">${i + 1}. ${esc(c.pourquoi || "")}</span><s>${esc(c.avant || "")}</s><b>${esc(c.apres || "")}</b><div><button class="puce" onclick="copier(${js(c.apres || "")})">${ic("copier")} Copier</button></div></div>`).join("")}</div>` : ""}
+    ${(x.accroches || []).length ? `<div class="s12">${titreSection("10 autres accroches pour ce post")}</div><div class="s12" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px">${x.accroches.map(a => `<div class="strat-l"><div style="font-weight:600">${esc(a)}</div><button class="rond" title="Copier" onclick="copier(${js(a)})">${ic("copier")}</button></div>`).join("")}</div>` : ""}
+    ${N.length > 1 ? `<div class="s12">${titreSection("Tes posts déjà notés")}</div><div class="s12 liste-scripts">${N.map((n, k) => `<button class="choix ${n === x ? "actif" : ""}" onclick="CHOIX_NOTE=${k};rendre(true)"><div class="vign" style="width:64px;height:64px;background:var(--${teinte(+n.note)});font-weight:800;font-size:22px">${esc(n.note)}</div><div style="min-width:0"><div class="titre-choix">${esc((n.texte || "").split("\n").find(l => l.trim()) || n.format || "Post")}</div><div style="color:var(--doux);font-size:13px;margin-top:3px">${esc(n.date || "")}</div></div></button>`).join("")}</div>` : ""}
+  </div>`;
+}
+
 // ---------------------------------------------------------------- Montages
 function vMontages(){
   const m = E.monteur;
@@ -1337,13 +1402,13 @@ function vBibliotheque(){
   <div class="biblio">${liste.map(ONGLET_V === "semaine" ? carteSemaine : carteViral).join("")}</div>`;
 }
 // ---------------------------------------------------------------- moteur
-const VUES = {accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
+const VUES = {strategie:vStrategie, noter:vNoter, accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
 function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
 function rendre(force){
   if (!E) return;
   if (!VUES[vue]) vue = "accueil";
   document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
-  const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q"].includes(document.activeElement.id);
+  const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q", "anoter"].includes(document.activeElement.id);
   if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
   $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + bandeauMaj() + VUES[vue]();
   $("#profil-lien").innerHTML = E.profil ? `<span class="ico-nav">${ic("profil")}</span>Mon profil` : "";
