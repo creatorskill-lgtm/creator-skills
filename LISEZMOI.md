@@ -1,4 +1,4 @@
-# Creator Skills : 5 agents IA qui font ton contenu Instagram, dans ChatGPT
+# Creator Skills : 5 agents IA qui font ton contenu Instagram, dans ChatGPT ou Claude
 
 1. **L'Analyste** : lit tes vrais chiffres Instagram, te dit ce qui marche, fait ton calendrier des 14 prochains jours.
 2. **Le Scripteur** : écrit tes scripts de reels, avec TA façon de parler.
@@ -6,46 +6,55 @@
 4. **Le Carrousel** : fait tes carrousels Instagram dans le style d'un carrousel que tu aimes, avec tes vraies photos.
 5. **Le Publieur** : écrit la description, choisit la bonne heure, publie sur Instagram après ton « oui ».
 
-Marche sur **Mac et Windows**. Il te faut l'application ChatGPT, avec Codex (compte gratuit ou payant). Tous les outils derrière sont **gratuits**.
+Marche sur **Mac et Windows**. Il te faut **au choix** l'application ChatGPT avec Codex (compte gratuit ou payant), ou l'application Claude avec l'onglet Code (abonnement Claude Pro ou Max). Tous les outils derrière sont **gratuits**.
 
 ## Installer (une seule fois, 10 minutes, sans mot de passe)
+### Avec ChatGPT (Codex)
 1. Installe l'application **ChatGPT** (chatgpt.com/download), connecte-toi, puis ouvre **Codex**.
 2. Crée un dossier vide « Creator Skills » (dans Documents, par exemple) et ouvre-le dans Codex.
 3. Colle ce message dans Codex, puis Entrée :
 > Installe Creator Skills dans ce dossier : suis https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/INSTALLER.md
 4. Quand Codex demande d'utiliser internet, clique sur **Autoriser**.
 
-Codex télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé dans ce dossier. À la fin, ton tableau de bord s'ouvre tout seul.
+### Avec Claude
+1. Installe l'application **Claude** (claude.com/download), connecte-toi, puis ouvre l'onglet **Code**.
+2. Crée un dossier vide « Creator Skills » (dans Documents, par exemple) et choisis-le comme dossier dans l'onglet Code.
+3. Colle le même message, puis Entrée :
+> Installe Creator Skills dans ce dossier : suis https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/INSTALLER.md
+4. Quand Claude demande une autorisation, clique sur **Autoriser**.
+5. La 1re fois que tu écris dans le chat du tableau de bord, clique sur **Connecter Claude** et accepte : c'est une seule fois.
+
+Ton assistant télécharge le kit, Python, les outils vidéo et ffmpeg, le tout rangé dans ce dossier. À la fin, ton tableau de bord s'ouvre tout seul.
 
 ## La première fois
 1. Le tableau de bord te pose 11 questions rapides (2 minutes) : tes agents savent qui tu es.
 2. Puis il affiche ta **mise en route** : ton Instagram, ta voix, ton style. Clique sur « Me guider » : ton équipe t'explique tout dans le chat, une étape à la fois.
 
-Les fois suivantes : écris à Codex « ouvre le tableau de bord ». Il ne tourne que quand tu t'en sers : il s'allume quand tu l'ouvres et s'éteint tout seul 15 minutes après.
+Les fois suivantes : écris à Codex (ou Claude) « ouvre le tableau de bord ». Il ne tourne que quand tu t'en sers : il s'allume quand tu l'ouvres et s'éteint tout seul 15 minutes après.
 
 ## Essayer (sans compte Instagram)
-Dans Codex, écris :
+Dans Codex ou Claude, écris :
 > Fais-moi l'essai de chaque agent.
 
 ## Brancher Instagram (une seule fois)
 Dans le tableau de bord : menu **Instagram**. Une page te guide pas à pas (5 minutes, gratuit, via Zernio). La même clé sert à L'Analyste et au Publieur, et le Publieur publie à l'heure prévue même ordinateur éteint.
 
 ## Utiliser
-Parle à Codex normalement :
+Parle à Codex (ou Claude) normalement :
 > Analyse mon compte et fais mon calendrier.
 > Écris les scripts de la semaine.
 > Monte cette vidéo : C:\Users\moi\Videos\rush.mp4
 > Fais un carrousel sur mes 3 erreurs de débutant.
 > Prépare la publication de ce reel.
 
-Règle de base : Codex prépare, toi tu décides. Rien n'est publié sans ton « oui ».
+Règle de base : ton équipe prépare, toi tu décides. Rien n'est publié sans ton « oui ».
 
 ## Les mises à jour
-Quand une nouveauté sort, ton tableau de bord affiche « Une mise à jour du kit est disponible » : clique « Mettre à jour ». Ou écris à Codex « mets à jour le kit ». Tes fichiers à toi (profil, clé Instagram, voix, style, vidéos, scripts, carrousels) ne bougent jamais. Ce qui change : `NOUVEAUTES.md`.
+Quand une nouveauté sort, ton tableau de bord affiche « Une mise à jour du kit est disponible » : clique « Mettre à jour ». Ou écris « mets à jour le kit ». Tes fichiers à toi (profil, clé Instagram, voix, style, vidéos, scripts, carrousels) ne bougent jamais. Ce qui change : `NOUVEAUTES.md`.
 
 ## Le tableau de bord
 Tes résultats en images : ton bilan Instagram, ton calendrier, tes scripts (avec un mode prompteur pour te filmer), tes vidéos montées, tes carrousels et ta publication.
-- Écris à Codex « ouvre le tableau de bord ». Sur Mac, tu peux aussi aller directement sur http://localhost:8765 (mets-le en favori).
+- Écris « ouvre le tableau de bord ». Sur Mac, tu peux aussi aller directement sur http://localhost:8765 (mets-le en favori).
 - En secours : double-clique `tableau-de-bord.command` (Mac) / `tableau-de-bord.bat` (Windows).
 - Pour le débrancher : `tableau.py --desactiver`.
 - Il se met à jour dès qu'un agent termine.

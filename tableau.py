@@ -311,7 +311,7 @@ def mise_en_route():
 
 
 def etat():
-    return {"bloque": DANS_CODEX, "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
+    return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
             "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_semaine": ma_semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
@@ -334,9 +334,12 @@ def version():
 # La demande passe par l'entrée standard, jamais par une ligne de commande.
 # Lancé par Codex lui-même (dans sa bulle de sécurité), le tableau de bord ne pourrait pas relancer Codex pour le chat.
 DANS_CODEX = bool(os.environ.get("CODEX_SANDBOX"))
-ENV_PROPRE = {k: v for k, v in os.environ.items() if not k.startswith("CODEX_")}
+ENV_PROPRE = {k: v for k, v in os.environ.items() if not k.startswith(("CODEX_", "CLAUDE_CODE_")) and k not in ("CLAUDECODE",)}
 REGLAGES_CODEX = ["-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true",
                   "-c", "model_reasoning_effort=high", "--skip-git-repo-check", "--json"]
+# Avec Claude Code : il peut écrire dans le dossier et aller sur internet ; le mode « auto » le laisse avancer seul
+# et bloque ce qui serait risqué (supprimer hors du dossier, envoyer tes fichiers ailleurs…).
+REGLAGES_CLAUDE = ["-p", "--output-format", "stream-json", "--verbose", "--permission-mode", "auto", "--effort", "high"]
 ETAPES = [("analyste", "L'Analyste lit tes chiffres"), ("transcrire", "Le Scripteur écoute tes vidéos"), ("voix.py", "Le Scripteur apprend ta voix"),
           ("viraux", "Le Scripteur cherche des vidéos qui marchent"), ("relire", "Le Scripteur relit le script"), ("verifier", "Contrôle du résultat"),
           ("scripteur", "Le Scripteur écrit"), ("inspiration", "Lecture de la vidéo d'inspiration"), ("trouver-moments", "Le Monteur cherche les meilleurs moments"),
@@ -353,6 +356,49 @@ def codex_cmd():
     for app in [Path("/Applications/ChatGPT.app"), Path.home() / "Applications" / "ChatGPT.app"]:
         c = app / "Contents" / "Resources" / "codex-cli" / "bin" / "codex"
         if c.is_file() and os.access(c, os.X_OK): return [str(c)]
+    return None
+
+
+def claude_cmd():
+    perso = os.environ.get("CREATOR_SKILLS_CLAUDE")  # pour les essais
+    if perso: return [sys.executable, perso] if perso.endswith(".py") else [perso]
+    c = shutil.which("claude")
+    if c: return [c]
+    exe = "claude.exe" if os.name == "nt" else "claude"
+    for c in [Path.home() / ".local" / "bin" / exe, Path.home() / ".claude" / "local" / exe]:
+        if c.is_file() and os.access(c, os.X_OK): return [str(c)]
+    # sinon, le Claude Code livré avec l'application Claude (le plus récent)
+    if sys.platform == "darwin":
+        motif = (Path.home() / "Library" / "Application Support" / "Claude" / "claude-code", "*/*/claude.app/Contents/MacOS/claude")
+    else:
+        motif = (Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "Claude" / "claude-code", "*/**/claude.exe")
+    def num(c):
+        try: return tuple(int(x) for x in c.relative_to(motif[0]).parts[0].split("."))
+        except ValueError: return (0,)
+    trouves = sorted((c for c in motif[0].glob(motif[1]) if c.is_file() and os.access(c, os.X_OK)), key=num) if motif[0].is_dir() else []
+    return [str(trouves[-1])] if trouves else None
+
+
+MOTEUR = ICI / "moteur.txt"   # « claude » ou « codex » : écrit à l'installation, selon qui a installé le kit
+NOMS_MOTEUR = {"claude": "Claude", "codex": "Codex"}
+
+
+def moteur():
+    choix = lire(MOTEUR).strip().lower()
+    if choix in NOMS_MOTEUR: return choix
+    if codex_cmd(): return "codex"
+    if claude_cmd(): return "claude"
+    return "codex"
+
+
+def etape_claude(outil, entree):
+    """Une action de Claude, dite en mots simples."""
+    if outil == "Bash": return etape_lisible({"type": "command_execution", "command": entree.get("command")})
+    if outil in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
+        n = Path(str(entree.get("file_path") or "")).name
+        return f"Enregistré : {n}" if n else "Fichier enregistré"
+    if outil in ("WebSearch", "WebFetch"): return "Recherche sur internet…"
+    if outil in ("Read", "Glob", "Grep"): return "Ton équipe lit tes fichiers…"
     return None
 
 
@@ -388,7 +434,8 @@ class Conversation:
         with self.verrou: return {"messages": list(self.messages), "en_cours": self.en_cours, "fil": bool(self.fil)}
 
     def lancer(self, texte):
-        cmd = codex_cmd()
+        m = moteur()
+        cmd = claude_cmd() if m == "claude" else codex_cmd()
         with self.verrou:
             if self.en_cours: return "occupe"
             self.en_cours = True
@@ -397,9 +444,10 @@ class Conversation:
             self.ajouter("erreur", "Ce tableau de bord a été lancé depuis Codex : il ne peut pas parler à ton équipe. Ferme cet onglet, puis double-clique sur tableau-de-bord.command dans ton dossier Creator Skills.")
             self.en_cours = False; return "ok"
         if not cmd:
-            self.ajouter("erreur", "Codex est introuvable sur cet ordinateur. Installe l'application ChatGPT (chatgpt.com/download), connecte-toi dans Codex, puis réessaie.")
+            self.ajouter("erreur", "Claude est introuvable sur cet ordinateur. Installe l'application Claude (claude.com/download), ouvre une fois l'onglet Code, puis réessaie."
+                         if m == "claude" else "Codex est introuvable sur cet ordinateur. Installe l'application ChatGPT (chatgpt.com/download), connecte-toi dans Codex, puis réessaie.")
             self.en_cours = False; return "ok"
-        threading.Thread(target=self._tourner, args=(cmd, texte), daemon=True).start()
+        threading.Thread(target=self._tourner_claude if m == "claude" else self._tourner, args=(cmd, texte), daemon=True).start()
         return "ok"
 
     def _tourner(self, cmd, texte, reprise=True):
@@ -453,6 +501,57 @@ class Conversation:
             self.arrete = False
             with self.verrou: self.en_cours = False; self.proc = None
 
+    def _tourner_claude(self, cmd, texte, reprise=True):
+        """Même chose avec Claude Code (`claude -p`), pour celles et ceux qui ont installé le kit avec Claude."""
+        fil = self.fil if reprise else None
+        args = cmd + REGLAGES_CLAUDE + (["--resume", fil] if fil else [])
+        if not fil and reprise is False and self.messages:
+            avant = [m for m in self.messages if m["qui"] in ("moi", "equipe")][:-1][-6:]
+            texte = "Suite de notre conversation :\n" + "\n".join(("Moi : " if m["qui"] == "moi" else "Toi : ") + m["texte"][:1500] for m in avant) + "\n\nMa nouvelle demande : " + texte
+        self.ajouter("etape", "Ton équipe lit ta demande…")
+        repondu, erreurs, final, echec = False, [], "", False
+        try:
+            self.proc = subprocess.Popen(args, cwd=ICI, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=ENV_PROPRE,
+                                         text=True, encoding="utf-8", errors="replace", creationflags=0x08000000 if os.name == "nt" else 0)
+            threading.Thread(target=lambda: erreurs.extend(self.proc.stderr.read().splitlines()[-8:]), daemon=True).start()
+            self.proc.stdin.write(texte); self.proc.stdin.close()
+            for ligne in self.proc.stdout:
+                try: ev = json.loads(ligne)
+                except ValueError: continue
+                if not isinstance(ev, dict): continue
+                sid = str(ev.get("session_id") or "")
+                if re.fullmatch(r"[\w-]{6,80}", sid): self.fil = sid
+                t = ev.get("type")
+                if t == "assistant" and not ev.get("parent_tool_use_id"):
+                    for b in (ev.get("message") or {}).get("content") or []:
+                        if not isinstance(b, dict): continue
+                        if b.get("type") == "text" and str(b.get("text") or "").strip() and not re.search(r"not logged in|run /login|invalid api key", b["text"], re.I):
+                            self.ajouter("equipe", b["text"].strip()); repondu = True
+                        elif b.get("type") == "tool_use":
+                            e = etape_claude(b.get("name"), b.get("input") or {})
+                            if e: self.ajouter("etape", e)
+                elif t == "result":
+                    final = str(ev.get("result") or "").strip()
+                    if ev.get("is_error"): echec = True; erreurs.append(final or str(ev.get("subtype") or ""))
+                    elif final and not repondu: self.ajouter("equipe", final); repondu = True
+            code = self.proc.wait()
+            detail = " ".join(erreurs)[-400:]
+            if code and fil and not repondu and reprise and "login" not in detail.lower():
+                self.fil = None; return self._tourner_claude(cmd, texte, reprise=False)
+            if not repondu or echec:
+                bas = detail.lower()
+                if "login" in bas or "logged in" in bas or "authenticat" in bas or "oauth" in bas:
+                    self.ajouter("erreur", "Claude n'est pas encore connecté à ton compte. Clique sur « Connecter Claude » juste en dessous et accepte dans la page qui s'ouvre : ta demande repartira toute seule.")
+                elif self.arrete:
+                    self.ajouter("erreur", "Arrêté.")
+                else:
+                    self.ajouter("erreur", "Ton équipe n'a pas pu répondre." + (f" Détail : {detail}" if detail else ""))
+        except Exception as e:
+            self.ajouter("erreur", f"Impossible de lancer Claude : {e}")
+        finally:
+            self.arrete = False
+            with self.verrou: self.en_cours = False; self.proc = None
+
     arrete = False
 
     def arreter(self):
@@ -462,6 +561,27 @@ class Conversation:
 
 
 EQUIPE = Conversation()
+
+
+def claude_connecte():
+    """True / False si Claude Code est connecté à un compte, None si on ne sait pas (pas de Claude)."""
+    cmd = claude_cmd()
+    if not cmd: return None
+    try:
+        r = subprocess.run(cmd + ["auth", "status", "--json"], cwd=ICI, env=ENV_PROPRE, capture_output=True, text=True, timeout=20,
+                           creationflags=0x08000000 if os.name == "nt" else 0)
+        return bool(json.loads(r.stdout or "{}").get("loggedIn"))
+    except Exception:
+        return None
+
+
+def connecter_claude():
+    """Ouvre la page de connexion de Claude dans le navigateur (la personne accepte, rien d'autre)."""
+    cmd = claude_cmd()
+    if not cmd: return False
+    subprocess.Popen(cmd + ["auth", "login", "--claudeai"], cwd=ICI, env=ENV_PROPRE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, creationflags=0x08000000 if os.name == "nt" else 0)
+    return True
 
 
 # ------------------------------------------------------------------ les mises à jour du kit
@@ -540,6 +660,7 @@ class Page(BaseHTTPRequestHandler):
         if chemin == "/api/etat": return self.envoyer(200, etat())
         if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "chiffres": CHIFFRES.en_cours, "bloque": DANS_CODEX, "maj": MAJ.en_ligne})
         if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
+        if chemin == "/api/claude": return self.envoyer(200, {"moteur": moteur(), "trouve": bool(claude_cmd()), "connecte": claude_connecte()})
         if chemin.startswith("/f/"): return self.fichier(chemin[3:])
         self.envoyer(404, {"erreur": "introuvable"})
 
@@ -572,6 +693,7 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/maj":
             r = MAJ.lancer(); return self.envoyer(200 if r.get("ok") else 500, r)
         if route == "/api/arreter": EQUIPE.arreter(); return self.envoyer(200, {"ok": True})
+        if route == "/api/claude/connecter": return self.envoyer(200, {"ok": connecter_claude()})
         if route == "/api/nouvelle":
             if EQUIPE.en_cours: return self.envoyer(409, {"erreur": "Attends la fin, ou arrête d'abord."})
             EQUIPE.reset(); return self.envoyer(200, {"ok": True})
@@ -668,6 +790,9 @@ def arreter_ancien():
 
 
 def activer():
+    # Le kit retient avec quoi il a été installé (Claude ou Codex) : le chat du tableau de bord parlera à celui-là.
+    if os.environ.get("CLAUDECODE") or os.environ.get("CLAUDE_CODE_ENTRYPOINT"): MOTEUR.write_text("claude\n", encoding="utf-8")
+    elif os.environ.get("CODEX_SANDBOX") or any(k.startswith("CODEX_") for k in os.environ): MOTEUR.write_text("codex\n", encoding="utf-8")
     py = Path(sys.executable)
     if sys.platform == "darwin":
         import plistlib

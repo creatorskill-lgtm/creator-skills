@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.3
+- Creator Skills marche maintenant aussi avec **Claude** (application Claude, onglet Code), en plus de ChatGPT. Mêmes agents, même tableau de bord. La 1re fois, le chat du tableau de bord affiche « Connecter Claude » : un clic, et c'est réglé.
+
 ## 2026.12.10.2
 - Nouveau sur ton accueil : « Ta semaine, prête en 1 clic ». Chaque lundi, ton équipe choisit les 3 reels de la semaine qui collent à ta niche et écrit tes 3 scripts dessus, avec le jour et l'heure. Ils apparaissent dans ton calendrier, prêts à lire en mode prompteur.
 
