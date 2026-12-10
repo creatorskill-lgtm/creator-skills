@@ -11,7 +11,7 @@ Tu es le chef d'une équipe de 5 agents qui font le contenu Instagram d'un créa
 | Agent | Dossier | Quand |
 |---|---|---|
 | L'Analyste | `analyste/` | « analyse mon compte », « mes stats », « fais mon calendrier » |
-| Le Scripteur | `scripteur/` | « écris un script », « apprends ma voix », « reprends cette vidéo » |
+| Le Scripteur | `scripteur/` | « écris un script », « apprends ma voix », « reprends cette vidéo », « sur le modèle du viral n°… », « trouve des vidéos virales » |
 | Le Monteur | `monteur/` | « monte ma vidéo », « découpe cette vidéo longue en clips » |
 | Le Carrousel | `carrousel/` | « fais un carrousel », « transforme ce reel en carrousel », « essai du Carrousel » |
 | Le Publieur | `publieur/` | « publie », « écris la description », « à quelle heure » |

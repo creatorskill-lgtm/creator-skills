@@ -195,6 +195,58 @@ def instagram():
     return {"via": via, "compte": info.get("compte") if via == "zernio" else None}
 
 
+FORMATS_VIRAUX = [("Contre-pied", r"contradiction|coup de gueule|mensonge|idée reçue|aveu|mythe"),
+                  ("Question", r"question|interview"),
+                  ("Chiffres & paradoxes", r"paradoxe|absurde|chiffre|escalade"),
+                  ("Liste & tuto", r"liste|tuto"),
+                  ("Histoire", r"histoire|récit|ascension|chute")]
+
+
+def bibliotheque():
+    """Les viraux décortiqués du kit (scripteur/bibliotheque-viraux), pour la page Bibliothèque."""
+    out = []
+    for f in sorted((ICI / "scripteur" / "bibliotheque-viraux").glob("[0-9]*.md")):
+        t = lire(f)
+        champ = lambda k: (re.search(rf"^- {k}\s*:\s*(.+)$", t, re.M | re.I) or [None, ""])[1].strip()
+        titre = next((l[2:].strip() for l in t.splitlines() if l.startswith("# ")), f.stem)
+        type_ = champ("Type") or re.sub(r"\s*\([^)]*\)\s*$", "", titre)
+        nombre = lambda s: int(re.sub(r"\D", "", s) or 0)
+        out.append({"n": f.stem[:2], "fichier": rel(f), "type": type_, "createur": champ("Créateur"), "lien": champ("Source"),
+                    "vues": nombre(champ("Vues").split("(")[0]), "x": champ("Multiplicateur").lstrip("x"), "mots": nombre(champ("Mots")),
+                    "niche": [n.strip() for n in champ("Niche").split(",") if n.strip()], "bon_pour": champ("Bon pour"),
+                    "accroche": re.sub(r"^[«\"\s]+|[»\"\s]+$", "", champ(r"Accroche[^:]*")), "ajoute": champ("Ajouté le"),
+                    "format": next((n for n, r in FORMATS_VIRAUX if re.search(r, type_, re.I)), "Autres"),
+                    "structure": [re.sub(r"^\d+\.\s*", "", l.strip()) for l in section_md(t, "Structure").splitlines() if re.match(r"\s*\d+\.", l)],
+                    "reprendre": (puces(section_md(t, "À reprendre")) or [""])[0]})
+    return out
+
+
+SEMAINE = ICI / "scripteur" / "bibliotheque-viraux" / "semaine.json"
+SEMAINE_EN_LIGNE = "https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/scripteur/bibliotheque-viraux/semaine.json"
+SEMAINE_LU = [0.0]
+
+
+def rafraichir_semaine():
+    """Les viraux de la semaine changent chaque lundi sur GitHub : on les récupère (au plus toutes les 6 h), sans mise à jour du kit."""
+    if time.time() - SEMAINE_LU[0] < 6 * 3600: return
+    SEMAINE_LU[0] = time.time()
+    def tache():
+        try:
+            from urllib.request import urlopen
+            neuf = json.loads(urlopen(SEMAINE_EN_LIGNE, timeout=15).read().decode("utf-8"))
+            if not isinstance(neuf.get("viraux"), list) or not neuf["viraux"]: return
+            if neuf.get("semaine", "") >= (lire_json(SEMAINE, {}) or {}).get("semaine", ""):
+                SEMAINE.write_text(json.dumps(neuf, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception: pass  # pas d'internet : on garde la sélection qu'on a
+    threading.Thread(target=tache, daemon=True).start()
+
+
+def semaine():
+    rafraichir_semaine()
+    d = lire_json(SEMAINE, None)
+    return d if isinstance(d, dict) and isinstance(d.get("viraux"), list) else {"semaine": "", "viraux": []}
+
+
 def premier_post():
     """Le premier post préparé juste après le questionnaire (premier-post.json, écrit par l'équipe)."""
     p = lire_json(ICI / "premier-post.json", None)
@@ -243,7 +295,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():

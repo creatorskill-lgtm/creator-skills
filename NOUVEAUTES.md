@@ -2,6 +2,11 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.1
+- Nouveau menu « Bibliothèque » : les reels Instagram qui ont fait le plus de vues cette semaine (surtout aux États-Unis), avec la vidéo, les chiffres, l'accroche traduite et la structure phrase par phrase. Renouvelée chaque lundi, sans mise à jour à faire.
+- Bouton « Reprendre ce modèle » sur chaque vidéo : le Scripteur écrit ton script en français sur sa structure, avec ton histoire à toi.
+- Bouton « Trouver des viraux dans ma niche » : le Scripteur cherche et te montre les vidéos avant d'écrire.
+
 ## 2026.12.09.4
 - Nouveau tableau de bord : menu noir, cartes de couleur, ton calendrier du mois et ta journée à droite.
 - Connecter Instagram en 5 minutes, gratuit, sans app Meta : menu « Instagram », une page te guide pas à pas (via Zernio).
