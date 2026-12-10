@@ -247,6 +247,23 @@ def semaine():
     return d if isinstance(d, dict) and isinstance(d.get("viraux"), list) else {"semaine": "", "viraux": []}
 
 
+def ma_semaine():
+    """Les 3 posts de la semaine préparés sur les viraux du lundi (ma-semaine.json, écrit par l'équipe)."""
+    m = lire_json(ICI / "ma-semaine.json", None)
+    if not isinstance(m, dict) or not isinstance(m.get("posts"), list): return None
+    viraux = {v.get("n"): v for v in semaine().get("viraux", [])}
+    for p in m["posts"]:
+        if not isinstance(p, dict): continue
+        f = ICI / str(p.get("script") or "")
+        if p.get("script") and f.is_file() and f.resolve().is_relative_to(ICI.resolve()):
+            t = lire(f); p["texte"] = section_md(t, "Script")
+            p["titre"] = next((l[2:].strip() for l in t.splitlines() if l.startswith("# ")), f.stem)
+        v = viraux.get(p.get("viral"))
+        if v: p["modele"] = {"compte": v.get("compte"), "x": v.get("x"), "type": v.get("type"), "format": v.get("format")}
+    m["posts"] = [p for p in m["posts"] if isinstance(p, dict)]
+    return m
+
+
 def premier_post():
     """Le premier post préparé juste après le questionnaire (premier-post.json, écrit par l'équipe)."""
     p = lire_json(ICI / "premier-post.json", None)
@@ -295,7 +312,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_semaine": ma_semaine(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():

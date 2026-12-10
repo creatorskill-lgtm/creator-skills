@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.10.2
+- Nouveau sur ton accueil : « Ta semaine, prête en 1 clic ». Chaque lundi, ton équipe choisit les 3 reels de la semaine qui collent à ta niche et écrit tes 3 scripts dessus, avec le jour et l'heure. Ils apparaissent dans ton calendrier, prêts à lire en mode prompteur.
+
 ## 2026.12.10.1
 - Nouveau menu « Bibliothèque » : les reels Instagram qui ont fait le plus de vues cette semaine (surtout aux États-Unis), avec la vidéo, les chiffres, l'accroche traduite et la structure phrase par phrase. Renouvelée chaque lundi, sans mise à jour à faire.
 - Bouton « Reprendre ce modèle » sur chaque vidéo : le Scripteur écrit ton script en français sur sa structure, avec ton histoire à toi.

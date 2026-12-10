@@ -67,6 +67,17 @@ Juste après le questionnaire, le tableau de bord envoie « Prépare mon premier
 5. Termine par 3 lignes : « Ton premier post est prêt ✅ » · « Dans le tableau de bord : lis-le en mode prompteur, filme-toi, puis dépose ta vidéo. » · « Ensuite le Monteur la monte et le Publieur la publie à l'heure conseillée, après ton oui. »
 Ne lance PAS `viraux.py` en recherche internet ni `voix.py` ici (trop long) : la bibliothèque du kit suffit pour ce premier post.
 
+## Ta semaine (« Prépare ma semaine »)
+Chaque lundi, de nouveaux viraux arrivent dans `scripteur/bibliotheque-viraux/semaine.json` (reels Instagram, surtout américains). Le tableau de bord envoie « Prépare ma semaine avec les viraux de la semaine. ». Le but : 3 posts prêts à filmer, sans qu'elle ait à choisir. Ne demande rien : tout est dans `profil.md`. Préviens au début : « Environ 20 minutes, je te dis quand c'est prêt. »
+1. Lis `profil.md`, `semaine.json`, et s'ils existent `scripteur/voix.md`, `analyste/lecons.md`, `analyste/calendrier.md`.
+2. Choisis les 3 viraux de `semaine.json` qui collent le mieux à SA niche et à son objectif (lis « bon_pour »), avec 3 formats différents si possible. Un viral d'une autre niche peut marcher : c'est la STRUCTURE qu'on reprend.
+3. Pour chacun, le Scripteur écrit un script (`scripteur/AGENTS.md`, « sur le modèle du viral SXX de la semaine ») sur un sujet de sa niche : ses problèmes clients, son idée reçue à casser, son histoire, ou un post prévu dans `calendrier.md`. 3 sujets différents. Même contrôle et même juge que d'habitude.
+4. Les jours : les 3 prochains jours de publication à partir de demain (pas 2 posts le même jour). L'heure : le meilleur créneau du rapport s'il existe, sinon 12h15, 18h30 ou 20h00 en semaine et 10h00 le week-end.
+5. Écris `ma-semaine.json` à la racine, exactement :
+   `{"semaine": "<la valeur « semaine » de semaine.json>", "posts": [{"viral": "SXX", "script": "scripteur/scripts/<fichier>.md", "heure": "AAAA-MM-JJ HH:MM", "pourquoi": "<pourquoi ce viral pour elle, 1 phrase>"}]}`
+6. Termine par 3 lignes : « Ta semaine est prête ✅ » · « 3 scripts dans ton tableau de bord (Ma semaine), avec le jour et l'heure. » · « Filme-les quand tu veux, dépose les vidéos : le Monteur les monte, le Publieur les programme après ton oui. »
+Pas de recherche internet (`viraux.py`) ni de `voix.py` ici : les viraux de la semaine suffisent.
+
 ## Première fois
 Si `installe.txt` n'existe pas à la racine : lance l'installation (`INSTALLER.md`).
 
