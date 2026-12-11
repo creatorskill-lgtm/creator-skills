@@ -29,6 +29,15 @@ def lignes():
     return out
 
 
+def lignes_li():
+    """8 posts LinkedIn : ceux de 7h30 (heure UTC) font 3 fois plus d'impressions."""
+    maintenant = datetime.now(timezone.utc).replace(hour=7, minute=30, second=0, microsecond=0)
+    return [{"platformPostId": f"urn:li:share:{i}", "platformPostUrl": f"https://www.linkedin.com/feed/update/urn:li:share:{i}/", "accountId": "acc_li",
+             "publishedAt": (maintenant - timedelta(days=3 + i * 3, hours=0 if i % 2 else -9)).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+             "metrics": {"impressions": 3000 + i if i % 2 else 1000 + i, "reach": 800, "likes": 20, "comments": 4, "shares": 1},
+             "post": {"content": f"Accroche LinkedIn n°{i}\n\nsuite", "mediaType": "text"}} for i in range(8)]
+
+
 class Faux(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def rep(self, code, obj):
@@ -44,7 +53,9 @@ class Faux(BaseHTTPRequestHandler):
             comptes = [{"id": "acc_1", "platform": "instagram", "username": "essai.kit", "status": "connected"}]
             if ETAT["linkedin"]: comptes.append({"id": "acc_li", "platform": "linkedin", "username": "essai-li", "displayName": "Essai LinkedIn", "status": "connected"})
             return self.rep(200, {"data": comptes})
-        if p.startswith("/v2/metrics/posts"): return self.rep(200, {"data": lignes(), "pagination": {"nextCursor": None, "hasMore": False}})
+        if p.startswith("/v2/metrics/posts"):
+            if "accountId=acc_li" in p: return self.rep(200, {"data": lignes_li(), "pagination": {"nextCursor": None, "hasMore": False}})
+            return self.rep(200, {"data": lignes(), "pagination": {"nextCursor": None, "hasMore": False}})
         if p.startswith("/v2/metrics/accounts"): return self.rep(200, {"data": [{"metrics": {"followers": 321}}]})
         m = re.match(r"/v2/posts/(\w+)", p)
         if m:
@@ -86,7 +97,7 @@ def lancer(args, dossier):
     return r.stdout
 
 
-PERSO = [KIT / "analyste" / f for f in (".env", "instagram.json", "donnees.json", "lecons.md", "lecons.json", "rapport.md")] + [KIT / "publieur" / "publications.md"]
+PERSO = [KIT / "analyste" / f for f in (".env", "instagram.json", "donnees.json", "donnees-linkedin.json", "lecons.md", "lecons.json", "rapport.md")] + [KIT / "publieur" / "publications.md"]
 sauve = {p: p.read_bytes() for p in PERSO if p.exists()}
 try:
     sys.path.insert(0, str(KIT)); import tableau
@@ -150,6 +161,29 @@ try:
     assert "PUBLIÉ" in lancer(base + ["--publier", "--code", code], "publieur")
     assert "urn:li:share:NEUF" in (KIT / "publieur" / "publications.md").read_text(encoding="utf-8")
     print("OK : LinkedIn (branchement, essai, code, PDF programmé, texte publié)")
+
+    # Chiffres LinkedIn : l'Analyste les lit, trouve le meilleur moment, et le Publieur le prend
+    sortie = lancer(["chiffres_linkedin.py"], "analyste")
+    assert "8 posts lus" in sortie and "meilleur moment" in sortie, sortie
+    dl = json.loads((KIT / "analyste" / "donnees-linkedin.json").read_text(encoding="utf-8"))
+    assert dl["conseil"] and dl["impressions_mediane"] and len(dl["meilleurs"]) == 3, dl.get("conseil")
+    assert "Tes chiffres LinkedIn" in lancer(["linkedin.py", "--creneau"], "publieur")
+    assert tableau.etat()["publieur"]["linkedin_chiffres"]["moment"]
+    assert "LinkedIn : 8 posts lus" in lancer(["analyste.py", "--chiffres"], "analyste")
+    print("OK : chiffres LinkedIn et meilleur moment")
+
+    # Instagram + LinkedIn d'un coup : un essai, un code commun, un « oui »
+    base = ["partout.py", "--video", video, "--legende", "legende-essai.txt", "--texte-linkedin", li.name, "--a", demain]
+    sortie = lancer(base, "publieur")
+    code = re.search(r"Code commun de cet essai : (\w+)", sortie).group(1)
+    r = subprocess.run([sys.executable] + base + ["--publier", "--code", "ZZZZ"], cwd=KIT / "publieur", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "ne correspond pas" in r.stdout + r.stderr, r.stdout + r.stderr
+    n = len(POSTS)
+    sortie = lancer(base + ["--publier", "--code", code], "publieur")
+    assert "Instagram et LinkedIn sont partis" in sortie, sortie
+    faits = [p["platforms"][0]["platform"] for p in POSTS[n:]]
+    assert faits == ["instagram", "linkedin"] and POSTS[-1]["mediaItems"][0]["type"] == "video", faits
+    print("OK : Instagram + LinkedIn avec un seul code")
 
     ETAT["posts"] = False
     assert "AUCUN POST" in lancer(["analyste.py", "--chiffres"], "analyste")
