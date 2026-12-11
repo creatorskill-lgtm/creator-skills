@@ -1377,8 +1377,18 @@ function blocLinkedin(p){
       <div style="display:grid;gap:8px;margin-top:auto;position:relative">
         <button class="bouton petit" onclick="demander('Fais la version LinkedIn de ma dernière vidéo montée, puis prépare sa publication sur LinkedIn.')">Avec ma dernière vidéo ${ic("envoi")}</button>
         <button class="puce sur-couleur" onclick="demander('Fais un post LinkedIn texte seul à partir de mon dernier script, puis prépare sa publication.')">Texte seul, depuis mon dernier script</button>
-        <button class="puce sur-couleur" onclick="aller('carrousels')">Un carrousel en PDF</button></div></div>
+        <button class="puce sur-couleur" onclick="aller('carrousels')">Un carrousel en PDF</button>
+        <button class="puce sur-couleur" onclick="demander('Publie ma dernière vidéo montée sur Instagram ET LinkedIn, avec un seul « oui ».')">Instagram + LinkedIn, un seul « oui »</button></div></div>
+    ${chiffresLinkedin(p.linkedin_chiffres)}
   </div>`;
+}
+function chiffresLinkedin(c){
+  if (!c) return "";
+  if (!c.nb_posts) return `<div class="bloc s12"><h3 class="tuto-mini">Tes chiffres LinkedIn</h3><p class="mini" style="opacity:.8;margin:0">Pas encore de chiffres. Sur un profil perso, LinkedIn ne les donne que pour les posts publiés par le kit : ils arrivent au fil de tes publications.</p></div>`;
+  const top = (c.meilleurs || []).map(m => `<div class="ligne" style="grid-template-columns:1fr auto"><div><div class="nom">${esc(m.accroche || "(sans texte)")}</div><div class="sous">${esc(String(m.impressions))} impressions${m.x ? " · x" + esc(String(m.x).replace(".", ",")) : ""}</div></div>${m.lien ? `<a class="puce" href="${esc(m.lien)}" target="_blank" rel="noopener">Voir</a>` : ""}</div>`).join("");
+  return `<div class="bloc s12"><h3 class="tuto-mini">Tes chiffres LinkedIn</h3>
+    <div class="puces" style="margin:6px 0 12px"><span class="puce">${esc(String(c.nb_posts))} posts lus</span><span class="puce">${esc(String(c.mediane))} impressions pour un post moyen</span>${c.moment ? `<span class="puce">${ic("valide")} Ton meilleur moment : ${esc(c.moment)}</span>` : `<span class="puce">Meilleur moment : il faut 6 posts au moins</span>`}</div>
+    ${c.pourquoi ? `<p class="mini" style="opacity:.8;margin:0 0 10px">${esc(c.pourquoi)}</p>` : ""}${top}</div>`;
 }
 function majLin(){ const t = ($("#lin") || {}).value || "", l1 = t.split("\n")[0].length, c = $("#cpt-lin"); if (!c) return; c.textContent = `${t.length} / 3 000 caractères · accroche : ${l1} / 140`; c.classList.toggle("trop", t.length > 3000 || l1 > 140); }
 async function enregistrerLinkedin(){ const r = await fetch("/api/linkedin/texte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#lin").value})}); toast(r.ok ? "<b>Post LinkedIn enregistré.</b> Le Publieur te redemandera ton « oui »." : "Impossible d'enregistrer le post."); }
