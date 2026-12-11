@@ -948,6 +948,17 @@ async function enregistrerCle(){
     toast(`✅ Instagram relié : <b>@${esc(j.compte)}</b>`); await charger(true);
   } catch(e) { msg.className = "cle-msg erreur"; msg.textContent = "Le tableau de bord ne répond plus. Relance-le."; b.disabled = false; }
 }
+async function verifierReseau(r){
+  const nom = {tiktok: "TikTok", youtube: "YouTube"}[r];
+  let j; try { j = await (await fetch("/api/reseau/verifier", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({reseau: r})})).json(); } catch(e) { j = {erreur: "le tableau de bord ne répond plus"}; }
+  if (!j.ok) return toast(esc(j.erreur || nom + " n'est pas encore relié."));
+  toast(`✅ ${nom} relié : <b>${esc(j.compte)}</b>`); await charger(true);
+}
+function carteReseau(ig, r, nom){
+  return `<div class="bloc ${ig[r] ? "rose " : ""}s6"><h3 class="tuto-mini">${ig[r] ? ic("valide") + " " + nom + " relié" : "Ajoute ton " + nom}</h3>${ig[r]
+    ? `<p class="mini" style="opacity:.8">${esc(ig[r])} · le Publieur peut aussi y publier tes vidéos, après ton « oui ».</p>`
+    : `<p class="mini" style="opacity:.8">Sur zernio.com : « Connections » > « New connection » > ${nom}. Même clé, rien à recoller. Attention : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois.</p><button class="bouton petit" style="margin-top:10px" onclick="verifierReseau('${r}')">J'ai relié ${nom} ${ic("fleche")}</button>`}</div>`;
+}
 async function verifierLinkedin(){
   let j; try { j = await (await fetch("/api/linkedin/verifier", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})).json(); } catch(e) { j = {erreur: "le tableau de bord ne répond plus"}; }
   if (!j.ok) return toast(esc(j.erreur || "LinkedIn n'est pas encore relié."));
@@ -964,7 +975,8 @@ function vInstagram(){
       <div class="bloc ${ig.linkedin ? "rose " : ""}s4"><h3 class="tuto-mini">${ig.linkedin ? ic("valide") + " LinkedIn relié" : "Ajoute ton LinkedIn"}</h3>${ig.linkedin
         ? `<p class="mini" style="opacity:.8">${esc(ig.linkedin)} · le Publieur peut aussi y publier tes posts, après ton « oui ».</p>`
         : `<p class="mini" style="opacity:.8">Sur zernio.com : « Connections » > « New connection » > LinkedIn. Même clé, rien à recoller. Instagram + LinkedIn = 2 comptes : toujours gratuit.</p><button class="bouton petit" style="margin-top:10px" onclick="verifierLinkedin()">J'ai relié LinkedIn ${ic("fleche")}</button>`}</div>
-      <div class="bloc s4"><h3 class="tuto-mini">Instagram déconnecté ?</h3><p class="mini" style="opacity:.8">Si tu changes ton mot de passe, ton équipe te le dira. Sur zernio.com, ouvre « Connections » et reconnecte Instagram.</p></div></div>`;
+      <div class="bloc s4"><h3 class="tuto-mini">Instagram déconnecté ?</h3><p class="mini" style="opacity:.8">Si tu changes ton mot de passe, ton équipe te le dira. Sur zernio.com, ouvre « Connections » et reconnecte Instagram.</p></div>
+      ${carteReseau(ig, "tiktok", "TikTok")}${carteReseau(ig, "youtube", "YouTube")}</div>`;
   const fait = TUTO.map(t => igFait(t.k)), ici = ETAPE_IG ?? Math.max(0, fait.indexOf(false));
   const n = fait.filter(Boolean).length;
   const etapes = TUTO.map((t, i) => { const ouvert = i === ici, ok = fait[i] && !ouvert;
@@ -1372,7 +1384,20 @@ function vPublication(){
         <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;position:relative"><button class="bouton" onclick="demander('Prépare la publication de ma dernière vidéo montée.')">Préparer la publication ${ic("envoi")}</button>${p.cle ? "" : `<button class="puce sur-couleur" onclick="aller('instagram')">Connecter Instagram ${ic("droite")}</button>`}</div></div>
     </div></div>
   ${blocLinkedin(p)}
+  ${blocPartout(p)}
   ${titreSection("Déjà publié")}${rangs || `<p style="color:var(--doux);margin:0 10px">Rien n'a encore été publié.</p>`}`;
+}
+function blocPartout(p){
+  const r = [["Instagram", true], ["LinkedIn", p.linkedin], ["TikTok", p.tiktok], ["YouTube", p.youtube]];
+  const relies = r.filter(x => x[1]).map(x => x[0]);
+  const btn = (nom, cle, txt) => p[cle] ? `<button class="puce" onclick="demander(${js(txt)})">${nom}</button>` : `<button class="puce" style="opacity:.55" onclick="aller('instagram')">Relier ${nom} ${ic("fleche")}</button>`;
+  return `${titreSection("Partout d'un coup")}
+  <div class="grille" style="margin-bottom:22px"><div class="bloc vert s12" style="display:flex;flex-direction:column;gap:12px">
+    <h3 class="t" style="margin:0;font-size:26px">Une vidéo, publiée partout</h3>
+    <p class="mini" style="margin:0">Ta vidéo part sur ${relies.length > 1 ? relies.slice(0, -1).join(", ") + " et " + relies.at(-1) : "Instagram"}, chacun avec son texte et sa meilleure heure. Un seul récapitulatif, un seul « oui ».</p>
+    <div class="puces"><button class="bouton petit" onclick="demander('Publie ma dernière vidéo montée partout où je suis relié (${relies.join(", ")}), avec un seul « oui ».')">Partout, un seul « oui » ${ic("envoi")}</button>
+      ${btn("TikTok", "tiktok", "Publie ma dernière vidéo montée sur TikTok.")}${btn("YouTube Shorts", "youtube", "Publie ma dernière vidéo montée en YouTube Short.")}</div>
+    ${["tiktok", "youtube"].map(k => cerclesHTML((p.cercles || {})[k])).join("")}</div></div>`;
 }
 function blocLinkedin(p){
   const relie = p.linkedin;
