@@ -221,8 +221,8 @@ def publieur():
     d = ICI / "publieur"
     pubs = tableau_md(lire(d / "publications.md"))
     return {"legende": lire(d / "legende.txt"), "linkedin_texte": lire(d / "linkedin.txt"), "publications": pubs[::-1], "cle": cle_instagram(),
-            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin"), "linkedin_chiffres": chiffres_linkedin(),
-            "cercles": {k: cercles(v) for k, v in (lire_json(d / "cercles.json", {}) or {}).items() if k in ("instagram", "linkedin")}}
+            **{r: (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get(r) for r in ("linkedin", "tiktok", "youtube")}, "linkedin_chiffres": chiffres_linkedin(),
+            "cercles": {k: cercles(v) for k, v in (lire_json(d / "cercles.json", {}) or {}).items() if k in ("instagram", "linkedin", "tiktok", "youtube")}}
 
 
 def chiffres_linkedin():
@@ -238,14 +238,20 @@ def chiffres_linkedin():
 
 
 def verifier_linkedin():
-    """Le LinkedIn relié à Zernio (même clé qu'Instagram) : son nom est gardé dans analyste/instagram.json, jamais la clé."""
+    return verifier_reseau("linkedin")
+
+
+def verifier_reseau(reseau):
+    """LinkedIn, TikTok ou YouTube relié à Zernio (même clé qu'Instagram) : son nom est gardé dans analyste/instagram.json, jamais la clé."""
+    if reseau not in ("linkedin", "tiktok", "youtube"): raise ValueError("Réseau inconnu.")
     sys.path.insert(0, str(ICI))
     import zernio
-    if not zernio.cle(): raise ValueError("Branche d'abord Zernio (menu « Instagram ») : la même clé sert pour LinkedIn.")
-    try: c = zernio.compte_linkedin()
+    nom = zernio.NOMS_RESEAUX[reseau]
+    if not zernio.cle(): raise ValueError(f"Branche d'abord Zernio (menu « Instagram ») : la même clé sert pour {nom}.")
+    try: c = zernio.compte_linkedin() if reseau == "linkedin" else zernio.compte_reseau(reseau)
     except RuntimeError as e: raise ValueError(str(e)[0].upper() + str(e)[1:] + ".")
     f = ICI / "analyste" / "instagram.json"; info = lire_json(f, {}) or {}
-    info["linkedin"] = c["nom"]; f.write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
+    info[reseau] = c["nom"]; f.write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
     return c["nom"]
 
 
@@ -343,7 +349,11 @@ def brancher_zernio(cle):
     f.write_text("\n".join(lignes + [f"ZERNIO_API_KEY={cle}"]) + "\n", encoding="utf-8")
     try: os.chmod(f, 0o600)
     except OSError: pass
-    (ICI / "analyste" / "instagram.json").write_text(json.dumps({"compte": compte["username"], "via": "zernio", "linkedin": compte["linkedin"]}, ensure_ascii=False), encoding="utf-8")
+    for r in ("tiktok", "youtube"):
+        try: compte[r] = zernio.compte_reseau(r, cle)["nom"]
+        except RuntimeError: compte[r] = None
+    (ICI / "analyste" / "instagram.json").write_text(json.dumps({"compte": compte["username"], "via": "zernio", "linkedin": compte["linkedin"],
+                                                                 "tiktok": compte["tiktok"], "youtube": compte["youtube"]}, ensure_ascii=False), encoding="utf-8")
     return compte["username"] or compte["linkedin"]
 
 
@@ -352,7 +362,8 @@ def instagram():
     info = lire_json(ICI / "analyste" / "instagram.json", {}) or {}
     env = lire(ICI / "analyste" / ".env")
     via = "zernio" if "ZERNIO_API_KEY=sk_" in env else "meta" if cle_instagram() else None
-    return {"via": via, "compte": info.get("compte") if via == "zernio" else None, "linkedin": info.get("linkedin") if via == "zernio" else None}
+    z = via == "zernio"
+    return {"via": via, "compte": info.get("compte") if z else None, **{r: info.get(r) if z else None for r in ("linkedin", "tiktok", "youtube")}}
 
 
 FORMATS_VIRAUX = [("Contre-pied", r"contradiction|coup de gueule|mensonge|idée reçue|aveu|mythe"),
@@ -857,6 +868,9 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/linkedin/texte":
             (ICI / "publieur" / "linkedin.txt").write_text(str(corps.get("texte", "")).replace("\r\n", "\n"), encoding="utf-8")
             return self.envoyer(200, {"ok": True})
+        if route == "/api/reseau/verifier":
+            try: return self.envoyer(200, {"ok": True, "compte": verifier_reseau(str(corps.get("reseau", "")))})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/linkedin/verifier":
             try: return self.envoyer(200, {"ok": True, "compte": verifier_linkedin()})
             except ValueError as e: return self.envoyer(400, {"erreur": str(e)})

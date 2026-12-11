@@ -9,7 +9,9 @@ Doc officielle utilisée (lue le 09/12/2026, API v2) : https://docs.zernio.com/l
   GET  /v2/metrics/posts                    chiffres par post (posts publiés hors Zernio compris)
   GET  /v2/metrics/accounts                 chiffres du compte (abonnés)
   POST /v2/media/uploads  -> PUT  -> POST /v2/media/uploads/{id}/complete   envoi de la vidéo
-  POST /v2/posts                            publier maintenant ou à une heure (Instagram, LinkedIn)
+  POST /v2/posts                            publier maintenant ou à une heure (Instagram, LinkedIn, TikTok, YouTube)
+  GET  /v2/accounts/{id}/publishing-limits  TikTok : qui peut voir, commentaires / duo / collage permis, durée max
+TikTok et YouTube (doc lue le 11/12/2026) : https://docs.zernio.com/v2/posts/create-post.md (TikTokPlatformOptions, YouTubePlatformOptions)
   GET  /v2/posts/{id}                       état de la publication
 Python seul, aucune bibliothèque en plus.
 """
@@ -54,13 +56,13 @@ def appel(methode, chemin, params=None, corps=None, k=None):
             code = err.get("code", "")
             if e.code == 429 and essai < 2: time.sleep(int(e.headers.get("Retry-After") or 15)); continue
             if e.code == 401 and code == "reconnect_required":
-                raise RuntimeError("un de tes comptes s'est déconnecté de Zernio : sur zernio.com, ouvre « Connections » et reconnecte-le (Instagram ou LinkedIn)")
+                raise RuntimeError("un de tes comptes s'est déconnecté de Zernio : sur zernio.com, ouvre « Connections » et reconnecte-le (Instagram, LinkedIn, TikTok ou YouTube)")
             if e.code == 401: raise RuntimeError("ta clé Zernio est fausse ou supprimée : crée-en une nouvelle (tableau de bord > Connecter Instagram)")
-            if e.code == 402: raise RuntimeError("Zernio demande un paiement : au-delà de 2 comptes reliés c'est payant. Garde 2 comptes maximum, ou vérifie ta facturation sur zernio.com")
+            if e.code == 402: raise RuntimeError("Zernio demande un paiement : au-delà de 2 comptes reliés c'est payant (environ 6 $ par compte en plus et par mois). Garde 2 comptes, ou ajoute une carte sur zernio.com")
             if code == "duplicate_content": raise RuntimeError("cette même légende part déjà sur ce compte dans les 24 h : change-la un peu")
             if e.code == 422 and "linkedin" in texte.lower() and "duplicate" in texte.lower():
                 raise RuntimeError("LinkedIn refuse un texte déjà publié, même il y a des semaines : réécris le post")
-            raise RuntimeError(f"Zernio a refusé ({e.code}{' · ' + code if code else ''}) : {(err.get('message') or texte)[:200]}")
+            raise RuntimeError(f"Zernio a refusé ({e.code}{' · ' + code if code else ''}) : {traduire((err.get('message') or texte)[:200])}")
         except urllib.error.URLError:
             if essai < 2: time.sleep(5); continue
             raise RuntimeError("pas d'internet, ou Zernio ne répond pas : vérifie ta connexion et réessaie")
@@ -85,6 +87,27 @@ def compte_instagram(k=None):
         raise RuntimeError("aucun Instagram relié à Zernio : sur zernio.com, ouvre « Connections » > « New connection » > Instagram"
                            + (" (ton Instagram y est mais déconnecté : reconnecte-le)" if comptes else ""))
     return {"id": ok[0]["id"], "username": (ok[0].get("username") or "").lstrip("@")}
+
+
+NOMS_RESEAUX = {"instagram": "Instagram", "linkedin": "LinkedIn", "tiktok": "TikTok", "youtube": "YouTube"}
+
+
+def compte_reseau(plateforme, k=None):
+    """Le compte TikTok ou YouTube relié à Zernio : {"id", "username", "nom"}."""
+    n = NOMS_RESEAUX[plateforme]
+    comptes = [c for c in appel("GET", "/accounts", {"platform": plateforme, "limit": 50}, k=k).get("data", []) if c.get("platform") == plateforme]
+    ok = [c for c in comptes if c.get("status", "connected") == "connected"]
+    if not ok:
+        raise RuntimeError(f"aucun {n} relié à Zernio : sur zernio.com, ouvre « Connections » > « New connection » > {n}"
+                           + (f" (ton {n} y est mais déconnecté : reconnecte-le)" if comptes else ""))
+    c = ok[0]
+    return {"id": c["id"], "username": (c.get("username") or "").lstrip("@"), "nom": c.get("displayName") or c.get("name") or c.get("username") or n}
+
+
+def limites_tiktok(compte_id):
+    """Ce que TikTok permet à CE compte : qui peut voir, commentaires / duo / collage, durée max. {} si TikTok ne répond pas."""
+    try: return appel("GET", f"/accounts/{compte_id}/publishing-limits", {"mediaType": "video"}) or {}
+    except RuntimeError: return {}
 
 
 def _ts(t):
@@ -219,6 +242,46 @@ def programmer_linkedin(texte, medias=(), quand=None, compte=None, titre_pdf=Non
     return appel("POST", "/posts", corps=corps)
 
 
+TRADUCTIONS = [("too many posts", "TikTok bloque : trop de posts envoyés en 24 h. Réessaie demain, ou publie dans l'appli TikTok"),
+                ("at capacity", "TikTok est saturé en ce moment : réessaie dans quelques heures, ou envoie-la en brouillon (--brouillon) et finis-la dans l'appli TikTok"),
+                ("quota reached", "TikTok est saturé en ce moment : réessaie dans quelques heures, ou envoie-la en brouillon (--brouillon)"),
+                ("privacy level", "TikTok refuse ce réglage « qui peut voir » pour ton compte : relance l'essai sans --prive"),
+                ("spam_risk", "TikTok trouve ce post risqué (spam) : change la légende ou la vidéo"),
+                ("5 pending drafts", "TikTok accepte 5 brouillons en attente au plus : finis-les ou supprime-les dans l'appli TikTok"),
+                ("suspended", "ta chaîne YouTube est suspendue : vérifie-la sur YouTube"),
+                ("quota", "YouTube a atteint sa limite d'envois pour aujourd'hui : réessaie demain"),
+                ("permission", "il manque une autorisation : sur zernio.com, reconnecte le compte en acceptant tout")]
+
+
+def traduire(msg):
+    """Les refus de TikTok et YouTube, en clair."""
+    bas = (msg or "").lower()
+    return next((fr for en, fr in TRADUCTIONS if en in bas), msg)
+
+
+def programmer_video(plateforme, video, texte, quand=None, compte=None, options=None):
+    """TikTok ou YouTube : 1 vidéo + texte, maintenant (quand=None) ou à une heure. Renvoie le post Zernio.
+    TikTok : options = privacyLevel, allowComment, allowDuet, allowStitch (+ draft). YouTube : title, visibility."""
+    compte = compte or compte_reseau(plateforme)
+    url = envoyer_video(video)
+    opts = dict(options or {})
+    if plateforme == "tiktok":   # TikTok l'exige : la personne a vu la vidéo et dit oui (le récapitulatif + son « oui »)
+        opts.update(contentPreviewConfirmed=True, expressConsentGiven=True)
+    if plateforme == "youtube":
+        opts.setdefault("visibility", "public"); opts.setdefault("madeForKids", False)
+    corps = {"content": texte, "mediaItems": [{"type": "video", "url": url}],
+             "platforms": [{"platform": plateforme, "accountId": compte["id"], "platformOptions": opts}]}
+    if quand is None: corps["publishNow"] = True
+    else: corps["scheduledFor"] = (quand if quand.tzinfo else quand.astimezone()).isoformat(timespec="seconds")
+    r = appel("POST", "/posts", corps=corps)
+    post = r.get("post") if isinstance(r.get("post"), dict) else r
+    leg = next((x for x in post.get("platforms", []) if x.get("platform") == plateforme), {})
+    if post.get("status") == "failed" or leg.get("status") == "failed":   # Zernio répond 207 quand la plateforme refuse tout de suite
+        e = leg.get("error") or {}
+        raise RuntimeError(f"{NOMS_RESEAUX[plateforme]} a refusé : " + traduire((e.get("message") if isinstance(e, dict) else str(e)) or leg.get("errorMessage") or "raison inconnue"))
+    return post
+
+
 def attendre_publication(post_id, minutes=10, plateforme="instagram"):
     """Suit une publication immédiate. Renvoie (statut, lien du post, message d'erreur)."""
     for _ in range(minutes * 4):
@@ -244,3 +307,8 @@ if __name__ == "__main__":   # petit test : python zernio.py
         c = compte_linkedin(); print(f"OK : LinkedIn relié ({c['nom']}).")
     except RuntimeError as e:
         print(f"LinkedIn : {e}")
+    for r in ("tiktok", "youtube"):
+        try:
+            c = compte_reseau(r); print(f"OK : {NOMS_RESEAUX[r]} relié ({c['nom']}).")
+        except RuntimeError as e:
+            print(f"{NOMS_RESEAUX[r]} : {e}")

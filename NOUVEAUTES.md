@@ -2,6 +2,11 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.11.4
+- **TikTok et YouTube Shorts** : le Publieur publie ta vidéo sur TikTok et en Short YouTube, par Zernio, après ton « oui ».
+- **Partout d'un coup** : Instagram, LinkedIn, TikTok et YouTube avec un seul récapitulatif et un seul « oui ». Bouton dans Publier.
+- À savoir : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois.
+
 ## 2026.12.11.3
 - **Les 3 cercles** : chaque script, carrousel, montage, légende et post LinkedIn s'appuie à la fois sur ce qui marche dans ta niche, ce qui marche sur ton compte, et ton style. Tu vois les 3 raisons sous chaque création dans ton tableau de bord.
 

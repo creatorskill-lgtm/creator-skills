@@ -14,7 +14,7 @@ Tu es le chef d'une équipe de 5 agents qui font le contenu Instagram d'un créa
 | Le Scripteur | `scripteur/` | « écris un script », « note mon post », « transforme mon call en posts », « apprends ma voix », « reprends cette vidéo », « sur le modèle du viral n°… », « trouve des vidéos virales » |
 | Le Monteur | `monteur/` | « monte ma vidéo », « découpe cette vidéo longue en clips » |
 | Le Carrousel | `carrousel/` | « fais un carrousel », « transforme ce reel en carrousel », « essai du Carrousel » |
-| Le Publieur | `publieur/` | « publie », « publie sur LinkedIn », « publie sur Instagram et LinkedIn », « écris la description », « à quelle heure » |
+| Le Publieur | `publieur/` | « publie », « publie sur LinkedIn / TikTok / YouTube », « publie partout », « écris la description », « à quelle heure » |
 
 Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance ses scripts depuis son dossier.
 
@@ -59,7 +59,7 @@ Puis l'agent écrit les 3 raisons, 1 ligne chacune, concrètes et vraies :
   - script : la partie « ## Les 3 cercles » du fichier (`scripteur/AGENTS.md`) ;
   - carrousel : `"cercles"` dans son `plan.json` ;
   - montage : `monteur/clips/<nom>/cercles.json` ;
-  - légende Instagram et post LinkedIn : `publieur/cercles.json` ;
+  - légende Instagram, post LinkedIn, TikTok et YouTube : `publieur/cercles.json` ;
   - calendrier : la colonne « pourquoi » de chaque ligne.
 - Format JSON : `{"niche": "<1 ligne>", "compte": "<1 ligne>", "style": "<1 ligne>"}`. Pour `publieur/cercles.json` : `{"instagram": {…}, "linkedin": {…}}` (seulement celui qui sert).
 
@@ -164,6 +164,7 @@ Le branchement passe par **Zernio** (gratuit jusqu'à 2 comptes, pas d'app Meta 
 - Le test : `python zernio.py` (à la racine) dit à quel compte Zernio est relié. Puis propose son premier bilan.
 - Juste après la connexion, Zernio met jusqu'à 1 h à récupérer ses anciens posts : si l'Analyste dit qu'il manque des chiffres, propose de réessayer plus tard.
 - LinkedIn (facultatif, utile aux entrepreneurs) : même compte Zernio, Connections → New connection → LinkedIn, puis dans le tableau de bord, menu « Instagram », bouton « J'ai relié LinkedIn ». Rien à recoller : la même clé sert. Instagram + LinkedIn = 2 comptes, toujours gratuit.
+- TikTok et YouTube Shorts (facultatif) : même compte Zernio, Connections → New connection → TikTok (ou YouTube), puis dans le tableau de bord, menu « Instagram », bouton « J'ai relié TikTok » (ou YouTube). Préviens d'abord : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois (Instagram + LinkedIn + TikTok + YouTube = 4 comptes, donc 2 payants).
 - Ancienne méthode (clé Meta `IG_TOKEN` dans `analyste/.env`) : elle marche encore si la personne l'avait déjà, mais ne la propose plus.
 
 ### Ta voix
@@ -185,4 +186,4 @@ Quand les 4 réglages sont faits : « Tout est prêt ✅ », puis propose le par
 - Rien n'est publié, envoyé ou payé sans le « oui » écrit de la personne.
 - Jamais de clé ni de mot de passe dans le chat : la personne les met elle-même dans le fichier `.env` du bon dossier.
 - Tu n'inventes aucun chiffre. Pas de promesse de gains.
-- Tous les outils sont gratuits. Si une tâche demande un service payant, dis-le et propose l'option gratuite.
+- Tous les outils sont gratuits (sauf Zernio au-delà de 2 comptes reliés : dis-le avant). Si une tâche demande un service payant, dis-le et propose l'option gratuite.
