@@ -329,6 +329,12 @@ textarea:focus{box-shadow:0 0 0 2px var(--encre)}
 .ecran-v:hover{background:#14141426}
 .ecran-v .play{width:46px;height:46px;border-radius:50%;background:var(--noir);color:#fff;display:grid;place-items:center;margin-bottom:4px}
 .ecran-v .play svg.i{width:20px;height:20px}
+.ecran-v.image{min-height:230px;justify-content:flex-end;align-items:flex-start;padding:14px 16px;box-sizing:border-box;color:#fff;background:#141414 center 28%/cover no-repeat;position:relative;overflow:hidden}
+.ecran-v.image::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#0000008c 62%,#000000e6)}
+.ecran-v.image>*{position:relative}
+.ecran-v.image .play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#fffffff0;color:var(--noir);width:54px;height:54px;transition:.15s}
+.ecran-v.image:hover .play{transform:translate(-50%,-50%) scale(1.08)}
+.ecran-v.image .mini{opacity:.9}
 iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 .fiche-v.large{width:min(1100px,95vw);display:grid;grid-template-columns:380px minmax(0,1fr);gap:30px;align-items:start}
 .fiche-v.large .video-v{position:sticky;top:0}
@@ -462,6 +468,7 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
     <button data-v="publication"><span class="ico-nav" data-i="publier"></span>Publier<span class="num" data-n="4">4</span></button>
     <div class="groupe">Outils</div>
     <button data-v="strategie"><span class="ico-nav" data-i="objectif"></span>Ma stratégie</button>
+    <button data-v="calls"><span class="ico-nav" data-i="commentaire"></span>Mes calls</button>
     <button data-v="noter"><span class="ico-nav" data-i="valide"></span>Note ton post</button>
     <button data-v="bibliotheque"><span class="ico-nav" data-i="idee"></span>Bibliothèque<span class="nouv" id="nouv-biblio"></span></button>
     <button data-v="carrousels"><span class="ico-nav" data-i="carrousels"></span>Carrousels</button>
@@ -527,7 +534,14 @@ const jourCourt = ts => { try { return new Date(ts).toLocaleDateString("fr-FR", 
 const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const MOIS_LONGS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 // "2026-12-10", "2026-12-09 16:54" ou "10 décembre 2026" → [10, "déc."]
+// "11/12" ou "jeu. 11/12/2026" (jour/mois) : sans année, l'année en cours, ou la suivante si la date est passée de plus de 2 mois
+function dateSlash(t){ const m = String(t || "").match(/(?:^|[^\d/])(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?(?![\d/])/); if (!m) return null;
+  const auj = new Date(), d = new Date(m[3] ? +m[3] : auj.getFullYear(), +m[2] - 1, +m[1]);
+  if (+m[2] < 1 || +m[2] > 12 || d.getDate() !== +m[1]) return null;
+  if (!m[3] && d < new Date(auj.getFullYear(), auj.getMonth() - 2, auj.getDate())) d.setFullYear(d.getFullYear() + 1);
+  return d; }
 function jourMois(t){ t = String(t || ""); let m = t.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return [+m[3], MOIS[+m[2] - 1]];
+  const ds = dateSlash(t); if (ds) return [ds.getDate(), MOIS[ds.getMonth()]];
   m = t.match(/(\d{1,2})\s+([a-zéû]+)/i); if (m) { const k = MOIS_LONGS.indexOf(m[2].toLowerCase()); return [+m[1], k >= 0 ? MOIS[k] : m[2]]; } return ["", ""]; }
 const dateFr = t => { const [j, m] = jourMois(t), h = String(t || "").match(/(\d{1,2}):(\d{2})/); return j ? `${j} ${m}${h ? " · " + +h[1] + " h " + h[2] : ""}` : esc(t); };
 const dateCarte = (t, fam = "hook") => { const [j, m] = jourMois(t); return `<div class="date-carte" style="--f:var(--${fam})"><small>${esc(m)}</small><b>${j}</b></div>`; };
@@ -723,8 +737,9 @@ function miseEnRoute(){
 }
 
 // ---------------------------------------------------------------- Ma semaine
-// les dates du kit : "2026-12-10", "2026-12-09 16:54" ou "10 décembre 2026"
+// les dates du kit : "2026-12-10", "2026-12-09 16:54", "10 décembre 2026" ou "jeu. 11/12"
 function dateDe(t){ t = String(t || ""); let m = t.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const ds = dateSlash(t); if (ds) return ds;
   m = t.match(/(\d{1,2})\s+([a-zéû]+)\.?(?:\s+(\d{4}))?/i); if (!m) return null;
   let k = MOIS_LONGS.indexOf(m[2].toLowerCase()); if (k < 0) k = MOIS.indexOf(m[2].toLowerCase() + ".");
   return k < 0 ? null : new Date(m[3] ? +m[3] : new Date().getFullYear(), k, +m[1]); }
@@ -926,6 +941,11 @@ async function enregistrerCle(){
     toast(`✅ Instagram relié : <b>@${esc(j.compte)}</b>`); await charger(true);
   } catch(e) { msg.className = "cle-msg erreur"; msg.textContent = "Le tableau de bord ne répond plus. Relance-le."; b.disabled = false; }
 }
+async function verifierLinkedin(){
+  let j; try { j = await (await fetch("/api/linkedin/verifier", {method: "POST", headers: {"Content-Type": "application/json"}, body: "{}"})).json(); } catch(e) { j = {erreur: "le tableau de bord ne répond plus"}; }
+  if (!j.ok) return toast(esc(j.erreur || "LinkedIn n'est pas encore relié."));
+  toast(`✅ LinkedIn relié : <b>${esc(j.compte)}</b>`); await charger(true);
+}
 function vInstagram(){
   const ig = E.instagram || {};
   if (ig.via === "zernio" && ETAPE_IG === null) return `<div class="grille">
@@ -934,7 +954,9 @@ function vInstagram(){
       <div class="aussi"><button class="bouton" onclick="demander('Fais le bilan de mon compte et mon calendrier des 14 prochains jours.')">Faire mon bilan ${ic("fleche")}</button><button class="puce sur-couleur" onclick="igEtape(4)">Changer de clé</button></div></div></div>
     ${titreSection("Bon à savoir")}<div class="grille">
       <div class="bloc s4"><h3 class="tuto-mini">Les chiffres arrivent en 1 h</h3><p class="mini" style="opacity:.8">Juste après la connexion, Zernio récupère tes anciens posts. Si l'Analyste dit qu'il manque des chiffres, réessaie un peu plus tard.</p></div>
-      <div class="bloc s4"><h3 class="tuto-mini">Gratuit pour toi</h3><p class="mini" style="opacity:.8">Zernio est gratuit jusqu'à 2 comptes reliés. Au-delà, il devient payant : ne relie que ton Instagram.</p></div>
+      <div class="bloc ${ig.linkedin ? "rose " : ""}s4"><h3 class="tuto-mini">${ig.linkedin ? ic("valide") + " LinkedIn relié" : "Ajoute ton LinkedIn"}</h3>${ig.linkedin
+        ? `<p class="mini" style="opacity:.8">${esc(ig.linkedin)} · le Publieur peut aussi y publier tes posts, après ton « oui ».</p>`
+        : `<p class="mini" style="opacity:.8">Sur zernio.com : « Connections » > « New connection » > LinkedIn. Même clé, rien à recoller. Instagram + LinkedIn = 2 comptes : toujours gratuit.</p><button class="bouton petit" style="margin-top:10px" onclick="verifierLinkedin()">J'ai relié LinkedIn ${ic("fleche")}</button>`}</div>
       <div class="bloc s4"><h3 class="tuto-mini">Instagram déconnecté ?</h3><p class="mini" style="opacity:.8">Si tu changes ton mot de passe, ton équipe te le dira. Sur zernio.com, ouvre « Connections » et reconnecte Instagram.</p></div></div>`;
   const fait = TUTO.map(t => igFait(t.k)), ici = ETAPE_IG ?? Math.max(0, fait.indexOf(false));
   const n = fait.filter(Boolean).length;
@@ -1030,6 +1052,8 @@ function blocPremier(){
 // ---------------------------------------------------------------- Ma semaine prête (viraux du lundi -> 3 scripts)
 const DEMANDE_SEMAINE = "Prépare ma semaine avec les viraux de la semaine.";
 function lancerSemaine(){ localStorage.setItem("semaine-demande", E.semaine.semaine); demander(DEMANDE_SEMAINE); rendre(true); }
+// l'accroche seule : la 1re phrase du script (14 mots au plus), jamais tout le texte
+const accrocheSeule = t => { const p = (String(t).match(/^.+?[.!?…](?=\s|$)/) || [String(t)])[0].trim(), m = p.split(/\s+/); return m.length > 14 ? m.slice(0, 14).join(" ") + "…" : p; };
 function blocSemaine(){
   const S = E.semaine || {}, m = E.ma_semaine;
   if (!E.profil || !(S.viraux || []).length) return "";
@@ -1041,7 +1065,7 @@ function blocSemaine(){
       <h2 class="t">Tes ${posts.length} posts de la semaine</h2><p>Écrits sur les reels qui ont cartonné cette semaine, avec ton histoire et tes mots. Filme-les quand tu veux, puis dépose les vidéos.</p>
       <div class="semaine-posts">${posts.map((p, k) => { const l = p.texte.split("\n").filter(Boolean), mo = p.modele || {};
         return `<div class="post-sem"><div class="mini" style="font-weight:700;opacity:.8">${heureFr(p.heure)}</div>
-          <div class="acc-sem">« ${esc(l[0] || p.titre || "")} »</div>
+          <div class="acc-sem">« ${esc(accrocheSeule(l[0] || p.titre || ""))} »</div>
           ${mo.compte ? `<div class="mini">Sur le modèle de @${esc(mo.compte)} (x${esc(String(mo.x).split(".")[0])} que d'habitude) · ${esc(mo.format || "")}</div>` : ""}
           ${p.pourquoi ? `<div class="mini" style="opacity:.75">${esc(p.pourquoi)}</div>` : ""}
           <div class="puces" style="margin-top:auto"><button class="bouton petit" onclick="prompteur(true, ${js(l.map(x => `<p>${esc(x)}</p>`).join(""))})">${ic("ecran")} Prompteur</button><button class="puce sur-couleur" onclick="ouvrirScriptSemaine(${k})">Le script</button></div></div>`; }).join("")}</div>
@@ -1223,6 +1247,62 @@ function vNoter(){
   </div>`;
 }
 
+// ---------------------------------------------------------------- Mes calls (scripteur/calls/*.json) : les mots de tes clients deviennent tes posts
+let TEXTE_CALL = "", CHOIX_CALL = 0;
+const DEMANDE_CALL = c => "Transforme mon call en posts (" + c + ").";
+async function collerCall(){
+  const t = ($("#acall") || {}).value || TEXTE_CALL;
+  if (t.trim().split(/\s+/).length < 80) return toast("Colle la transcription entière de ton call (Zoom, Meet, Teams ou Fathom la donnent).");
+  if (CONV.en_cours) return toast("Ton équipe travaille déjà. Attends la fin, ou clique sur le carré rouge pour arrêter.");
+  let r; try { r = await (await fetch("/api/call", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({texte: t})})).json(); } catch(e) { r = {erreur: "le tableau de bord ne répond plus"}; }
+  if (!r.ok) return toast(esc(r.erreur || "Ça n'a pas marché."));
+  TEXTE_CALL = ""; CHOIX_CALL = 0; demander(DEMANDE_CALL(r.fichier));
+}
+function envoyerCall(fic){
+  if (!fic) return;
+  if (!/\.(mp3|m4a|wav|aac|ogg|opus|flac|webm|mp4|mov|m4v)$/i.test(fic.name)) return toast("Formats acceptés : mp3, m4a, wav, mp4, mov.");
+  if (CONV.en_cours) return toast("Ton équipe travaille déjà. Attends la fin, ou clique sur le carré rouge pour arrêter.");
+  const x = new XMLHttpRequest(); x.open("POST", "/api/call/fichier");
+  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
+  $("#jauge-call").style.display = "block"; $("#depot-call").textContent = "Envoi du call…";
+  x.upload.onprogress = e => { if (e.lengthComputable) $("#jauge-call i").style.width = (e.loaded / e.total * 100) + "%"; };
+  x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText) } catch(e) {}
+    if (x.status === 200 && r.chemin) { $("#depot-call").textContent = "Call reçu"; CHOIX_CALL = 0; demander(DEMANDE_CALL(r.chemin)); }
+    else { $("#depot-call").textContent = "Dépose l'enregistrement de ton call"; toast(r.erreur || "L'envoi n'a pas marché."); } };
+  x.onerror = () => toast("L'envoi n'a pas marché.");
+  x.send(fic);
+}
+function vCalls(){
+  const C = (E.calls || {}).liste || [], x = C[Math.min(CHOIX_CALL, C.length - 1)];
+  const saisie = `<div class="bloc jaune heros s12" style="min-height:0;display:block">${motif(DESSINS.voix)}<span class="etiquette">Mes calls</span>
+    <h2 class="t" style="margin:16px 0 6px">Tes clients écrivent tes posts</h2><p style="margin:0 0 16px;max-width:640px">Dépose un call avec un client ou un prospect. Ton équipe en sort ce qui les bloque, leurs objections et leurs questions, avec leurs mots exacts, puis 6 idées de posts. Le son est transcrit sur ton ordi.</p>
+    <label class="depot" ondragover="event.preventDefault();this.classList.add('dessus')" ondragleave="this.classList.remove('dessus')" ondrop="event.preventDefault();this.classList.remove('dessus');envoyerCall(event.dataTransfer.files[0])">
+      <input type="file" accept="audio/*,video/mp4,video/quicktime,.mp3,.m4a,.wav,.mp4,.mov" hidden onchange="envoyerCall(this.files[0])"><span class="pastille-ico">${ic("depot")}</span>
+      <span style="flex:1"><b id="depot-call">Dépose l'enregistrement de ton call</b><span class="mini">ou clique pour le choisir · mp3, m4a, wav, mp4 ou mov</span><span class="jauge" id="jauge-call"><i></i></span></span></label>
+    <details style="margin-top:14px;position:relative;z-index:1"><summary style="cursor:pointer;font-weight:700">Ou colle sa transcription (Zoom, Meet, Teams, Fathom)</summary>
+      <textarea id="acall" placeholder="Colle la transcription ici…" oninput="TEXTE_CALL=this.value" style="margin-top:12px">${esc(TEXTE_CALL)}</textarea>
+      <div style="margin-top:12px"><button class="bouton" onclick="collerCall()">Transformer en posts ${ic("fleche")}</button></div></details>
+    <p class="mini" style="margin:14px 0 0;position:relative">Tes clients ne sont jamais nommés dans tes posts. Un résultat client ne sert qu'avec son accord.</p></div>`;
+  if (!x) return `<div class="grille">${saisie}</div>`;
+  const cite = t => `<span style="font-weight:600">« ${esc(t)} »</span>`;
+  const liste = (titre, l, f) => l && l.length ? `<div class="bloc s6"><div class="t" style="font-size:22px;margin-bottom:14px">${titre}</div><div style="display:grid;gap:10px">${l.map(f).join("")}</div></div>` : "";
+  const ligne = (a, b) => `<div class="avant-apres">${a}${b ? `<span class="mini">${esc(b)}</span>` : ""}</div>`;
+  const PIL = {Valeur: "or", Connexion: "rose", Vente: "peche"};
+  return `<div class="grille">${saisie}
+    <div class="s12">${titreSection(esc(x.titre || "Ton call"), `<span class="mini">${esc(x.type || "")}${x.date ? " · " + esc(x.date) : ""}</span>`)}${x.resume ? `<p style="margin:-6px 0 0">${esc(x.resume)}</p>` : ""}</div>
+    <div class="s12" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px">${(x.posts || []).map(p => `<div class="bloc ${PIL[p.pilier] || "or"}" style="display:flex;flex-direction:column;gap:12px;min-height:0">
+      <div class="puces"><span class="etiquette">${esc(p.pilier || "")}</span><span class="etiquette">${esc(p.format || "")}</span></div>
+      <div style="font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25">${esc(p.accroche)}</div><div>${esc(p.idee || "")}</div>
+      ${p.source ? `<div class="mini">Vient de : « ${esc(p.source)} »</div>` : ""}
+      <div class="puces" style="margin-top:auto"><button class="bouton petit" onclick="demander(${js("Écris le script à partir d'un post de mon call (scripteur/calls/" + x.id + ".json) : « " + p.accroche + " »")})">${ic("plume")} Écrire le script</button><button class="rond" title="Copier" onclick="copier(${js(p.accroche)})">${ic("copier")}</button></div></div>`).join("")}</div>
+    ${liste("Ce qui les bloque", x.douleurs, d => ligne(cite(d.citation), d.sens))}
+    ${liste("Leurs objections", x.objections, d => ligne(cite(d.citation), d.reponse))}
+    ${liste("Leurs questions", (x.questions || []).map(q => ({q})), d => ligne(cite(d.q)))}
+    ${liste("Leurs résultats (avec leur accord)", x.preuves, d => ligne(cite(d.citation), d.quoi))}
+    ${C.length > 1 ? `<div class="s12">${titreSection("Tes autres calls")}</div><div class="s12 liste-scripts">${C.map((c, k) => `<button class="choix ${c === x ? "actif" : ""}" onclick="CHOIX_CALL=${k};rendre(true)"><div class="vign" style="background:var(--vert)">${ic("commentaire")}</div><div style="min-width:0"><div class="titre-choix">${esc(c.titre || "Call")}</div><div style="color:var(--doux);font-size:13px;margin-top:3px">${esc(c.date || "")} · ${(c.posts || []).length} posts</div></div></button>`).join("")}</div>` : ""}
+  </div>`;
+}
+
 // ---------------------------------------------------------------- Montages
 function vMontages(){
   const m = E.monteur;
@@ -1263,7 +1343,7 @@ function vCarrousels(){
       <span class="etiquette">Le Carrousel · ${x.slides.length} slides</span><h2 class="t" style="font-size:36px;margin:14px 0 20px;max-width:70%;position:relative">${esc(x.titre)}</h2>
       <div class="slides">${x.slides.map(s => `<img src="${f(s)}" loading="lazy" onclick="zoom(this.src)" alt="">`).join("")}</div>
       ${x.legende ? `<div style="display:flex;gap:14px;align-items:flex-start;margin-top:12px;flex-wrap:wrap;position:relative"><div class="boite" style="flex:1;min-width:260px">${esc(x.legende)}</div><button class="bouton petit" onclick="copier(${js(x.legende)})">${ic("copie")} Copier la légende</button></div>` : ""}
-      <div style="margin-top:14px;position:relative">${aussi([["Changer la slide 2", "Change le texte de la slide 2 du carrousel « " + x.nom + " »."], ["Autre photo de couverture", "Mets une autre photo sur la couverture du carrousel « " + x.nom + " »."]])}</div></div>`).join("")}</div>
+      <div style="margin-top:14px;position:relative">${aussi([["Publier sur LinkedIn (PDF)", "Publie le carrousel « " + x.nom + " » sur LinkedIn, en PDF, avec un post LinkedIn qui va avec."], ["Changer la slide 2", "Change le texte de la slide 2 du carrousel « " + x.nom + " »."], ["Autre photo de couverture", "Mets une autre photo sur la couverture du carrousel « " + x.nom + " »."]])}</div></div>`).join("")}</div>
   <div style="margin-top:18px">${aussi([["Nouveau carrousel", "Fais un carrousel sur : [ton sujet]"], ["Depuis mon dernier script", "Transforme mon dernier script en carrousel."]], "")}</div>`;
 }
 
@@ -1282,8 +1362,26 @@ function vPublication(){
         <div class="etapes" style="max-width:62%;position:relative"><div><b>1</b>Clique sur le bouton.</div><div><b>2</b>Le Publieur te montre la vidéo, la légende et l'heure, dans le chat en bas.</div><div><b>3</b>Tu réponds « oui ». Sans ce mot, rien ne part.</div></div>
         <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;position:relative"><button class="bouton" onclick="demander('Prépare la publication de ma dernière vidéo montée.')">Préparer la publication ${ic("envoi")}</button>${p.cle ? "" : `<button class="puce sur-couleur" onclick="aller('instagram')">Connecter Instagram ${ic("droite")}</button>`}</div></div>
     </div></div>
+  ${blocLinkedin(p)}
   ${titreSection("Déjà publié")}${rangs || `<p style="color:var(--doux);margin:0 10px">Rien n'a encore été publié.</p>`}`;
 }
+function blocLinkedin(p){
+  const relie = p.linkedin;
+  return `${titreSection("Sur LinkedIn", relie ? `<span class="etiquette">${ic("valide")} ${esc(relie)}</span>` : `<button class="puce" onclick="aller('instagram')">Relier LinkedIn ${ic("fleche")}</button>`)}
+  <div class="grille" style="margin-bottom:22px">
+    <div class="bloc sombre s8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 class="t" style="margin:0;font-size:30px">Ton post LinkedIn</h2><button class="bouton clair petit" onclick="enregistrerLinkedin()">${ic("ok")} Enregistrer</button></div>
+      <textarea id="lin" style="min-height:260px" placeholder="Le Publieur l'écrit pour toi : un vrai post LinkedIn, pas ta légende Instagram recopiée." oninput="majLin()">${esc(p.linkedin_texte || "")}</textarea>
+      <div style="margin-top:10px"><span class="compteur" id="cpt-lin"></span></div></div>
+    <div class="bloc rose s4" style="display:flex;flex-direction:column;gap:12px">${motif(DESSINS.publieur, "petit")}<h3 class="t" style="margin:0;font-size:26px;position:relative">Publier sur LinkedIn</h3>
+      <p class="mini" style="margin:0;position:relative">Le Publieur réécrit ton post pour LinkedIn (on y lit plus qu'on ne regarde), choisit l'heure, puis te montre tout. Rien ne part sans ton « oui ».</p>
+      <div style="display:grid;gap:8px;margin-top:auto;position:relative">
+        <button class="bouton petit" onclick="demander('Fais la version LinkedIn de ma dernière vidéo montée, puis prépare sa publication sur LinkedIn.')">Avec ma dernière vidéo ${ic("envoi")}</button>
+        <button class="puce sur-couleur" onclick="demander('Fais un post LinkedIn texte seul à partir de mon dernier script, puis prépare sa publication.')">Texte seul, depuis mon dernier script</button>
+        <button class="puce sur-couleur" onclick="aller('carrousels')">Un carrousel en PDF</button></div></div>
+  </div>`;
+}
+function majLin(){ const t = ($("#lin") || {}).value || "", l1 = t.split("\n")[0].length, c = $("#cpt-lin"); if (!c) return; c.textContent = `${t.length} / 3 000 caractères · accroche : ${l1} / 140`; c.classList.toggle("trop", t.length > 3000 || l1 > 140); }
+async function enregistrerLinkedin(){ const r = await fetch("/api/linkedin/texte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#lin").value})}); toast(r.ok ? "<b>Post LinkedIn enregistré.</b> Le Publieur te redemandera ton « oui »." : "Impossible d'enregistrer le post."); }
 function majLeg(){ const t = $("#leg").value, l1 = t.split("\n")[0].length; $("#cap").textContent = t; const c = $("#cpt"); c.textContent = `${t.length} / 220 caractères · 1re ligne : ${l1} / 90`; c.classList.toggle("trop", t.length > 220 || l1 > 90); }
 async function enregistrer(){ const r = await fetch("/api/legende", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#leg").value})}); toast(r.ok ? "<b>Légende enregistrée.</b>" : "Impossible d'enregistrer la légende."); }
 
@@ -1340,6 +1438,7 @@ function ouvrirViral(n){
 function carteViral(v){
   return `<div class="viral ${TEINTE_V[v.format] || "bloc"}" onclick="ouvrirViral('${v.n}')">
     <div class="haut"><span class="etiquette">${esc(v.format)}</span>${estNouveau(v) ? `<span class="pastille-nouv">Nouveau</span>` : ""}</div>
+    ${v.miniature ? `<div class="ecran-v image" style="background-image:url('${esc(v.miniature)}')"><span class="play">${ic("lecture")}</span><span>Voir le détail</span><span class="mini">YouTube · ${esc(v.createur)}</span></div>` : ""}
     <div class="acc">${esc(v.accroche)}</div>
     <div class="chiffres"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).split(".")[0])}</b>que d'habitude</div><div><b>${v.mots}</b>mots</div></div>
     <div class="bas-v"><button class="bouton petit" onclick="event.stopPropagation();reprendreViral('${v.n}')">${ic("plume")} Reprendre ce modèle</button><button class="puce sur-couleur" onclick="event.stopPropagation();ouvrirViral('${v.n}')">Voir le détail</button></div>
@@ -1380,7 +1479,7 @@ function ouvrirSemaine(n){
 function carteSemaine(v){
   return `<div class="viral ${TEINTE_V[v.format] || "bloc"}">
     <div class="haut"><span class="etiquette">${esc(v.format)}</span><span class="mini" style="opacity:.75;font-weight:600">${esc(v.niche)}</span></div>
-    <button class="ecran-v" onclick="jouer(this,'${v.n}')"><span class="play">${ic("lecture")}</span><span>Voir la vidéo</span><span class="mini">${PLATEFORMES[plateforme(v)]} · ${esc(nomCompte(v))} · ${v.duree} s</span></button>
+    <button class="ecran-v${v.miniature ? " image" : ""}" ${v.miniature ? `style="background-image:url('${esc(v.miniature)}')"` : ""} onclick="jouer(this,'${v.n}')"><span class="play">${ic("lecture")}</span><span>Voir la vidéo</span><span class="mini">${PLATEFORMES[plateforme(v)]} · ${esc(nomCompte(v))} · ${v.duree} s</span></button>
     <div class="acc">${esc(v.accroche)}</div>
     <div class="chiffres"><div><b>${vuesCourt(v.vues)}</b>vues</div><div><b>x${esc(String(v.x).split(".")[0])}</b>que d'habitude</div><div><b>${vuesCourt(v.likes || 0)}</b>likes</div></div>
     <div class="bas-v"><button class="bouton petit" onclick="reprendreSemaine('${v.n}')">${ic("plume")} Reprendre ce modèle</button><button class="puce sur-couleur" onclick="ouvrirSemaine('${v.n}')">Voir le détail</button></div>
@@ -1405,18 +1504,18 @@ function vBibliotheque(){
   <div class="biblio">${liste.map(ONGLET_V === "semaine" ? carteSemaine : carteViral).join("")}</div>`;
 }
 // ---------------------------------------------------------------- moteur
-const VUES = {strategie:vStrategie, noter:vNoter, accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
+const VUES = {strategie:vStrategie, calls:vCalls, noter:vNoter, accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
 function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
 function rendre(force){
   if (!E) return;
   if (!VUES[vue]) vue = "accueil";
   document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
-  const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "q", "anoter"].includes(document.activeElement.id);
+  const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "lin", "q", "anoter", "acall"].includes(document.activeElement.id);
   if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
   $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + bandeauMaj() + VUES[vue]();
   $("#profil-lien").innerHTML = E.profil ? `<span class="ico-nav">${ic("profil")}</span>Mon profil` : "";
   if (!E.profil && !$("#bienvenue").classList.contains("ouvert")) ouvrirBienvenue(0);
-  if ($("#leg")) majLeg();
+  if ($("#leg")) majLeg(); if ($("#lin")) majLin();
   majEtat();
   const faits = {1: E.analyste.posts.length || E.analyste.calendrier.length, 2: E.scripteur.scripts.length, 3: E.monteur.clips.some(x => x.pret), 4: E.publieur.publications.length};
   const nv = semaineFraiche() ? ((E.semaine && E.semaine.viraux) || []).length : 0; $("#nouv-biblio").textContent = nv ? nv : "";
