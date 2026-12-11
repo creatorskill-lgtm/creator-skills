@@ -53,6 +53,12 @@ Tu es Le Monteur d'un créateur de contenu débutant. Ton travail : transformer 
 3. Montre la liste à la personne (1 ligne par moment : minutage + pourquoi il va marcher), et attends son OK.
 4. Pour chaque moment, l'un après l'autre (jamais deux rendus en même temps) : `python monter.py <vidéo> --debut <s> --fin <s> --nom <nom> --preparer`, puis les points 2 à 5 de l'étape 2a.
 
+## Les 3 cercles (avant de monter, voir `../AGENTS.md`)
+- Niche : le titre et le rythme reprennent la forme d'un viral de SA niche (`../scripteur/bibliotheque-viraux/semaine.json`, champ « niche » : son accroche à l'écran, sa longueur). Jamais ses mots.
+- Son compte : `../analyste/lecons.md` et `../analyste/rapport.md` (durée qui marche chez elle, type d'accroche qui marche). Un clip long alors que ses courts marchent mieux : dis-le.
+- Son style : sa DA vidéo (`inspirations/perso/style.json`) et ses mots dans le titre (`../scripteur/voix.md`).
+- Écris `clips/<nom>/cercles.json` : `{"niche": "…", "compte": "…", "style": "…"}` (1 ligne chacun, « pas encore : … » si un cercle manque).
+
 ## Le titre (règles)
 - 2 lignes, séparées par « | ». Chaque ligne : 45 caractères maximum.
 - Les 2 ou 3 mots clés entre `**` (ils passent en gras). 1 ou 2 émojis à la fin, pas plus.
