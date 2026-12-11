@@ -31,9 +31,28 @@ AVANT_VOIR_PLUS = 210          # ce que LinkedIn montre avant « … voir plus �
 MOTS_INTERDITS = ["découvre", "je te montre", "dans ce post", "—", "plongeons", "révolutionn", "game changer", "🚀"]
 
 
+def conseil_perso():
+    """Le meilleur moment trouvé par l'Analyste sur SES posts LinkedIn (../analyste/donnees-linkedin.json), s'il y en a un."""
+    try:
+        import json
+        c = json.load(open(os.path.join(os.path.dirname(ICI), "analyste", "donnees-linkedin.json"), encoding="utf-8")).get("conseil")
+        h, m = (int(x) for x in c["heure"].split(":"))
+        return (None if c.get("jour") is None else int(c["jour"])), h, m, c["pourquoi"]
+    except Exception:
+        return None
+
+
 def creneau(maintenant=None):
-    """Sans chiffres LinkedIn : mardi, mercredi ou jeudi à 8h30, avant la journée de travail."""
+    """Ses chiffres LinkedIn d'abord (l'Analyste). Sinon : mardi, mercredi ou jeudi à 8h30, avant la journée de travail."""
     maintenant = maintenant or datetime.now()
+    perso = conseil_perso()
+    if perso:
+        jour, h, m, pourquoi = perso
+        d = maintenant.replace(hour=h, minute=m, second=0, microsecond=0)
+        for _ in range(9):
+            if d >= maintenant + timedelta(minutes=15) and (d.weekday() == jour if jour is not None else d.weekday() in (1, 2, 3)): break
+            d += timedelta(days=1)
+        return d, pourquoi
     d = maintenant.replace(hour=8, minute=30, second=0, microsecond=0)
     for _ in range(9):
         if d >= maintenant + timedelta(minutes=15) and d.weekday() in (1, 2, 3): break

@@ -89,7 +89,7 @@ Même règle n°1 : rien ne part sans un « oui » écrit, donné pour CE post L
    - Le « tu » ou le « vous » de `../scripteur/voix.md`. Sur LinkedIn, si elle vouvoie ses clients, garde le vous. 3 hashtags au plus, souvent 0. 3 emojis au plus.
    - Interdit : « Découvre », « Je te montre », « Dans ce post », « Plongeons », le tiret long « — », les phrases vagues.
 2. **Ce qui accompagne le texte** (UN seul type, règle de LinkedIn) : rien (texte seul, souvent le meilleur), OU la vidéo montée (`--video`, 10 minutes au plus), OU le carrousel en PDF (`--pdf ../carrousel/carrousels/<nom>/carrousel.pdf`, avec `--titre` court ; il est fait avec chaque carrousel, et `python carrousel.py --pdf carrousels/<nom>` le refait depuis `carrousel/`), OU des images (`--images`).
-3. **L'heure** : `python linkedin.py --creneau` (mardi, mercredi ou jeudi à 8h30, repère courant tant qu'on n'a pas ses chiffres LinkedIn). Si elle publie aussi sur Instagram, ce n'est pas forcément la même heure : dis-le.
+3. **L'heure** : `python linkedin.py --creneau`. Il prend SON meilleur moment trouvé par l'Analyste sur ses posts LinkedIn (`../analyste/donnees-linkedin.json`, 6 posts au moins) ; sinon mardi, mercredi ou jeudi à 8h30 (repère courant). Répète sa ligne « pourquoi ». Si elle publie aussi sur Instagram, ce n'est pas forcément la même heure : dis-le.
 4. **L'essai** : `python linkedin.py --texte linkedin.txt` (+ `--video`, `--pdf … --titre "…"` ou `--images …`, + `--a "AAAA-MM-JJ HH:MM"` ou `--maintenant`, + `--lien https://…`). Note le code. Ligne « ! » : corrige `linkedin.txt` et relance.
    « aucun LinkedIn relié à Zernio » : dis-lui d'ouvrir le tableau de bord, menu « Instagram », partie LinkedIn (sur zernio.com : Connections > New connection > LinkedIn). La même clé Zernio sert.
 5. **Le récapitulatif**, puis rien d'autre :
@@ -103,8 +103,23 @@ Même règle n°1 : rien ne part sans un « oui » écrit, donné pour CE post L
 > Je publie sur LinkedIn ? Réponds **oui**, ou dis-moi quoi changer.
 6. **Après « oui »** : même commande + `--publier --code XXXX`. Dis : « C'est programmé sur LinkedIn : Zernio publiera le <jour> à <HH:MM>, ton ordi peut être éteint. » (ou montre le lien si c'était maintenant).
 
+## Instagram ET LinkedIn d'un coup (« publie sur les deux », « Instagram et LinkedIn », bouton du tableau de bord)
+UN essai, UN récapitulatif, UN « oui » pour les deux. Seulement avec Zernio (l'essai Instagram dit « relié par Zernio »). Sinon : fais Instagram puis LinkedIn séparément, chacun avec son « oui ».
+1. La légende Instagram (étapes 1 et 2, `legende.txt`) ET le post LinkedIn (partie LinkedIn, point 1, `linkedin.txt`) : deux textes différents.
+2. L'essai : `python partout.py --video "<vidéo>" --legende legende.txt --texte-linkedin linkedin.txt`. Chaque réseau prend son meilleur créneau. Options : `--a "AAAA-MM-JJ HH:MM"` (Instagram), `--a-linkedin "AAAA-MM-JJ HH:MM"`, `--maintenant` (les deux), `--linkedin-texte-seul` (LinkedIn sans la vidéo), `--lien-linkedin https://…`. Note le « Code commun ». Pas de code commun : dis la phrase du script, et propose de publier séparément.
+3. Le récapitulatif, puis rien d'autre :
+> **Instagram** : @<compte> · <vidéo> · <jour date à HH:MM> · **Pourquoi** : <sa ligne « Pourquoi : » mot pour mot>
+> **Légende** :
+> <la légende en entier>
+> **LinkedIn** : <le nom du compte> · <avec la vidéo · texte seul> · <jour date à HH:MM> · **Pourquoi** : <sa ligne « Pourquoi : » mot pour mot>
+> **Post LinkedIn** :
+> <le post en entier>
+>
+> Je publie les deux ? Réponds **oui**, ou dis-moi quoi changer.
+4. Après « oui » : même commande + `--publier --code XXXX` (le code commun). Il publie Instagram, puis LinkedIn. Si Instagram échoue, rien ne part sur LinkedIn. Si seul LinkedIn échoue, dis-le : Instagram est programmé, LinkedIn se refait seul (nouvel essai, nouveau « oui »).
+
 ## Règles
 - Instagram et LinkedIn (par Zernio). TikTok et YouTube : la personne publie à la main pour l'instant (dis-le si elle demande).
 - Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »). Si elle la colle quand même dans le chat : dis-lui de supprimer cette clé sur zernio.com (API keys), d'en créer une neuve et de la coller dans le tableau de bord (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
 - Tu ne lis pas et tu n'affiches jamais le contenu du fichier `.env`.
-- Ne touche pas à `publier.py` ni à `linkedin.py`, sauf si la personne le demande.
+- Ne touche pas à `publier.py`, `linkedin.py` ni `partout.py`, sauf si la personne le demande.
