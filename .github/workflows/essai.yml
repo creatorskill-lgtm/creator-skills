@@ -10,14 +10,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # Mac : GitHub ne trouvait jamais de Mac « arm64 » libre (« job was not acquired ») : on prend un Mac Intel.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
       # comme chez un client : Python, outils et ffmpeg installés DANS le kit, par installer.py
       - name: Installation (comme Codex la lance)
         env:
@@ -58,6 +60,9 @@ jobs:
           python publier.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt
           python linkedin.py --texte legende.txt
           python linkedin.py --creneau
+          printf "Post LinkedIn d'essai.\n\nDeuxième bloc.\n" > linkedin-ci.txt
+          python partout.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt --texte-linkedin linkedin-ci.txt
+          rm linkedin-ci.txt
       - name: Tableau de bord (lit les résultats des agents, ne sert aucun fichier secret)
         run: python tableau.py --essai
       - name: Zernio, faux serveur (clé, chiffres, leçons, compte sans post, publication)
