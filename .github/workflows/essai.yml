@@ -47,11 +47,17 @@ jobs:
         run: |
           python inspiration.py exemple/inspiration --nom exemple-tweet
           test -f exemple/photos/facture.jpg
-      - name: Publieur (essai sans publier, sur le reel monté)
+          python carrousel.py --nouveau essai-ci
+          python carrousel.py carrousels/essai-ci --sans-controle
+          test -f carrousels/essai-ci/carrousel.pdf
+          python carrousel.py --pdf carrousels/essai-ci
+      - name: Publieur (essai sans publier, Instagram et LinkedIn)
         working-directory: publieur
         run: |
           printf "Essai automatique.\n" > legende.txt
           python publier.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt
+          python linkedin.py --texte legende.txt
+          python linkedin.py --creneau
       - name: Tableau de bord (lit les résultats des agents, ne sert aucun fichier secret)
         run: python tableau.py --essai
       - name: Zernio, faux serveur (clé, chiffres, leçons, compte sans post, publication)
