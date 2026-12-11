@@ -12,7 +12,7 @@ try: sys.stdout.reconfigure(encoding="utf-8")
 except Exception: pass
 KIT = Path(__file__).resolve().parent.parent
 CLE = "sk_" + "a" * 64
-ETAT = {"posts": True, "linkedin": False}
+ETAT = {"posts": True, "linkedin": False, "tiktok": False, "youtube": False}
 POSTS = []
 
 
@@ -49,16 +49,25 @@ class Faux(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.ok(): return
         p = self.path
-        if p.startswith("/v2/accounts"):
+        if p.startswith("/v2/accounts") and "publishing-limits" not in p:
             comptes = [{"id": "acc_1", "platform": "instagram", "username": "essai.kit", "status": "connected"}]
             if ETAT["linkedin"]: comptes.append({"id": "acc_li", "platform": "linkedin", "username": "essai-li", "displayName": "Essai LinkedIn", "status": "connected"})
+            if ETAT["tiktok"]: comptes.append({"id": "acc_tt", "platform": "tiktok", "username": "essai.tt", "displayName": "Essai TikTok", "status": "connected"})
+            if ETAT["youtube"]: comptes.append({"id": "acc_yt", "platform": "youtube", "username": "essaiyt", "displayName": "Essai YouTube", "status": "connected"})
             return self.rep(200, {"data": comptes})
         if p.startswith("/v2/metrics/posts"):
             if "accountId=acc_li" in p: return self.rep(200, {"data": lignes_li(), "pagination": {"nextCursor": None, "hasMore": False}})
             return self.rep(200, {"data": lignes(), "pagination": {"nextCursor": None, "hasMore": False}})
         if p.startswith("/v2/metrics/accounts"): return self.rep(200, {"data": [{"metrics": {"followers": 321}}]})
+        if re.match(r"/v2/accounts/acc_tt/publishing-limits", p):
+            return self.rep(200, {"platform": "tiktok", "canPostMore": True, "creator": {"nickname": "essai.tt", "isVerified": False},
+                                  "privacyLevels": [{"value": "PUBLIC_TO_EVERYONE", "label": "Public"}, {"value": "SELF_ONLY", "label": "Self"}],
+                                  "postingLimits": {"maxVideoDurationSec": 600, "interactionSettings": {"allow_comment": {"enabled": True}, "allow_duet": {"enabled": True}, "allow_stitch": {"enabled": False}}}})
         m = re.match(r"/v2/posts/(\w+)", p)
         if m:
+            if m.group(1) in ("post_tt", "post_yt"):
+                r = {"post_tt": "tiktok", "post_yt": "youtube"}[m.group(1)]
+                return self.rep(200, {"id": m.group(1), "platforms": [{"platform": r, "status": "published", "platformPostUrl": f"https://{r}.example/NEUF"}]})
             if m.group(1) == "post_li": return self.rep(200, {"id": "post_li", "platforms": [{"platform": "linkedin", "status": "published", "platformPostUrl": "https://www.linkedin.com/feed/update/urn:li:share:NEUF"}]})
             return self.rep(200, {"id": m.group(1), "platforms": [{"platform": "instagram", "status": "published", "platformPostUrl": "https://www.instagram.com/reel/NEUF/"}]})
         self.rep(404, {"error": {"code": "not_found"}})
@@ -74,6 +83,19 @@ class Faux(BaseHTTPRequestHandler):
         if self.path == "/v2/posts":
             POSTS.append(corps)
             assert "platformSpecificData" not in corps, corps
+            pf = corps["platforms"][0]
+            if pf["platform"] == "tiktok":
+                o = pf["platformOptions"]
+                assert pf["accountId"] == "acc_tt" and corps["mediaItems"][0]["type"] == "video", corps
+                assert o["contentPreviewConfirmed"] is True and o["expressConsentGiven"] is True and o["privacyLevel"] and o["allowStitch"] is False, o
+                if "REFUS" in corps["content"]:   # TikTok refuse tout de suite : Zernio répond 207
+                    return self.rep(207, {"message": "Post created but publishing failed", "post": {"_id": "post_tt", "status": "failed",
+                                          "platforms": [{"platform": "tiktok", "status": "failed", "errorMessage": "You have created too many posts in the last 24 hours via the API."}]}})
+                return self.rep(201, {"post": {"id": "post_tt", "status": "scheduled", "platforms": [{"platform": "tiktok", "status": "pending"}]}})
+            if pf["platform"] == "youtube":
+                o = pf["platformOptions"]
+                assert pf["accountId"] == "acc_yt" and 0 < len(o["title"]) <= 100 and o["visibility"] in ("public", "private") and o["madeForKids"] is False, o
+                return self.rep(201, {"id": "post_yt"})
             if corps["platforms"][0]["platform"] == "linkedin":
                 assert corps["platforms"][0]["accountId"] == "acc_li" and len(corps["content"]) <= 3000, corps
                 assert corps.get("publishNow") or re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$", corps.get("scheduledFor", "")), corps
@@ -104,7 +126,7 @@ try:
     try: tableau.brancher_zernio("sk_court"); raise SystemExit("une fausse clé aurait dû être refusée")
     except ValueError as e: print("Clé fausse refusée :", e)
     assert tableau.brancher_zernio(CLE) == "essai.kit"
-    assert tableau.cle_instagram() and tableau.instagram() == {"via": "zernio", "compte": "essai.kit", "linkedin": None}, tableau.instagram()
+    assert tableau.cle_instagram() and tableau.instagram() == {"via": "zernio", "compte": "essai.kit", "linkedin": None, "tiktok": None, "youtube": None}, tableau.instagram()
     print("OK : clé collée dans le tableau de bord, compte @essai.kit")
 
     assert "essai.kit" in lancer(["zernio.py"], ".")
@@ -185,6 +207,41 @@ try:
     assert faits == ["instagram", "linkedin"] and POSTS[-1]["mediaItems"][0]["type"] == "video", faits
     print("OK : Instagram + LinkedIn avec un seul code")
 
+    # TikTok et YouTube Shorts : pas reliés → message clair ; reliés → essai, réglages TikTok, publication ; refus TikTok en clair
+    try: tableau.verifier_reseau("tiktok"); raise SystemExit("TikTok pas relié aurait dû être refusé")
+    except ValueError as e: print("TikTok pas relié :", e)
+    ETAT["tiktok"] = ETAT["youtube"] = True
+    assert tableau.verifier_reseau("tiktok") == "Essai TikTok" and tableau.verifier_reseau("youtube") == "Essai YouTube"
+    pub = tableau.etat()["publieur"]; assert pub["tiktok"] == "Essai TikTok" and pub["youtube"] == "Essai YouTube", pub
+    base = ["tiktok_youtube.py", "--sur", "tiktok", "--video", video, "--legende", "legende-essai.txt", "--a", demain]
+    sortie = lancer(base, "publieur")
+    assert "Qui peut voir : tout le monde" in sortie and "Collage : non" in sortie, sortie
+    code = re.search(r"Code de cet essai : (\w+)", sortie).group(1)
+    r = subprocess.run([sys.executable] + base + ["--publier", "--code", "ZZZZ"], cwd=KIT / "publieur", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "ne correspond pas" in r.stdout + r.stderr, r.stdout + r.stderr
+    assert "PROGRAMMÉ" in lancer(base + ["--publier", "--code", code], "publieur")
+    base = ["tiktok_youtube.py", "--sur", "youtube", "--video", video, "--legende", "legende-essai.txt", "--titre", "Pourquoi tu stagnes", "--maintenant"]
+    code = re.search(r"Code de cet essai : (\w+)", lancer(base, "publieur")).group(1)
+    assert "PUBLIÉ" in lancer(base + ["--publier", "--code", code], "publieur")
+    assert "youtube.example/NEUF" in (KIT / "publieur" / "publications.md").read_text(encoding="utf-8")
+    assert "Bon moment pour TikTok" in lancer(["tiktok_youtube.py", "--sur", "tiktok", "--creneau"], "publieur")
+    print("OK : TikTok programmé, YouTube Short publié")
+
+    # Partout : Instagram + LinkedIn + TikTok + YouTube, un seul code ; un refus TikTok n'empêche pas les autres
+    base = ["partout.py", "--video", video, "--legende", "legende-essai.txt", "--texte-linkedin", li.name, "--tiktok", "--youtube", "--titre-youtube", "Pourquoi tu stagnes", "--a", demain]
+    code = re.search(r"Code commun de cet essai : (\w+)", lancer(base, "publieur")).group(1)
+    n = len(POSTS)
+    sortie = lancer(base + ["--publier", "--code", code], "publieur")
+    assert "Instagram, LinkedIn, TikTok et YouTube sont partis" in sortie, sortie
+    assert [p["platforms"][0]["platform"] for p in POSTS[n:]] == ["instagram", "linkedin", "tiktok", "youtube"]
+    (KIT / "publieur" / "legende-tiktok-essai.txt").write_text("REFUS test", encoding="utf-8")
+    base = ["partout.py", "--video", video, "--legende", "legende-essai.txt", "--tiktok", "--legende-tiktok", "legende-tiktok-essai.txt", "--youtube", "--a", demain]
+    code = re.search(r"Code commun de cet essai : (\w+)", lancer(base, "publieur")).group(1)
+    r = subprocess.run([sys.executable] + base + ["--publier", "--code", code], cwd=KIT / "publieur", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    out = r.stdout + r.stderr
+    assert r.returncode != 0 and "trop de posts" in out and "Instagram et YouTube sont bien partis, mais TikTok" in out, out
+    print("OK : partout (4 réseaux, un seul code, refus TikTok en clair)")
+
     ETAT["posts"] = False
     assert "AUCUN POST" in lancer(["analyste.py", "--chiffres"], "analyste")
     assert json.loads((KIT / "analyste" / "donnees.json").read_text(encoding="utf-8")).get("aucun_post")
@@ -194,4 +251,4 @@ finally:
     for p in PERSO:
         if p in sauve: p.write_bytes(sauve[p])
         elif p.exists(): p.unlink()
-    for f in ("legende-essai.txt", "linkedin-essai.txt", "carrousel-essai.pdf"): (KIT / "publieur" / f).unlink(missing_ok=True)
+    for f in ("legende-essai.txt", "linkedin-essai.txt", "carrousel-essai.pdf", "legende-tiktok-essai.txt"): (KIT / "publieur" / f).unlink(missing_ok=True)
