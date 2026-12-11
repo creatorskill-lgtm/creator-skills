@@ -67,6 +67,7 @@ Lis `rapport.md`, puis écris à la personne, en 8 lignes maximum :
 - Aucun sujet de la liste « jamais » du profil.
 - Le même chiffre (ex. le prix) pas plus de 2 fois par semaine : varie (durée, résultat, nombre de clients, nom, contradiction).
 - AVANT d'enregistrer `calendrier.md`, relis-le ligne par ligne et compte : structures d'accroche par semaine (2 max chacune), sujets en double, chiffres répétés, créneaux de nuit, accroches interdites. Corrige tout ce qui dépasse, puis enregistre. Ce contrôle reste dans ta tête : ne l'écris PAS dans `calendrier.md` (le fichier = le tableau + la ligne de mesure, rien d'autre).
+- **Les 3 cercles** (`../AGENTS.md`) : avant le calendrier, lis aussi les viraux de SA niche (`../scripteur/bibliotheque-viraux/semaine.json`, champ « niche ») et sa voix (`../scripteur/voix.md`). Les 20 % de variantes et les 10 % de tests reprennent la structure d'un viral de sa niche (accroche, format). Chaque accroche est dite avec SES mots et son tu ou vous. La colonne « pourquoi » finit par les 3 cercles en court : « Niche : <viral> · Compte : <leçon ou post d'origine + chiffre> · Style : <ce qui vient d'elle> » (« pas encore » si un cercle manque).
 - Termine par 1 ligne : ce que tu mesureras dans 14 jours, seulement avec ce que l'Analyste sait lire (vues, enregistrements, partages, commentaires, temps de vue).
 
 ## Règles
