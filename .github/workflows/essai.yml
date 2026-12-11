@@ -70,3 +70,22 @@ jobs:
         run: python tableau.py --essai
       - name: Zernio, faux serveur (clé, chiffres, leçons, compte sans post, publication)
         run: python .github/essai_zernio.py
+      # l'installation en un clic, comme chez un client, à partir d'un zip de ce dépôt et dans un dossier d'essai
+      - name: Installeur en un clic (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          git archive --prefix=creator-skills-main/ -o "$env:RUNNER_TEMP\kit.zip" HEAD
+          $env:CREATOR_SKILLS_INSTALL_ZIP = "$env:RUNNER_TEMP\kit.zip"
+          $env:CREATOR_SKILLS_DOSSIER = "$env:RUNNER_TEMP\Creator Skills"
+          $env:CREATOR_SKILLS_SANS_ACTIVER = "1"; $env:CREATOR_SKILLS_SANS_NAVIGATEUR = "1"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -Raw -Encoding UTF8 installer\windows.ps1 | Invoke-Expression; exit `$LASTEXITCODE"
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not (Test-Path "$env:RUNNER_TEMP\Creator Skills\installe.txt")) { throw "installe.txt absent" }
+          & "$env:RUNNER_TEMP\Creator Skills\.venv\Scripts\python.exe" "$env:RUNNER_TEMP\Creator Skills\tableau.py" --essai
+      - name: Installeur en un clic (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          git archive --prefix=creator-skills-main/ -o "$RUNNER_TEMP/kit.zip" HEAD
+          CREATOR_SKILLS_INSTALL_ZIP="$RUNNER_TEMP/kit.zip" CREATOR_SKILLS_DOSSIER="$RUNNER_TEMP/Creator Skills" CREATOR_SKILLS_SANS_ACTIVER=1 CREATOR_SKILLS_SANS_NAVIGATEUR=1 CREATOR_SKILLS_SANS_PAUSE=1 bash installer/mac.sh
+          test -f "$RUNNER_TEMP/Creator Skills/installe.txt"
