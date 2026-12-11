@@ -116,6 +116,11 @@ Un script de reel n'est pas une rédaction. Sa forme vient de VRAIES vidéos cou
 Viraux : <chemin 1> · <chemin 2> · <chemin 3 s'il y en a un>
 Longueur visée : 150 à 200 mots
 
+## Les 3 cercles
+- Niche : <le viral repris : sa structure, son compte, ses vues ou son multiplicateur>
+- Ton compte : <la leçon de `../analyste/lecons.md` ou l'accroche gagnante de `../analyste/rapport.md` appliquée, avec son chiffre ; sinon « pas encore : moins de 8 posts »>
+- Ton style : <ce qui vient d'elle : l'histoire de `voix.md` ou `profil.md`, son tu ou vous, 1 de ses expressions>
+
 ## Fiche (écrite AVANT le script)
 - Pourquoi ces viraux : <1 ligne : en quoi leur structure colle à cette histoire>
 - Structure reprise, temps par temps (copiée de la fiche du viral, ou découpée par toi) : 1. <ce que fait le temps> (<n> phrases) · 2. ... · 3. ...
