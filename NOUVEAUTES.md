@@ -2,6 +2,10 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.11.5
+- **Installation en un clic** : un fichier à double-cliquer (Mac et Windows) installe tout en 2 minutes et ouvre ton tableau de bord. Plus besoin de passer par l'IA pour installer.
+- **Choisis ton assistant** : au 1er message, le tableau de bord te demande si tu travailles avec Claude ou ChatGPT, et t'aide à le connecter.
+
 ## 2026.12.11.4
 - **TikTok et YouTube Shorts** : le Publieur publie ta vidéo sur TikTok et en Short YouTube, par Zernio, après ton « oui ».
 - **Partout d'un coup** : Instagram, LinkedIn, TikTok et YouTube avec un seul récapitulatif et un seul « oui ». Bouton dans Publier.

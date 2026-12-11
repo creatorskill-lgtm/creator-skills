@@ -8,7 +8,26 @@
 
 Marche sur **Mac et Windows**. Il te faut **au choix** l'application ChatGPT avec Codex (compte gratuit ou payant), ou l'application Claude avec l'onglet Code (abonnement Claude Pro ou Max). Tous les outils derrière sont **gratuits**.
 
-## Installer (une seule fois, 10 minutes, sans mot de passe)
+## Installer en un clic (2 minutes, sans mot de passe)
+### Sur Mac
+1. Télécharge **Installer-Creator-Skills-Mac.zip** et double-clique dessus : le fichier « Installer Creator Skills » apparaît.
+2. Double-clique sur **Installer Creator Skills**.
+   La 1re fois, le Mac peut dire qu'il ne connaît pas ce fichier : fais **clic droit > Ouvrir > Ouvrir**. S'il refuse encore : **Réglages Système > Confidentialité et sécurité**, tout en bas, **Ouvrir quand même**.
+3. Une fenêtre s'ouvre et installe tout. À la fin, ton tableau de bord s'ouvre dans ton navigateur.
+
+En secours, ouvre l'app **Terminal**, colle cette ligne, puis Entrée :
+> curl -fsSL https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/installer/mac.sh | bash
+
+### Sur Windows
+1. Télécharge **Installer Creator Skills.bat** et double-clique dessus.
+   La 1re fois, Windows peut afficher « Windows a protégé votre ordinateur » : clique **Informations complémentaires**, puis **Exécuter quand même**.
+2. Une fenêtre s'ouvre et installe tout. À la fin, ton tableau de bord s'ouvre dans ton navigateur.
+
+### Puis : ton assistant
+Ton équipe travaille avec l'IA que tu as déjà : **Claude** (abonnement Pro ou Max) ou **ChatGPT** (avec Codex). Au 1er message, le tableau de bord te demande laquelle, et t'aide à la connecter.
+Tout s'installe dans **Documents > Creator Skills**. Relancer l'installeur ne casse rien : il met le kit à jour.
+
+## Installer avec ton assistant (l'ancienne méthode, en secours)
 ### Avec ChatGPT (Codex)
 1. Installe l'application **ChatGPT** (chatgpt.com/download), connecte-toi, puis ouvre **Codex**.
 2. Crée un dossier vide « Creator Skills » (dans Documents, par exemple) et ouvre-le dans Codex.

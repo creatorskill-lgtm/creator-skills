@@ -500,7 +500,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "calls": calls(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "calls": calls(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "assistant_choisi": lire(MOTEUR).strip().lower() in NOMS_MOTEUR, "version": version()}
 
 
 def version():
@@ -772,6 +772,42 @@ def connecter_claude():
     return True
 
 
+def codex_connecte():
+    """True / False si Codex est connecté à un compte ChatGPT, None si on ne sait pas (pas de Codex)."""
+    cmd = codex_cmd()
+    if not cmd: return None
+    try:
+        r = subprocess.run(cmd + ["login", "status"], cwd=ICI, env=ENV_PROPRE, capture_output=True, text=True, timeout=20,
+                           creationflags=0x08000000 if os.name == "nt" else 0)
+        return r.returncode == 0 and "logged in" in (r.stdout + r.stderr).lower() and "not logged in" not in (r.stdout + r.stderr).lower()
+    except Exception:
+        return None
+
+
+def assistant():
+    """Pour l'écran « Choisis ton assistant » : lequel est choisi, et où en sont Claude et Codex sur cet ordinateur."""
+    choisi = lire(MOTEUR).strip().lower()
+    return {"choisi": choisi if choisi in NOMS_MOTEUR else None,
+            "claude": {"trouve": bool(claude_cmd()), "connecte": bool(claude_connecte())},
+            "codex": {"trouve": bool(codex_cmd()), "connecte": bool(codex_connecte())}}
+
+
+def choisir_assistant(m):
+    if m not in NOMS_MOTEUR: raise ValueError("Choisis Claude ou ChatGPT.")
+    MOTEUR.write_text(m + "\n", encoding="utf-8")
+    return m
+
+
+def connecter_assistant(m):
+    """Ouvre la page de connexion (Claude ou ChatGPT) dans le navigateur. False si l'appli n'est pas installée."""
+    if m == "claude": return connecter_claude()
+    cmd = codex_cmd()
+    if not cmd: return False
+    subprocess.Popen(cmd + ["login"], cwd=ICI, env=ENV_PROPRE, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, creationflags=0x08000000 if os.name == "nt" else 0)
+    return True
+
+
 # ------------------------------------------------------------------ les mises à jour du kit
 class MiseAJour:
     """Regarde (toutes les 6 h) s'il existe une version plus récente du kit sur GitHub."""
@@ -848,6 +884,7 @@ class Page(BaseHTTPRequestHandler):
         if chemin == "/api/etat": return self.envoyer(200, etat())
         if chemin == "/api/version": return self.envoyer(200, {"version": version(), "equipe": EQUIPE.n, "en_cours": EQUIPE.en_cours, "chiffres": CHIFFRES.en_cours, "bloque": DANS_CODEX, "maj": MAJ.en_ligne})
         if chemin == "/api/conversation": return self.envoyer(200, EQUIPE.etat())
+        if chemin == "/api/assistant": return self.envoyer(200, assistant())
         if chemin == "/api/claude": return self.envoyer(200, {"moteur": moteur(), "trouve": bool(claude_cmd()), "connecte": claude_connecte()})
         if chemin.startswith("/f/"): return self.fichier(chemin[3:])
         self.envoyer(404, {"erreur": "introuvable"})
@@ -897,6 +934,10 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/maj":
             r = MAJ.lancer(); return self.envoyer(200 if r.get("ok") else 500, r)
         if route == "/api/arreter": EQUIPE.arreter(); return self.envoyer(200, {"ok": True})
+        if route == "/api/assistant/choisir":
+            try: return self.envoyer(200, {"ok": True, "choisi": choisir_assistant(str(corps.get("moteur", "")))})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
+        if route == "/api/assistant/connecter": return self.envoyer(200, {"ok": connecter_assistant(str(corps.get("moteur", "")))})
         if route == "/api/claude/connecter": return self.envoyer(200, {"ok": connecter_claude()})
         if route == "/api/nouvelle":
             if EQUIPE.en_cours: return self.envoyer(409, {"erreur": "Attends la fin, ou arrête d'abord."})
