@@ -62,6 +62,9 @@ jobs:
           python linkedin.py --creneau
           printf "Post LinkedIn d'essai.\n\nDeuxième bloc.\n" > linkedin-ci.txt
           python partout.py --video ../monteur/clips/essai/final.mp4 --legende legende.txt --texte-linkedin linkedin-ci.txt
+          python tiktok_youtube.py --sur tiktok --video ../monteur/clips/essai/final.mp4 --legende legende.txt
+          python tiktok_youtube.py --sur youtube --video ../monteur/clips/essai/final.mp4 --legende legende.txt --titre "Essai"
+          python tiktok_youtube.py --sur tiktok --creneau
           rm linkedin-ci.txt
       - name: Tableau de bord (lit les résultats des agents, ne sert aucun fichier secret)
         run: python tableau.py --essai
