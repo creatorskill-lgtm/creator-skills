@@ -163,6 +163,18 @@ def rapport(d, a):
     return "\n".join(L) + "\n"
 
 
+def lire_linkedin(seul=False):
+    """Si LinkedIn est relié à Zernio : ses chiffres aussi (donnees-linkedin.json). Jamais bloquant pour Instagram."""
+    if "--demo" in sys.argv: return False
+    try:
+        import chiffres_linkedin
+        print("OK : " + chiffres_linkedin.resume(chiffres_linkedin.lire()))
+        return True
+    except Exception as e:
+        if seul or not any(x in str(e) for x in ("aucun LinkedIn", "pas branché")): print(f"(LinkedIn pas lu : {e})")
+        return False
+
+
 def main():
     try: sys.stdout.reconfigure(encoding="utf-8")   # console Windows : accents et « … » sans plantage
     except Exception: pass
@@ -175,7 +187,10 @@ def main():
         if zernio.cle():
             print("Je lis ton compte Instagram (via Zernio)…")
             try: d = zernio.lire_posts(n)
-            except RuntimeError as e: sys.exit(f"Problème : {e}")
+            except RuntimeError as e:
+                if "aucun Instagram" in str(e) and lire_linkedin(seul=True):   # entrepreneur qui n'a relié que LinkedIn
+                    return print("Pas d'Instagram relié : j'ai lu seulement LinkedIn.")
+                sys.exit(f"Problème : {e}")
         elif env.get("IG_TOKEN"):
             print("Je lis ton compte Instagram…")
             try: d = lire_compte(env["IG_TOKEN"], env.get("IG_USER_ID"), n)
@@ -189,6 +204,7 @@ def main():
                   open(os.path.join(ICI, "donnees.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         print("AUCUN POST : ton compte n'a pas encore de post avec des vues. Normal si tu débutes "
               "(si tu viens de connecter Instagram, Zernio peut mettre 1 h à récupérer tes posts).")
+        lire_linkedin()
         return
     a = analyser(d)
     a["lu_le"] = lu_le
@@ -199,6 +215,7 @@ def main():
         apprendre.ecrire(apprendre.apprendre(a["posts"]))
     except Exception as e:
         print(f"(Leçons pas mises à jour : {e})")
+    lire_linkedin()
     if "--chiffres" in sys.argv:   # le bouton « Actualiser » du tableau de bord : les chiffres seulement, le rapport et le bilan écrit ne bougent pas
         return print(f"OK : {a['nb_posts']} posts lus. Chiffres : donnees.json")
     open(os.path.join(ICI, "rapport.md"), "w", encoding="utf-8").write(rapport(d, a))

@@ -37,6 +37,12 @@ La personne n'a pas encore branché Instagram (« Il manque ta clé Instagram »
 - Message « Il manque ta clé Instagram » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Instagram » (tuto de 5 minutes), puis suis la partie « Sans clé Instagram » ci-dessus. Pour un essai avec des chiffres d'exemple : `python analyste.py --demo`.
 - Autre erreur : montre la phrase d'erreur telle quelle, puis 1 ligne sur quoi faire.
 
+## LinkedIn (si elle l'a relié à Zernio)
+- `python analyste.py` lit aussi ses posts LinkedIn tout seul (ligne « OK : LinkedIn : … ») et écrit `donnees-linkedin.json` : impressions d'un post moyen, ses 3 meilleurs posts, et son meilleur moment (jour + heure) dès 6 posts. Pour LinkedIn seul : `python chiffres_linkedin.py`.
+- Dans le bilan, ajoute 2 lignes LinkedIn au plus : la barre (impressions d'un post moyen) et son meilleur post (accroche + impressions + « x » de `donnees-linkedin.json`). Le meilleur moment : seulement s'il existe, avec sa phrase « pourquoi » telle quelle.
+- Profil perso : LinkedIn ne donne les chiffres QUE des posts publiés par le kit. 0 post LinkedIn = normal, dis-le en 1 ligne, sans conclure.
+- Jamais de chiffre LinkedIn mélangé aux chiffres Instagram.
+
 ## Étape 2 : le bilan (court)
 Lis `rapport.md`, puis écris à la personne, en 8 lignes maximum :
 - La barre : combien de vues fait un post moyen.
