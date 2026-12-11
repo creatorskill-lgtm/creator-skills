@@ -48,6 +48,12 @@ Ensuite, une question à la fois, seulement ce qui manque :
    Copie ce que tu vois, et RIEN de plus. Pas de flèche dans le modèle = `"fleche": false`. Pas de couleur d'accent = pas de `==…==` dans tes textes.
 4. Compte les mots de chaque slide du modèle (couverture à part). Écris dans `style.json` : `"mots_max"` = le plus grand nombre de mots d'une slide du modèle, 40 au plus. Note aussi pour toi : nombre de slides, mots par slide, structure (ex. « Erreur n°1 : … » puis 2 phrases).
 
+## Les 3 cercles (avant d'écrire, voir `../AGENTS.md`)
+- Niche : l'accroche de la couverture reprend la structure d'un viral de SA niche (`../scripteur/bibliotheque-viraux/semaine.json`, champ « niche »), traduite en slide, jamais ses mots.
+- Son compte : `../analyste/lecons.md` et `../analyste/rapport.md` (ses accroches et formats qui marchent ; ses carrousels font mieux ou moins bien que ses reels).
+- Son style : sa DA (`inspirations/perso/style.json`, `../ma-da.md`) et sa voix (`../scripteur/voix.md` : ses mots, son tu ou vous).
+- Écris-les dans `plan.json` : `"cercles": {"niche": "…", "compte": "…", "style": "…"}` (1 ligne chacun, « pas encore : … » si un cercle manque).
+
 ## Étape 2 : écrire le carrousel
 1. `python carrousel.py --nouveau <nom-court>` crée `carrousels/<nom>/plan.json` (modèle à remplir, le mode d'emploi est en haut de `carrousel.py`). Remplis-le en UTF-8 :
    - `"style"` : `"inspirations/<nom>/style.json"` (absent = maison) ; `"inspiration"` : `"inspirations/<nom>"` ;
