@@ -12,7 +12,8 @@ try: sys.stdout.reconfigure(encoding="utf-8")
 except Exception: pass
 KIT = Path(__file__).resolve().parent.parent
 CLE = "sk_" + "a" * 64
-ETAT = {"posts": True}
+ETAT = {"posts": True, "linkedin": False}
+POSTS = []
 
 
 def lignes():
@@ -39,11 +40,16 @@ class Faux(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.ok(): return
         p = self.path
-        if p.startswith("/v2/accounts"): return self.rep(200, {"data": [{"id": "acc_1", "platform": "instagram", "username": "essai.kit", "status": "connected"}]})
+        if p.startswith("/v2/accounts"):
+            comptes = [{"id": "acc_1", "platform": "instagram", "username": "essai.kit", "status": "connected"}]
+            if ETAT["linkedin"]: comptes.append({"id": "acc_li", "platform": "linkedin", "username": "essai-li", "displayName": "Essai LinkedIn", "status": "connected"})
+            return self.rep(200, {"data": comptes})
         if p.startswith("/v2/metrics/posts"): return self.rep(200, {"data": lignes(), "pagination": {"nextCursor": None, "hasMore": False}})
         if p.startswith("/v2/metrics/accounts"): return self.rep(200, {"data": [{"metrics": {"followers": 321}}]})
         m = re.match(r"/v2/posts/(\w+)", p)
-        if m: return self.rep(200, {"id": m.group(1), "platforms": [{"platform": "instagram", "status": "published", "platformPostUrl": "https://www.instagram.com/reel/NEUF/"}]})
+        if m:
+            if m.group(1) == "post_li": return self.rep(200, {"id": "post_li", "platforms": [{"platform": "linkedin", "status": "published", "platformPostUrl": "https://www.linkedin.com/feed/update/urn:li:share:NEUF"}]})
+            return self.rep(200, {"id": m.group(1), "platforms": [{"platform": "instagram", "status": "published", "platformPostUrl": "https://www.instagram.com/reel/NEUF/"}]})
         self.rep(404, {"error": {"code": "not_found"}})
     def do_PUT(self):
         self.rfile.read(int(self.headers.get("Content-Length", 0)))
@@ -55,6 +61,12 @@ class Faux(BaseHTTPRequestHandler):
         if self.path == "/v2/media/uploads": return self.rep(201, {"id": "up_1", "uploadUrl": f"http://127.0.0.1:{PORT}/stockage/up_1", "url": "https://cdn.example/up_1.mp4"})
         if self.path == "/v2/media/uploads/up_1/complete": return self.rep(200, {"id": "up_1", "url": "https://cdn.example/up_1.mp4", "status": "ready"})
         if self.path == "/v2/posts":
+            POSTS.append(corps)
+            assert "platformSpecificData" not in corps, corps
+            if corps["platforms"][0]["platform"] == "linkedin":
+                assert corps["platforms"][0]["accountId"] == "acc_li" and len(corps["content"]) <= 3000, corps
+                assert corps.get("publishNow") or re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$", corps.get("scheduledFor", "")), corps
+                return self.rep(201, {"id": "post_li"})
             assert corps["platforms"][0]["accountId"] == "acc_1" and corps["mediaItems"][0]["type"] == "video"
             assert corps.get("publishNow") or re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$", corps.get("scheduledFor", "")), corps
             return self.rep(201, {"id": "post_1"})
@@ -81,7 +93,7 @@ try:
     try: tableau.brancher_zernio("sk_court"); raise SystemExit("une fausse clé aurait dû être refusée")
     except ValueError as e: print("Clé fausse refusée :", e)
     assert tableau.brancher_zernio(CLE) == "essai.kit"
-    assert tableau.cle_instagram() and tableau.instagram() == {"via": "zernio", "compte": "essai.kit"}
+    assert tableau.cle_instagram() and tableau.instagram() == {"via": "zernio", "compte": "essai.kit", "linkedin": None}, tableau.instagram()
     print("OK : clé collée dans le tableau de bord, compte @essai.kit")
 
     assert "essai.kit" in lancer(["zernio.py"], ".")
@@ -114,6 +126,31 @@ try:
     assert "reel/NEUF" in (KIT / "publieur" / "publications.md").read_text(encoding="utf-8")
     print("OK : publication programmée et immédiate")
 
+    # LinkedIn : pas relié → message clair ; relié → branchement, essai, mauvais code refusé, PDF programmé, texte publié
+    li = KIT / "publieur" / "linkedin-essai.txt"
+    li.write_text("J'ai perdu 3 clients en un mois. Pas à cause du prix.\n\nÀ cause de mes devis envoyés trop tard.\n\nEt toi, tu envoies tes devis quand ?", encoding="utf-8")
+    try: tableau.verifier_linkedin(); raise SystemExit("LinkedIn pas relié aurait dû être refusé")
+    except ValueError as e: print("LinkedIn pas relié :", e)
+    ETAT["linkedin"] = True
+    assert tableau.verifier_linkedin() == "Essai LinkedIn" and tableau.instagram()["linkedin"] == "Essai LinkedIn"
+    assert tableau.etat()["publieur"]["linkedin"] == "Essai LinkedIn"
+    pdf = KIT / "publieur" / "carrousel-essai.pdf"
+    from PIL import Image
+    Image.new("RGB", (1080, 1350), "white").save(pdf, "PDF", save_all=True, append_images=[Image.new("RGB", (1080, 1350), "black")])
+    base = ["linkedin.py", "--texte", li.name, "--pdf", pdf.name, "--titre", "Mes devis", "--a", demain, "--lien", "https://exemple.com"]
+    code = re.search(r"Code de cet essai : (\w+)", lancer(base, "publieur")).group(1)
+    r = subprocess.run([sys.executable] + base + ["--publier", "--code", "ZZZZ"], cwd=KIT / "publieur", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    assert r.returncode != 0 and "ne correspond pas" in r.stdout + r.stderr, r.stdout + r.stderr
+    n = len(POSTS)
+    assert "PROGRAMMÉ" in lancer(base + ["--publier", "--code", code], "publieur")
+    p = POSTS[n]; o = p["platforms"][0]["platformOptions"]
+    assert p["mediaItems"][0]["type"] == "document" and o["documentTitle"] == "Mes devis" and o["firstComment"] == "https://exemple.com", p
+    base = ["linkedin.py", "--texte", li.name, "--maintenant"]
+    code = re.search(r"Code de cet essai : (\w+)", lancer(base, "publieur")).group(1)
+    assert "PUBLIÉ" in lancer(base + ["--publier", "--code", code], "publieur")
+    assert "urn:li:share:NEUF" in (KIT / "publieur" / "publications.md").read_text(encoding="utf-8")
+    print("OK : LinkedIn (branchement, essai, code, PDF programmé, texte publié)")
+
     ETAT["posts"] = False
     assert "AUCUN POST" in lancer(["analyste.py", "--chiffres"], "analyste")
     assert json.loads((KIT / "analyste" / "donnees.json").read_text(encoding="utf-8")).get("aucun_post")
@@ -123,4 +160,4 @@ finally:
     for p in PERSO:
         if p in sauve: p.write_bytes(sauve[p])
         elif p.exists(): p.unlink()
-    (KIT / "publieur" / "legende-essai.txt").unlink(missing_ok=True)
+    for f in ("legende-essai.txt", "linkedin-essai.txt", "carrousel-essai.pdf"): (KIT / "publieur" / f).unlink(missing_ok=True)
