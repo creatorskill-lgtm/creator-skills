@@ -108,6 +108,13 @@ main{min-width:0;padding:0 0 40px}
 .heros h2{font-size:44px;margin:14px 0 0;max-width:62%;position:relative;font-weight:700;letter-spacing:-.035em}
 .heros p{max-width:56%;margin:12px 0 22px;font-size:16px;position:relative;color:#141414b3}
 .heros .forme{width:300px;right:-20px;top:-30px}
+.cercles{display:grid;gap:8px;margin:18px 0 4px;position:relative;z-index:1}
+.cercles .c{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;background:#ffffff8c;border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.35}
+.cercles .c b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+.cercles .rond-c{width:14px;height:14px;border-radius:50%;margin-top:3px;border:2px solid var(--cc);background:color-mix(in srgb, var(--cc) 35%, transparent)}
+.cercles .c.vide{opacity:.55}
+.cercles .centre{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.cercles .centre i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#722c2b;color:#fff;font-size:12px}
 .etiquette{display:inline-flex;align-items:center;gap:8px;background:#ffffff8c;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;position:relative;z-index:1}
 .bouton{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--noir);color:#fff;border-radius:999px;padding:15px 28px;font-weight:600;font-size:15.5px;position:relative;z-index:1;transition:.15s}
 .bouton:hover{transform:translateY(-2px)}
@@ -1185,6 +1192,7 @@ function vScripts(){
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:22px"><div class="puces">${x.note ? `<span class="etiquette">Note du relecteur : ${esc(x.note)}/10</span>` : ""}<span class="etiquette">${x.mots} mots</span></div>
         <div class="puces"><button class="bouton petit" onclick="ouvrirPrompteur(${i})">${ic("ecran")} Mode prompteur</button><button class="puce sur-couleur" onclick="copier(${js(x.script)})">${ic("copie")} Copier</button></div></div>
       <div class="lecture">${x.script.split("\n").filter(Boolean).map(l => `<p>${esc(l)}</p>`).join("")}</div>
+      ${cerclesHTML(x.cercles)}
       ${x.accroches.length ? `<div class="t" style="font-size:20px;margin:26px 0 10px">Autres accroches</div><div style="display:grid;gap:8px">${x.accroches.map(a => `<div class="boite" style="background:#0000000d">${esc(a)}</div>`).join("")}</div>` : ""}
       <div style="margin-top:22px">${aussi([["Plus court", "Rends le script « " + x.titre + " » plus court."], ["Autre accroche", "Change l'accroche du script « " + x.titre + " »."], ["En faire un carrousel", "Transforme le script « " + x.titre + " » en carrousel."]])}</div>
     </div>
@@ -1312,7 +1320,7 @@ function vMontages(){
   <div class="clips">${m.clips.map((c, k) => `<div class="bloc ${t[k % t.length]}" style="padding:16px">
     ${c.video ? `<div class="tel"><video src="${f(c.video)}" ${c.apercu ? `poster="${f(c.apercu)}"` : ""} controls playsinline preload="metadata"></video></div>` : `<div class="tel" style="aspect-ratio:9/16;display:grid;place-items:center;color:#fff">Montage en cours…</div>`}
     <div style="padding:16px 6px 4px"><div class="puces" style="margin-bottom:10px"><span class="etiquette">${c.pret ? "Prête" : "En cours"}${c.duree ? " · " + virg(c.duree) + " s" : ""}</span></div>
-    <div class="t" style="font-size:22px">${esc(c.titre)}</div><div class="mini" style="margin:6px 0 14px">${dateFr(c.date)}</div>
+    <div class="t" style="font-size:22px">${esc(c.titre)}</div><div class="mini" style="margin:6px 0 14px">${dateFr(c.date)}</div>${cerclesHTML(c.cercles)}
     <button class="bouton petit" onclick="demander(${js("Prépare la publication de « " + c.nom + " ».")})">Publier ${ic("envoi")}</button>
     <div style="margin-top:12px">${puces([["Changer le titre", "Change le titre de la vidéo « " + c.nom + " »."], ["Sous-titres plus gros", "Mets les sous-titres plus gros sur « " + c.nom + " »."]], "sur-couleur")}</div></div></div>`).join("")}</div>`;
 }
@@ -1341,6 +1349,7 @@ function vCarrousels(){
   const t = ["peche", "rose", "or", "jaune"];
   return `<div class="grille">${c.carrousels.map((x, k) => `<div class="bloc ${t[k % t.length]} s12">${motif(DESSINS.carrousel)}
       <span class="etiquette">Le Carrousel · ${x.slides.length} slides</span><h2 class="t" style="font-size:36px;margin:14px 0 20px;max-width:70%;position:relative">${esc(x.titre)}</h2>
+      ${cerclesHTML(x.cercles)}
       <div class="slides">${x.slides.map(s => `<img src="${f(s)}" loading="lazy" onclick="zoom(this.src)" alt="">`).join("")}</div>
       ${x.legende ? `<div style="display:flex;gap:14px;align-items:flex-start;margin-top:12px;flex-wrap:wrap;position:relative"><div class="boite" style="flex:1;min-width:260px">${esc(x.legende)}</div><button class="bouton petit" onclick="copier(${js(x.legende)})">${ic("copie")} Copier la légende</button></div>` : ""}
       <div style="margin-top:14px;position:relative">${aussi([["Publier sur LinkedIn (PDF)", "Publie le carrousel « " + x.nom + " » sur LinkedIn, en PDF, avec un post LinkedIn qui va avec."], ["Changer la slide 2", "Change le texte de la slide 2 du carrousel « " + x.nom + " »."], ["Autre photo de couverture", "Mets une autre photo sur la couverture du carrousel « " + x.nom + " »."]])}</div></div>`).join("")}</div>
@@ -1356,7 +1365,7 @@ function vPublication(){
     <div class="bloc orange s4" style="padding:16px"><div class="tel">${v ? `<video src="${f(v.video)}" ${v.apercu ? `poster="${f(v.apercu)}"` : ""} controls playsinline preload="metadata"></video>` : `<div style="aspect-ratio:9/16;display:grid;place-items:center;color:#888;padding:20px;text-align:center">Pas encore de vidéo montée</div>`}<div class="cap" id="cap">${esc(p.legende) || "Pas encore de légende"}</div></div></div>
     <div class="s8" style="display:flex;flex-direction:column;gap:18px">
       <div class="bloc sombre"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 class="t" style="margin:0;font-size:30px">Ta légende</h2><button class="bouton clair petit" onclick="enregistrer()">${ic("ok")} Enregistrer</button></div>
-        <textarea id="leg" oninput="majLeg()">${esc(p.legende)}</textarea>
+        <textarea id="leg" oninput="majLeg()">${esc(p.legende)}</textarea>${cerclesHTML((p.cercles || {}).instagram)}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span class="compteur" id="cpt"></span><span class="mini" style="color:var(--doux)">Après un changement, le Publieur redemande ton « oui ».</span></div></div>
       <div class="bloc orange heros" style="min-height:0">${motif(DESSINS.publieur, "petit")}<h2 class="t" style="margin:0;font-size:34px">Pour publier</h2>
         <div class="etapes" style="max-width:62%;position:relative"><div><b>1</b>Clique sur le bouton.</div><div><b>2</b>Le Publieur te montre la vidéo, la légende et l'heure, dans le chat en bas.</div><div><b>3</b>Tu réponds « oui ». Sans ce mot, rien ne part.</div></div>
@@ -1371,7 +1380,7 @@ function blocLinkedin(p){
   <div class="grille" style="margin-bottom:22px">
     <div class="bloc sombre s8"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><h2 class="t" style="margin:0;font-size:30px">Ton post LinkedIn</h2><button class="bouton clair petit" onclick="enregistrerLinkedin()">${ic("ok")} Enregistrer</button></div>
       <textarea id="lin" style="min-height:260px" placeholder="Le Publieur l'écrit pour toi : un vrai post LinkedIn, pas ta légende Instagram recopiée." oninput="majLin()">${esc(p.linkedin_texte || "")}</textarea>
-      <div style="margin-top:10px"><span class="compteur" id="cpt-lin"></span></div></div>
+      <div style="margin-top:10px"><span class="compteur" id="cpt-lin"></span></div>${cerclesHTML((p.cercles || {}).linkedin)}</div>
     <div class="bloc rose s4" style="display:flex;flex-direction:column;gap:12px">${motif(DESSINS.publieur, "petit")}<h3 class="t" style="margin:0;font-size:26px;position:relative">Publier sur LinkedIn</h3>
       <p class="mini" style="margin:0;position:relative">Le Publieur réécrit ton post pour LinkedIn (on y lit plus qu'on ne regarde), choisit l'heure, puis te montre tout. Rien ne part sans ton « oui ».</p>
       <div style="display:grid;gap:8px;margin-top:auto;position:relative">
@@ -1389,6 +1398,13 @@ function chiffresLinkedin(c){
   return `<div class="bloc s12"><h3 class="tuto-mini">Tes chiffres LinkedIn</h3>
     <div class="puces" style="margin:6px 0 12px"><span class="puce">${esc(String(c.nb_posts))} posts lus</span><span class="puce">${esc(String(c.mediane))} impressions pour un post moyen</span>${c.moment ? `<span class="puce">${ic("valide")} Ton meilleur moment : ${esc(c.moment)}</span>` : `<span class="puce">Meilleur moment : il faut 6 posts au moins</span>`}</div>
     ${c.pourquoi ? `<p class="mini" style="opacity:.8;margin:0 0 10px">${esc(c.pourquoi)}</p>` : ""}${top}</div>`;
+}
+const CERCLES = [["niche", "Ce qui marche dans ta niche", "#c98b80"], ["compte", "Ce qui marche sur ton compte", "#93a690"], ["style", "Ton style et ton identité", "#c9b08a"]];
+function cerclesHTML(c){
+  if (!c) return "";
+  const vide = v => !v || /^pas encore/i.test(v), plein = CERCLES.filter(([k]) => !vide(c[k])).length;
+  return `<div class="cercles"><div class="centre">${plein === 3 ? `<i>✦</i> Au centre des 3 cercles` : `${plein} cercle${plein > 1 ? "s" : ""} sur 3`}</div>
+    ${CERCLES.map(([k, nom, coul]) => `<div class="c ${vide(c[k]) ? "vide" : ""}" style="--cc:${coul}"><span class="rond-c"></span><div><b>${nom}</b>${esc(c[k] || "pas encore")}</div></div>`).join("")}</div>`;
 }
 function majLin(){ const t = ($("#lin") || {}).value || "", l1 = t.split("\n")[0].length, c = $("#cpt-lin"); if (!c) return; c.textContent = `${t.length} / 3 000 caractères · accroche : ${l1} / 140`; c.classList.toggle("trop", t.length > 3000 || l1 > 140); }
 async function enregistrerLinkedin(){ const r = await fetch("/api/linkedin/texte", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#lin").value})}); toast(r.ok ? "<b>Post LinkedIn enregistré.</b> Le Publieur te redemandera ton « oui »." : "Impossible d'enregistrer le post."); }
