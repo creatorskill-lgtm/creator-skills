@@ -3,6 +3,7 @@
 
   python carrousel.py carrousels/mon-sujet          rendu + contrôle
   python carrousel.py --nouveau mon-sujet           crée carrousels/mon-sujet/plan.json (modèle à remplir)
+  python carrousel.py --pdf carrousels/mon-sujet     refait seulement carrousel.pdf (le carrousel pour LinkedIn)
 
 plan.json (UTF-8) :
   "style"   : chemin du style.json (ex. "inspirations/camille/style.json") ; absent = styles/maison.json
@@ -17,7 +18,7 @@ plan.json (UTF-8) :
       "photo_style" : "plein" | "haut" | "cadre" (sinon celui du style)
     Dans les textes : **mot** = gras, ==mot== = couleur d'accent (ou surligné), « | » ou \\n = retour à la ligne forcé.
   "legende" : la légende Instagram (texte)
-Sortie : slide-01.png, slide-02.png… + planche.jpg + legende.txt + rendu.json, puis le contrôle (verifier.py).
+Sortie : slide-01.png, slide-02.png… + carrousel.pdf (pour LinkedIn) + planche.jpg + legende.txt + rendu.json, puis le contrôle (verifier.py).
 """
 import argparse, subprocess, sys
 from pathlib import Path
@@ -351,11 +352,24 @@ def nouveau(nom):
     dire(f"Modèle créé : {p.relative_to(ICI)}")
 
 
+def faire_pdf(dossier, images=None):
+    """carrousel.pdf : les slides dans l'ordre, une par page. C'est le format « document » que LinkedIn montre en carrousel."""
+    if images is None:
+        fichiers = sorted(Path(dossier).glob("slide-*.png"))
+        if not fichiers: erreur(f"Aucune slide dans {Path(dossier).name}/ : fais d'abord le carrousel.")
+        images = [Image.open(f) for f in fichiers]
+    pages = [im.convert("RGB") for im in images]
+    sortie = Path(dossier) / "carrousel.pdf"
+    pages[0].save(sortie, "PDF", save_all=True, append_images=pages[1:], resolution=150)
+    return sortie
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fabrique les images d'un carrousel depuis plan.json.")
     ap.add_argument("dossier", nargs="?", help="dossier du carrousel (ex. carrousels/mon-sujet)")
     ap.add_argument("--nouveau", metavar="NOM", help="crée carrousels/NOM/plan.json à remplir")
     ap.add_argument("--sans-controle", action="store_true", help="ne lance pas verifier.py à la fin")
+    ap.add_argument("--pdf", action="store_true", help="refait seulement carrousel.pdf (pour LinkedIn) à partir des slides")
     a = ap.parse_args()
     if a.nouveau:
         return nouveau(a.nouveau)
@@ -365,6 +379,8 @@ def main():
     dossier = Path(a.dossier)
     if not dossier.is_absolute() and not dossier.exists():
         dossier = ICI / a.dossier
+    if a.pdf:
+        f = faire_pdf(dossier); dire(f"{f.name} prêt dans {dossier.name}/ : c'est le carrousel à publier sur LinkedIn."); return
     plan = lire_json(dossier / "plan.json")
     S = charger_style(plan, dossier)
     slides = plan.get("slides") or []
@@ -385,6 +401,7 @@ def main():
         images.append(im)
         metas.append(m)
     planche(images, dossier / "planche.jpg")
+    faire_pdf(dossier, images)
     (dossier / "legende.txt").write_text(str(plan.get("legende") or "").strip() + "\n", encoding="utf-8")
     ecrire_json(dossier / "rendu.json", {"format": S["format"], "largeur": W, "hauteur": images[0].height,
                                           "mots_max": S.get("mots_max", 40),

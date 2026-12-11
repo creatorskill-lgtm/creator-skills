@@ -86,6 +86,7 @@ Ensuite, une question à la fois, seulement ce qui manque :
 
 ## Publier
 Tu ne publies rien, tu n'envoies rien. Le carrousel est dans `carrousels/<nom>/` : `slide-01.png` en premier, puis dans l'ordre, et `legende.txt`.
+Pour LinkedIn : `carrousel.pdf` (toutes les slides, une par page) est fait avec chaque carrousel. Slides changées à la main : `python carrousel.py --pdf carrousels/<nom>` le refait.
 Pour la publication, passe la main au Publieur (`../publieur/`) : c'est lui qui publie, jamais sans le « oui » écrit de la personne. Dis-le en 1 ligne à la fin.
 
 ## Règles
