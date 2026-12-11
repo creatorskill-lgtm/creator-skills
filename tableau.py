@@ -84,6 +84,22 @@ def analyste():
             "a_rapport": bool(rapport), "a_profil": (d / "profil.md").exists()}
 
 
+def cercles(c):
+    """Les 3 cercles d'une création (voir AGENTS.md) : {"niche", "compte", "style"}, ou None."""
+    if not isinstance(c, dict): return None
+    out = {k: str(c.get(k) or "").strip()[:220] for k in ("niche", "compte", "style")}
+    return out if any(out.values()) else None
+
+
+def cercles_md(t):
+    """La partie « ## Les 3 cercles » d'un script : « - Niche : … », « - Ton compte : … », « - Ton style : … »."""
+    c = {}
+    for l in section_md(t, "Les 3 cercles").splitlines():
+        m = re.match(r"\s*[-*]\s*(Niche|Ton compte|Compte|Ton style|Style)\s*:\s*(.+)", l, re.I)
+        if m: c[{"niche": "niche", "ton compte": "compte", "compte": "compte", "ton style": "style", "style": "style"}[m.group(1).lower()]] = m.group(2)
+    return cercles(c)
+
+
 def scripteur():
     d = ICI / "scripteur"
     scripts = []
@@ -96,7 +112,7 @@ def scripteur():
         scripts.append({"fichier": rel(f), "titre": titre, "date": f.stem[:10] if re.match(r"\d{4}-\d\d-\d\d", f.stem) else "",
                         "script": corps, "accroches": [re.sub(r"^\d+\.\s*", "", l) for l in section_md(t, "Autres accroches").splitlines() if l.strip()],
                         "source": section_md(t, "D'où vient le sujet"), "note": note.group(1) if note else None,
-                        "mots": len(corps.split())})
+                        "mots": len(corps.split()), "cercles": cercles_md(t)})
     return {"scripts": scripts, "voix": lire(d / "voix.md"), "fiche_voix": fiche_voix(d), "a_profil": (d / "profil.md").exists()}
 
 
@@ -183,7 +199,7 @@ def monteur():
                       "sous_titres": " ".join(lignes), "reprises": m.get("reprises", []),
                       "duree": round(m["fin"] - m["debut"], 1) if isinstance(m.get("fin"), (int, float)) and isinstance(m.get("debut"), (int, float)) else None,
                       "date": datetime.fromtimestamp(c.stat().st_mtime).strftime("%Y-%m-%d %H:%M"),
-                      "pret": final.exists()})
+                      "pret": final.exists(), "cercles": cercles(lire_json(c / "cercles.json", None))})
     return {"clips": clips}
 
 
@@ -196,7 +212,7 @@ def carrousel():
         plan = lire_json(c / "plan.json", {}) or {}
         premiere = (plan.get("slides") or [{}])[0]
         out.append({"nom": c.name, "slides": slides, "legende": lire(c / "legende.txt").strip(),
-                    "titre": re.sub(r"\s+", " ", re.sub(r"\*\*|==|\|", " ", premiere.get("titre") or c.name)).strip(), "auteur": (plan.get("auteur") or {}).get("nom", ""),
+                    "titre": re.sub(r"\s+", " ", re.sub(r"\*\*|==|\|", " ", premiere.get("titre") or c.name)).strip(), "auteur": (plan.get("auteur") or {}).get("nom", ""), "cercles": cercles(plan.get("cercles")),
                     "date": datetime.fromtimestamp(c.stat().st_mtime).strftime("%Y-%m-%d %H:%M")})
     return {"carrousels": out}
 
@@ -205,7 +221,8 @@ def publieur():
     d = ICI / "publieur"
     pubs = tableau_md(lire(d / "publications.md"))
     return {"legende": lire(d / "legende.txt"), "linkedin_texte": lire(d / "linkedin.txt"), "publications": pubs[::-1], "cle": cle_instagram(),
-            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin"), "linkedin_chiffres": chiffres_linkedin()}
+            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin"), "linkedin_chiffres": chiffres_linkedin(),
+            "cercles": {k: cercles(v) for k, v in (lire_json(d / "cercles.json", {}) or {}).items() if k in ("instagram", "linkedin")}}
 
 
 def chiffres_linkedin():

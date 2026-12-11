@@ -47,6 +47,22 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 - Après : dis en 2 ou 3 lignes ce qui est nouveau (le script l'affiche), et que le tableau de bord se relance tout seul (recharger la page s'il le faut). Relis ensuite ce fichier `AGENTS.md` : il a peut-être changé.
 - Le tableau de bord affiche aussi un bandeau « Une mise à jour est disponible » avec un bouton : ça fait la même chose.
 
+## Les 3 cercles (la règle de toute l'équipe)
+Un contenu fort est au centre de 3 cercles. Chaque création (script, calendrier, carrousel, montage, légende, post LinkedIn) s'appuie sur les 3 à la fois. Avant d'écrire, l'agent lit les 3 :
+1. **Ce qui marche dans sa niche** : les viraux de SA niche (`scripteur/bibliotheque-viraux/semaine.json`, ceux dont le champ « niche » est la sienne d'abord), les fiches `scripteur/bibliotheque-viraux/*.md`, et `scripteur/viraux/` s'il existe. On reprend une STRUCTURE (type d'accroche, format, rythme, fin), jamais des mots.
+2. **Ce qui marche sur son compte** : `analyste/lecons.md` (ses « À appliquer » et « À éviter »), `analyste/rapport.md` (ses accroches gagnantes, ses heures), et pour LinkedIn `analyste/donnees-linkedin.json`.
+3. **Son style et son identité** : `scripteur/voix.md` (ses mots, son tu ou vous, ses histoires), `profil.md` (son histoire, ce qu'elle ne veut jamais avoir l'air d'être), `ma-da.md` et ses `inspirations/perso/style.json` (couleurs, polices).
+Puis l'agent écrit les 3 raisons, 1 ligne chacune, concrètes et vraies :
+- Exemple : « Niche : structure du viral S04 (@compte, 12 fois ses vues habituelles) » · « Ton compte : question dans l'accroche, x1,6 chez toi » · « Ton style : ton histoire du client perdu, ton « en vrai » ».
+- Un cercle sans données (compte qui débute, voix pas encore apprise) : « pas encore : <ce qui manque> ». Jamais une raison inventée. Ce n'est pas bloquant.
+- Où les écrire (le tableau de bord les affiche en 3 pastilles) :
+  - script : la partie « ## Les 3 cercles » du fichier (`scripteur/AGENTS.md`) ;
+  - carrousel : `"cercles"` dans son `plan.json` ;
+  - montage : `monteur/clips/<nom>/cercles.json` ;
+  - légende Instagram et post LinkedIn : `publieur/cercles.json` ;
+  - calendrier : la colonne « pourquoi » de chaque ligne.
+- Format JSON : `{"niche": "<1 ligne>", "compte": "<1 ligne>", "style": "<1 ligne>"}`. Pour `publieur/cercles.json` : `{"instagram": {…}, "linkedin": {…}}` (seulement celui qui sert).
+
 ## Le parcours conseillé (une semaine de contenu)
 1. L'Analyste : bilan + calendrier des 14 prochains jours.
 2. Le Scripteur : les scripts des posts du calendrier, dans la voix de la personne.

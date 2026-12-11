@@ -2,6 +2,9 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.11.3
+- **Les 3 cercles** : chaque script, carrousel, montage, légende et post LinkedIn s'appuie à la fois sur ce qui marche dans ta niche, ce qui marche sur ton compte, et ton style. Tu vois les 3 raisons sous chaque création dans ton tableau de bord.
+
 ## 2026.12.11.2
 - **Tes chiffres LinkedIn** : l'Analyste lit aussi tes posts LinkedIn (impressions, tes meilleurs posts) et trouve TON meilleur moment pour publier. Le Publieur s'en sert tout seul. À voir dans Publier > Sur LinkedIn.
 - **Instagram + LinkedIn avec un seul « oui »** : ta vidéo part sur les deux, chacune avec son texte et sa meilleure heure. Un seul récapitulatif, un seul « oui ».
