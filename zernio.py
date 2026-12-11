@@ -144,6 +144,30 @@ def lire_posts(n=50):
     return {"profil": {"username": c["username"], "followers": abonnes}, "posts": posts}
 
 
+def lire_posts_linkedin(n=50):
+    """Les n derniers posts LinkedIn avec leurs chiffres. Profil perso : LinkedIn ne donne les chiffres
+    QUE des posts publiés par Zernio (donc par le kit). Page entreprise : tous les posts."""
+    c = compte_linkedin()
+    params = {"accountId": c["id"], "include": "post", "sort": "published-desc", "limit": 100,
+              "fromDate": (date.today() - timedelta(days=365)).isoformat(), "toDate": date.today().isoformat()}
+    lignes, curseur = [], None
+    while len(lignes) < n:
+        r = appel("GET", "/metrics/posts", dict(params, **({"cursor": curseur} if curseur else {})))
+        lignes += r.get("data", [])
+        curseur = (r.get("pagination") or {}).get("nextCursor")
+        if not curseur or not (r.get("pagination") or {}).get("hasMore"): break
+    posts = []
+    for l in lignes[:n]:
+        m, p = l.get("metrics") or {}, l.get("post") or {}
+        t = _ts(l.get("publishedAt"))
+        if not t: continue
+        posts.append({"id": l.get("platformPostId") or l.get("postId"), "texte": p.get("content") or "", "timestamp": t,
+                      "lien": l.get("platformPostUrl"), "impressions": m.get("impressions") if m.get("impressions") is not None else m.get("views"),
+                      "reach": m.get("reach"), "likes": m.get("likes"), "comments": m.get("comments"), "shares": m.get("shares"),
+                      "clicks": m.get("clicks"), "type": (p.get("mediaType") or "texte").lower()})
+    return {"compte": c["nom"], "posts": posts}
+
+
 TYPES_MEDIA = {".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v", ".pdf": "application/pdf",
                ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
 

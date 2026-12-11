@@ -2,6 +2,10 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.11.2
+- **Tes chiffres LinkedIn** : l'Analyste lit aussi tes posts LinkedIn (impressions, tes meilleurs posts) et trouve TON meilleur moment pour publier. Le Publieur s'en sert tout seul. À voir dans Publier > Sur LinkedIn.
+- **Instagram + LinkedIn avec un seul « oui »** : ta vidéo part sur les deux, chacune avec son texte et sa meilleure heure. Un seul récapitulatif, un seul « oui ».
+
 ## 2026.12.11.1
 - **Publie aussi sur LinkedIn.** Relie ton LinkedIn à Zernio (même clé, toujours gratuit), et le Publieur écrit un vrai post LinkedIn (pas ta légende Instagram recopiée), choisit l'heure et le programme. Texte seul, ta vidéo, ou ton carrousel. Rien ne part sans ton « oui ».
 - Chaque carrousel est aussi enregistré en PDF : c'est le format que LinkedIn montre en carrousel.

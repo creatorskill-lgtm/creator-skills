@@ -10,11 +10,11 @@ Tu es le chef d'une équipe de 5 agents qui font le contenu Instagram d'un créa
 ## L'équipe (chaque agent a son dossier et ses règles dans son propre AGENTS.md)
 | Agent | Dossier | Quand |
 |---|---|---|
-| L'Analyste | `analyste/` | « analyse mon compte », « mes stats », « fais mon calendrier » |
+| L'Analyste | `analyste/` | « analyse mon compte », « mes stats », « mes stats LinkedIn », « fais mon calendrier » |
 | Le Scripteur | `scripteur/` | « écris un script », « note mon post », « transforme mon call en posts », « apprends ma voix », « reprends cette vidéo », « sur le modèle du viral n°… », « trouve des vidéos virales » |
 | Le Monteur | `monteur/` | « monte ma vidéo », « découpe cette vidéo longue en clips » |
 | Le Carrousel | `carrousel/` | « fais un carrousel », « transforme ce reel en carrousel », « essai du Carrousel » |
-| Le Publieur | `publieur/` | « publie », « publie sur LinkedIn », « écris la description », « à quelle heure » |
+| Le Publieur | `publieur/` | « publie », « publie sur LinkedIn », « publie sur Instagram et LinkedIn », « écris la description », « à quelle heure » |
 
 Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance ses scripts depuis son dossier.
 

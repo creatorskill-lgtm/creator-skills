@@ -205,7 +205,19 @@ def publieur():
     d = ICI / "publieur"
     pubs = tableau_md(lire(d / "publications.md"))
     return {"legende": lire(d / "legende.txt"), "linkedin_texte": lire(d / "linkedin.txt"), "publications": pubs[::-1], "cle": cle_instagram(),
-            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin")}
+            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin"), "linkedin_chiffres": chiffres_linkedin()}
+
+
+def chiffres_linkedin():
+    """Le résumé de analyste/donnees-linkedin.json (écrit par l'Analyste), pour la page Publier."""
+    d = lire_json(ICI / "analyste" / "donnees-linkedin.json", None)
+    if not d: return None
+    jours = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+    c = d.get("conseil")
+    return {"nb_posts": d.get("nb_posts", 0), "mediane": d.get("impressions_mediane"), "lu_le": (d.get("lu_le") or "")[:16].replace("T", " "),
+            "moment": (f"{jours[c['jour']] if c.get('jour') is not None else 'mardi, mercredi ou jeudi'} vers {c['heure'].replace(':', 'h')}" if c else None),
+            "pourquoi": c.get("pourquoi") if c else None,
+            "meilleurs": [{"accroche": p.get("accroche", ""), "impressions": p.get("impressions"), "x": p.get("x"), "lien": p.get("lien")} for p in d.get("meilleurs", [])]}
 
 
 def verifier_linkedin():
