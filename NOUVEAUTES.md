@@ -2,6 +2,13 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.11.1
+- **Publie aussi sur LinkedIn.** Relie ton LinkedIn à Zernio (même clé, toujours gratuit), et le Publieur écrit un vrai post LinkedIn (pas ta légende Instagram recopiée), choisit l'heure et le programme. Texte seul, ta vidéo, ou ton carrousel. Rien ne part sans ton « oui ».
+- Chaque carrousel est aussi enregistré en PDF : c'est le format que LinkedIn montre en carrousel.
+- Nouveau menu « Mes calls » : colle la transcription d'un call client (ou dépose l'enregistrement). Ton équipe en sort les douleurs, les objections et les mots exacts de tes clients, et 6 idées de posts.
+- La Bibliothèque montre la miniature de chaque vidéo virale.
+- Dans « Ma semaine », les cartes montrent juste l'accroche du post, plus lisible.
+
 ## 2026.12.10.8
 - Le chat avec ton équipe revient en haut de l'écran. Clique dans la barre : la conversation s'ouvre en grand. Clique à côté ou sur « Réduire » pour la refermer.
 

@@ -17,6 +17,7 @@ PAGE = ICI / "tableau" / "index.html"
 PORT = int(os.environ.get("CREATOR_SKILLS_PORT", "8765"))
 MEDIAS = {".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov", ".m4v", ".ttf"}
 VIDEOS = {".mp4", ".mov", ".m4v"}
+SONS_CALL = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac", ".webm", ".mp4", ".mov", ".m4v"}   # un call enregistré (Zoom, Meet, téléphone)
 
 
 def lire(p, defaut=""):
@@ -144,6 +145,31 @@ def a_noter(texte):
     return rel(f)
 
 
+CALLS = ICI / "scripteur" / "calls"
+
+
+def calls():
+    """Tes calls en posts : ce que l'équipe a tiré de chaque call (scripteur/calls/*.json), le plus récent d'abord."""
+    out = []
+    for f in sorted(CALLS.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True)[:30] if CALLS.exists() else []:
+        c = lire_json(f, None)
+        if isinstance(c, dict) and isinstance(c.get("posts"), list): c["id"] = f.stem; out.append(c)
+    faits = {f.stem for f in CALLS.glob("*.json")} if CALLS.exists() else set()
+    attente = [f.name for f in CALLS.glob("*") if f.suffix.lower() in SONS_CALL | {".txt"} and f.stem not in faits
+               and not (f.suffix == ".txt" and any(f.with_suffix(e).exists() for e in SONS_CALL))] if CALLS.exists() else []
+    return {"liste": out, "en_attente": len(attente)}
+
+
+def call_colle(texte):
+    """La transcription collée dans « Mes calls » : écrite dans un fichier, l'équipe reçoit juste son chemin."""
+    texte = str(texte or "").replace("\r\n", "\n").strip()
+    if len(texte.split()) < 80: raise ValueError("Colle la transcription entière de ton call (au moins quelques minutes de conversation).")
+    CALLS.mkdir(parents=True, exist_ok=True)
+    f = CALLS / f"call-{time.strftime('%Y-%m-%d-%H%M%S')}.txt"
+    f.write_text(texte[:400000], encoding="utf-8")
+    return rel(f)
+
+
 def monteur():
     d = ICI / "monteur" / "clips"
     clips = []
@@ -178,7 +204,20 @@ def carrousel():
 def publieur():
     d = ICI / "publieur"
     pubs = tableau_md(lire(d / "publications.md"))
-    return {"legende": lire(d / "legende.txt"), "publications": pubs[::-1], "cle": cle_instagram()}
+    return {"legende": lire(d / "legende.txt"), "linkedin_texte": lire(d / "linkedin.txt"), "publications": pubs[::-1], "cle": cle_instagram(),
+            "linkedin": (lire_json(ICI / "analyste" / "instagram.json", {}) or {}).get("linkedin")}
+
+
+def verifier_linkedin():
+    """Le LinkedIn relié à Zernio (même clé qu'Instagram) : son nom est gardé dans analyste/instagram.json, jamais la clé."""
+    sys.path.insert(0, str(ICI))
+    import zernio
+    if not zernio.cle(): raise ValueError("Branche d'abord Zernio (menu « Instagram ») : la même clé sert pour LinkedIn.")
+    try: c = zernio.compte_linkedin()
+    except RuntimeError as e: raise ValueError(str(e)[0].upper() + str(e)[1:] + ".")
+    f = ICI / "analyste" / "instagram.json"; info = lire_json(f, {}) or {}
+    info["linkedin"] = c["nom"]; f.write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
+    return c["nom"]
 
 
 # ------------------------------------------------------------------ toi : le questionnaire de bienvenue et la mise en route
@@ -264,14 +303,19 @@ def brancher_zernio(cle):
     sys.path.insert(0, str(ICI))
     import zernio
     try: compte = zernio.compte_instagram(cle)
-    except RuntimeError as e: raise ValueError(str(e)[0].upper() + str(e)[1:] + ".")
+    except RuntimeError as e:
+        try: compte = {"username": None, "linkedin": zernio.compte_linkedin(cle)["nom"]}   # un entrepreneur peut n'avoir que LinkedIn
+        except RuntimeError: raise ValueError(str(e)[0].upper() + str(e)[1:] + ".")
+    if "linkedin" not in compte:
+        try: compte["linkedin"] = zernio.compte_linkedin(cle)["nom"]
+        except RuntimeError: compte["linkedin"] = None
     f = ICI / "analyste" / ".env"
     lignes = [l for l in lire(f).splitlines() if not l.strip().startswith("ZERNIO_API_KEY=")]
     f.write_text("\n".join(lignes + [f"ZERNIO_API_KEY={cle}"]) + "\n", encoding="utf-8")
     try: os.chmod(f, 0o600)
     except OSError: pass
-    (ICI / "analyste" / "instagram.json").write_text(json.dumps({"compte": compte["username"], "via": "zernio"}, ensure_ascii=False), encoding="utf-8")
-    return compte["username"]
+    (ICI / "analyste" / "instagram.json").write_text(json.dumps({"compte": compte["username"], "via": "zernio", "linkedin": compte["linkedin"]}, ensure_ascii=False), encoding="utf-8")
+    return compte["username"] or compte["linkedin"]
 
 
 def instagram():
@@ -279,7 +323,7 @@ def instagram():
     info = lire_json(ICI / "analyste" / "instagram.json", {}) or {}
     env = lire(ICI / "analyste" / ".env")
     via = "zernio" if "ZERNIO_API_KEY=sk_" in env else "meta" if cle_instagram() else None
-    return {"via": via, "compte": info.get("compte") if via == "zernio" else None}
+    return {"via": via, "compte": info.get("compte") if via == "zernio" else None, "linkedin": info.get("linkedin") if via == "zernio" else None}
 
 
 FORMATS_VIRAUX = [("Contre-pied", r"contradiction|coup de gueule|mensonge|idée reçue|aveu|mythe"),
@@ -304,8 +348,17 @@ def bibliotheque():
                     "accroche": re.sub(r"^[«\"\s]+|[»\"\s]+$", "", champ(r"Accroche[^:]*")), "ajoute": champ("Ajouté le"),
                     "format": next((n for n, r in FORMATS_VIRAUX if re.search(r, type_, re.I)), "Autres"),
                     "structure": [re.sub(r"^\d+\.\s*", "", l.strip()) for l in section_md(t, "Structure").splitlines() if re.match(r"\s*\d+\.", l)],
-                    "reprendre": (puces(section_md(t, "À reprendre")) or [""])[0]})
+                    "reprendre": (puces(section_md(t, "À reprendre")) or [""])[0], "miniature": miniature(f"c{f.stem[:2]}")})
     return out
+
+
+MINIATURES = ICI / "scripteur" / "bibliotheque-viraux" / "miniatures"
+MINIATURES_EN_LIGNE = "https://raw.githubusercontent.com/creatorskill-lgtm/creator-skills/main/scripteur/bibliotheque-viraux/miniatures/"
+
+
+def miniature(nom):
+    """L'image d'un viral (miniatures/<nom>.jpg), ou None : la carte garde alors sa case « Voir la vidéo »."""
+    return f"/f/{rel(MINIATURES / (nom + '.jpg'))}" if (MINIATURES / f"{nom}.jpg").is_file() else None
 
 
 SEMAINE = ICI / "scripteur" / "bibliotheque-viraux" / "semaine.json"
@@ -324,6 +377,12 @@ def rafraichir_semaine():
             if not isinstance(neuf.get("viraux"), list) or not neuf["viraux"]: return
             if neuf.get("semaine", "") >= (lire_json(SEMAINE, {}) or {}).get("semaine", ""):
                 SEMAINE.write_text(json.dumps(neuf, ensure_ascii=False, indent=1), encoding="utf-8")
+                MINIATURES.mkdir(exist_ok=True)
+                for v in neuf["viraux"]:                       # les images des nouveaux viraux, une seule fois chacune
+                    code = re.sub(r"[^\w-]", "", str(v.get("code", "")))
+                    if code and not (MINIATURES / f"{code}.jpg").exists():
+                        try: (MINIATURES / f"{code}.jpg").write_bytes(urlopen(MINIATURES_EN_LIGNE + code + ".jpg", timeout=15).read())
+                        except Exception: pass
         except Exception: pass  # pas d'internet : on garde la sélection qu'on a
     threading.Thread(target=tache, daemon=True).start()
 
@@ -331,7 +390,9 @@ def rafraichir_semaine():
 def semaine():
     rafraichir_semaine()
     d = lire_json(SEMAINE, None)
-    return d if isinstance(d, dict) and isinstance(d.get("viraux"), list) else {"semaine": "", "viraux": []}
+    if not (isinstance(d, dict) and isinstance(d.get("viraux"), list)): return {"semaine": "", "viraux": []}
+    for v in d["viraux"]: v["miniature"] = miniature(re.sub(r"[^\w-]", "", str(v.get("code", ""))))
+    return d
 
 
 def ma_semaine():
@@ -399,13 +460,13 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "calls": calls(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "version": version()}
 
 
 def version():
     """Change dès qu'un agent écrit un résultat : la page se met à jour toute seule."""
     v = 0.0
-    for sous in ["profil.json", "strategie.json", "scripteur/notes", "ma-da.md", "carrousel/inspirations", "monteur/inspirations", "analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
+    for sous in ["profil.json", "strategie.json", "scripteur/notes", "scripteur/calls", "ma-da.md", "carrousel/inspirations", "monteur/inspirations", "analyste", "scripteur/scripts", "scripteur/voix.md", "monteur/clips", "carrousel/carrousels", "publieur"]:
         p = ICI / sous
         if not p.exists(): continue
         fichiers = [p] if p.is_file() else [p] + [x for x in p.rglob("*") if "calques" not in x.parts and "__pycache__" not in x.parts]
@@ -757,12 +818,19 @@ class Page(BaseHTTPRequestHandler):
         if not self.hote_ok() or urlparse(origine).hostname not in ("localhost", "127.0.0.1"):
             return self.envoyer(403, {"erreur": "interdit"})
         if route == "/api/video": return self.recevoir_video()
+        if route == "/api/call/fichier": return self.recevoir_video(CALLS, SONS_CALL, "Formats acceptés : mp3, m4a, wav, mp4, mov (l'enregistrement de ton call).")
         if "json" not in (self.headers.get("Content-Type") or ""): return self.envoyer(403, {"erreur": "interdit"})
-        try: corps = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 20000)) or b"{}")
+        try: corps = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 2_000_000 if route == "/api/call" else 20000)) or b"{}")
         except Exception as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/legende":
             (ICI / "publieur" / "legende.txt").write_text(str(corps.get("texte", "")).replace("\r\n", "\n"), encoding="utf-8")
             return self.envoyer(200, {"ok": True})
+        if route == "/api/linkedin/texte":
+            (ICI / "publieur" / "linkedin.txt").write_text(str(corps.get("texte", "")).replace("\r\n", "\n"), encoding="utf-8")
+            return self.envoyer(200, {"ok": True})
+        if route == "/api/linkedin/verifier":
+            try: return self.envoyer(200, {"ok": True, "compte": verifier_linkedin()})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/profil":
             try: return self.envoyer(200, {"ok": True, "profil": ecrire_profil(corps)})
             except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
@@ -772,6 +840,9 @@ class Page(BaseHTTPRequestHandler):
         if route == "/api/chiffres":
             if not cle_instagram(): return self.envoyer(400, {"erreur": "Connecte d'abord ton Instagram (menu « Instagram »)."})
             CHIFFRES.lancer(); return self.envoyer(200, {"ok": True})
+        if route == "/api/call":
+            try: return self.envoyer(200, {"ok": True, "fichier": call_colle(corps.get("texte"))})
+            except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
         if route == "/api/noter":
             try: return self.envoyer(200, {"ok": True, "fichier": a_noter(corps.get("texte"))})
             except ValueError as e: return self.envoyer(400, {"erreur": str(e)})
@@ -789,14 +860,14 @@ class Page(BaseHTTPRequestHandler):
             EQUIPE.reset(); return self.envoyer(200, {"ok": True})
         self.envoyer(404, {"erreur": "introuvable"})
 
-    def recevoir_video(self):
-        """La vidéo déposée dans la page part dans monteur/videos/ (Codex ne voit pas ton navigateur)."""
+    def recevoir_video(self, dossier=ICI / "monteur" / "videos", formats=VIDEOS, refus="Formats acceptés : mp4, mov, m4v."):
+        """La vidéo déposée dans la page part dans monteur/videos/ (Codex ne voit pas ton navigateur). Sert aussi aux calls."""
         if self.headers.get("X-Creator-Skills") != "1": return self.envoyer(403, {"erreur": "interdit"})
         nom = Path(unquote(self.headers.get("X-Nom", "video.mp4"))).name
         base, ext = os.path.splitext(nom)
-        if ext.lower() not in VIDEOS: return self.envoyer(400, {"erreur": "Formats acceptés : mp4, mov, m4v."})
+        if ext.lower() not in formats: return self.envoyer(400, {"erreur": refus})
         base = re.sub(r"[^\w-]+", "-", base).strip("-")[:60] or "video"
-        dossier = ICI / "monteur" / "videos"; dossier.mkdir(parents=True, exist_ok=True)
+        dossier.mkdir(parents=True, exist_ok=True)
         cible, k = dossier / f"{base}{ext.lower()}", 2
         while cible.exists(): cible = dossier / f"{base}-{k}{ext.lower()}"; k += 1
         reste = int(self.headers.get("Content-Length", 0))

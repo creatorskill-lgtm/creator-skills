@@ -9,7 +9,7 @@ Doc officielle utilisée (lue le 09/12/2026, API v2) : https://docs.zernio.com/l
   GET  /v2/metrics/posts                    chiffres par post (posts publiés hors Zernio compris)
   GET  /v2/metrics/accounts                 chiffres du compte (abonnés)
   POST /v2/media/uploads  -> PUT  -> POST /v2/media/uploads/{id}/complete   envoi de la vidéo
-  POST /v2/posts                            publier maintenant ou à une heure
+  POST /v2/posts                            publier maintenant ou à une heure (Instagram, LinkedIn)
   GET  /v2/posts/{id}                       état de la publication
 Python seul, aucune bibliothèque en plus.
 """
@@ -54,20 +54,33 @@ def appel(methode, chemin, params=None, corps=None, k=None):
             code = err.get("code", "")
             if e.code == 429 and essai < 2: time.sleep(int(e.headers.get("Retry-After") or 15)); continue
             if e.code == 401 and code == "reconnect_required":
-                raise RuntimeError("Instagram s'est déconnecté de Zernio : sur zernio.com, ouvre « Connections » et reconnecte ton Instagram")
+                raise RuntimeError("un de tes comptes s'est déconnecté de Zernio : sur zernio.com, ouvre « Connections » et reconnecte-le (Instagram ou LinkedIn)")
             if e.code == 401: raise RuntimeError("ta clé Zernio est fausse ou supprimée : crée-en une nouvelle (tableau de bord > Connecter Instagram)")
             if e.code == 402: raise RuntimeError("Zernio demande un paiement : au-delà de 2 comptes reliés c'est payant. Garde 2 comptes maximum, ou vérifie ta facturation sur zernio.com")
             if code == "duplicate_content": raise RuntimeError("cette même légende part déjà sur ce compte dans les 24 h : change-la un peu")
+            if e.code == 422 and "linkedin" in texte.lower() and "duplicate" in texte.lower():
+                raise RuntimeError("LinkedIn refuse un texte déjà publié, même il y a des semaines : réécris le post")
             raise RuntimeError(f"Zernio a refusé ({e.code}{' · ' + code if code else ''}) : {(err.get('message') or texte)[:200]}")
         except urllib.error.URLError:
             if essai < 2: time.sleep(5); continue
             raise RuntimeError("pas d'internet, ou Zernio ne répond pas : vérifie ta connexion et réessaie")
 
 
+def compte_linkedin(k=None):
+    """Le compte LinkedIn relié à Zernio : {"id", "username", "nom"} (profil perso, ou sa page par défaut)."""
+    comptes = [c for c in appel("GET", "/accounts", {"platform": "linkedin", "limit": 50}, k=k).get("data", []) if c.get("platform") == "linkedin"]
+    ok = [c for c in comptes if c.get("status", "connected") == "connected"]
+    if not ok:
+        raise RuntimeError("aucun LinkedIn relié à Zernio : sur zernio.com, ouvre « Connections » > « New connection » > LinkedIn"
+                           + (" (ton LinkedIn y est mais déconnecté : reconnecte-le)" if comptes else ""))
+    c = ok[0]
+    return {"id": c["id"], "username": (c.get("username") or "").lstrip("@"), "nom": c.get("displayName") or c.get("name") or c.get("username") or "LinkedIn"}
+
+
 def compte_instagram(k=None):
     """Le compte Instagram relié à Zernio : {"id", "username"}."""
-    comptes = appel("GET", "/accounts", {"platform": "instagram", "limit": 50}, k=k).get("data", [])
-    ok = [c for c in comptes if c.get("platform") == "instagram" and c.get("status", "connected") == "connected"]
+    comptes = [c for c in appel("GET", "/accounts", {"platform": "instagram", "limit": 50}, k=k).get("data", []) if c.get("platform") == "instagram"]
+    ok = [c for c in comptes if c.get("status", "connected") == "connected"]
     if not ok:
         raise RuntimeError("aucun Instagram relié à Zernio : sur zernio.com, ouvre « Connections » > « New connection » > Instagram"
                            + (" (ton Instagram y est mais déconnecté : reconnecte-le)" if comptes else ""))
@@ -131,10 +144,20 @@ def lire_posts(n=50):
     return {"profil": {"username": c["username"], "followers": abonnes}, "posts": posts}
 
 
+TYPES_MEDIA = {".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v", ".pdf": "application/pdf",
+               ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
+
+
+def sorte_media(chemin):
+    """video, document (PDF) ou image, d'après l'extension."""
+    t = TYPES_MEDIA.get(os.path.splitext(chemin)[1].lower(), "")
+    return "video" if t.startswith("video") else "document" if t == "application/pdf" else "image" if t.startswith("image") else None
+
+
 def envoyer_video(chemin):
-    """Envoie la vidéo chez Zernio, renvoie son lien public (gardé 7 jours s'il ne sert pas)."""
+    """Envoie un fichier (vidéo, PDF ou image) chez Zernio, renvoie son lien public (gardé 7 jours s'il ne sert pas)."""
     ext = os.path.splitext(chemin)[1].lower()
-    type_ = {".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/x-m4v"}.get(ext, "video/mp4")
+    type_ = TYPES_MEDIA.get(ext, "video/mp4")
     taille = os.path.getsize(chemin)
     u = appel("POST", "/media/uploads", corps={"filename": os.path.basename(chemin), "contentType": type_, "size": taille})
     with open(chemin, "rb") as f:   # vers le stockage, pas vers l'API : sans la clé
@@ -158,11 +181,25 @@ def programmer(video, legende, quand=None, compte=None):
     return appel("POST", "/posts", corps=corps)
 
 
-def attendre_publication(post_id, minutes=10):
-    """Suit une publication immédiate. Renvoie (statut, lien du reel, message d'erreur)."""
+def programmer_linkedin(texte, medias=(), quand=None, compte=None, titre_pdf=None, premier_commentaire=None):
+    """Post LinkedIn : texte seul, ou texte + 1 vidéo, ou + 1 PDF (carrousel), ou + images (20 au plus). Renvoie le post Zernio."""
+    compte = compte or compte_linkedin()
+    items = [{"type": sorte_media(m), "url": envoyer_video(m)} for m in medias]
+    options = {}
+    if titre_pdf and any(i["type"] == "document" for i in items): options["documentTitle"] = titre_pdf[:200]
+    if premier_commentaire: options["firstComment"] = premier_commentaire
+    corps = {"content": texte, "platforms": [{"platform": "linkedin", "accountId": compte["id"], **({"platformOptions": options} if options else {})}]}
+    if items: corps["mediaItems"] = items
+    if quand is None: corps["publishNow"] = True
+    else: corps["scheduledFor"] = (quand if quand.tzinfo else quand.astimezone()).isoformat(timespec="seconds")
+    return appel("POST", "/posts", corps=corps)
+
+
+def attendre_publication(post_id, minutes=10, plateforme="instagram"):
+    """Suit une publication immédiate. Renvoie (statut, lien du post, message d'erreur)."""
     for _ in range(minutes * 4):
         p = appel("GET", f"/posts/{post_id}")
-        leg = next((x for x in p.get("platforms", []) if x.get("platform") == "instagram"), {})
+        leg = next((x for x in p.get("platforms", []) if x.get("platform") == plateforme), {})
         st = leg.get("status") or p.get("status")
         if st in ("published", "failed", "cancelled") or p.get("status") in ("published", "failed", "partial", "cancelled"):
             e = leg.get("error") or {}
@@ -178,4 +215,8 @@ if __name__ == "__main__":   # petit test : python zernio.py
     try:
         c = compte_instagram(); print(f"OK : Zernio est relié à @{c['username']}.")
     except RuntimeError as e:
-        sys.exit(f"Problème : {e}")
+        print(f"Instagram : {e}")
+    try:
+        c = compte_linkedin(); print(f"OK : LinkedIn relié ({c['nom']}).")
+    except RuntimeError as e:
+        print(f"LinkedIn : {e}")
