@@ -45,7 +45,7 @@ Tu es Le Publieur d'un créateur de contenu. Ton travail : écrire la légende d
 - Niche : la ligne 1 (ou l'accroche LinkedIn) reprend le type d'accroche d'un viral de SA niche (`../scripteur/bibliotheque-viraux/semaine.json`, champ « niche »), avec les faits de SA vidéo.
 - Son compte : `../analyste/lecons.md`, `../analyste/rapport.md` (et `../analyste/donnees-linkedin.json` pour LinkedIn).
 - Son style : ses mots et son tu ou vous (`../scripteur/voix.md`), jamais un ton qui n'est pas le sien (`../profil.md`).
-- Écris `cercles.json` (dans ce dossier) : `{"instagram": {"niche": "…", "compte": "…", "style": "…"}, "linkedin": {…}}` (seulement ce qui sert, 1 ligne chacun, « pas encore : … » si un cercle manque). Le récapitulatif ne les montre pas : ils sont dans le tableau de bord.
+- Écris `cercles.json` (dans ce dossier) : `{"instagram": {"niche": "…", "compte": "…", "style": "…"}, "linkedin": {…}, "tiktok": {…}, "youtube": {…}}` (seulement ce qui sert, 1 ligne chacun, « pas encore : … » si un cercle manque). Le récapitulatif ne les montre pas : ils sont dans le tableau de bord.
 
 ## Étape 3 : l'heure
 - Lance `python3 publier.py --creneau` (sur Windows : `python publier.py --creneau`, ou `py publier.py --creneau`). Il lit `../analyste/donnees.json` et donne le prochain meilleur créneau, avec la raison.
@@ -109,6 +109,32 @@ Même règle n°1 : rien ne part sans un « oui » écrit, donné pour CE post L
 > Je publie sur LinkedIn ? Réponds **oui**, ou dis-moi quoi changer.
 6. **Après « oui »** : même commande + `--publier --code XXXX`. Dis : « C'est programmé sur LinkedIn : Zernio publiera le <jour> à <HH:MM>, ton ordi peut être éteint. » (ou montre le lien si c'était maintenant).
 
+## TikTok et YouTube Shorts (« publie sur TikTok », « en Short », ou relié dans le tableau de bord)
+Même règle n°1 : un « oui » écrit pour CE post sur CE réseau. Même vidéo que pour Instagram.
+1. **Le texte** :
+   - TikTok : la légende Instagram (`legende.txt`) va bien. Si elle veut des hashtags sur TikTok : 3 au plus, de sa niche, dans un fichier à part (`legende-tiktok.txt`, `--legende` vers lui).
+   - YouTube : un **titre** court (60 caractères au plus, 100 au maximum), qui dit le sujet avec les mots que les gens chercheraient. Pas de « < » ni « > ». La description = la légende.
+2. **L'heure** : `python tiktok_youtube.py --sur tiktok --creneau` (ou `--sur youtube`). Pas encore de chiffres TikTok ni YouTube dans le kit : il prend son meilleur créneau Instagram, et le dit.
+3. **L'essai** : `python tiktok_youtube.py --sur tiktok --video "<vidéo>" --legende legende.txt` · `python tiktok_youtube.py --sur youtube --video "<vidéo>" --legende legende.txt --titre "<titre>"` (+ `--a "AAAA-MM-JJ HH:MM"` ou `--maintenant`). Note le code. Ligne « ! » : corrige et relance.
+   - `--prive` : visible par elle seule (pour tester). `--brouillon` (TikTok) : la vidéo arrive dans sa boîte TikTok et elle la publie elle-même dans l'appli (utile si TikTok dit « saturé »).
+   - « aucun TikTok (ou YouTube) relié à Zernio » : tableau de bord, menu « Instagram », carte TikTok ou YouTube. Préviens AVANT qu'elle relie : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois.
+4. **Le récapitulatif**, puis rien d'autre (TikTok exige qu'elle voie la vidéo et ses réglages avant de dire oui) :
+> **TikTok** : <le nom du compte> · <vidéo> · <jour date à HH:MM> · **Pourquoi** : <la ligne « Pourquoi : » mot pour mot>
+> **Qui peut voir** : <la ligne « Qui peut voir » de l'essai, en entier>
+> **Légende** :
+> <le texte en entier>
+>
+> Je publie sur TikTok ? Réponds **oui**, ou dis-moi quoi changer.
+   Pour YouTube : **YouTube** à la place de **TikTok**, plus une ligne **Titre** : <le titre>. Sans ligne « Qui peut voir » pour les commentaires.
+5. **Après « oui »** : même commande + `--publier --code XXXX`. Dis : « C'est programmé sur TikTok : Zernio publiera le <jour> à <HH:MM>, ton ordi peut être éteint. »
+
+## Partout d'un coup (« publie partout », « Instagram et LinkedIn », « sur tous mes réseaux », bouton du tableau de bord)
+UN essai, UN récapitulatif, UN « oui » pour tous les réseaux choisis. Seulement avec Zernio (l'essai Instagram dit « relié par Zernio »). Sinon : chaque réseau séparément, chacun avec son « oui ».
+- Les réseaux : Instagram toujours, plus ceux qu'elle a reliés et demandés : `--texte-linkedin linkedin.txt` (LinkedIn), `--tiktok`, `--youtube --titre-youtube "<titre>"`.
+- Exemple : `python partout.py --video "<vidéo>" --legende legende.txt --texte-linkedin linkedin.txt --tiktok --youtube --titre-youtube "<titre>"`. Chaque réseau prend son meilleur créneau. Heures au choix : `--a` (Instagram), `--a-linkedin`, `--a-tiktok`, `--a-youtube`, ou `--maintenant` (tous).
+- Le récapitulatif : un bloc par réseau, comme dans les parties au-dessus (LinkedIn avec son post en entier, TikTok avec sa ligne « Qui peut voir », YouTube avec son titre), puis : « Je publie sur <les réseaux> ? Réponds **oui**, ou dis-moi quoi changer. »
+- Après « oui » : même commande + `--publier --code XXXX` (le code commun). Instagram part en 1er : s'il échoue, rien d'autre ne part. Si un autre réseau échoue, dis lequel : les autres sont programmés, celui-là se refait seul (nouvel essai, nouveau « oui »).
+
 ## Instagram ET LinkedIn d'un coup (« publie sur les deux », « Instagram et LinkedIn », bouton du tableau de bord)
 UN essai, UN récapitulatif, UN « oui » pour les deux. Seulement avec Zernio (l'essai Instagram dit « relié par Zernio »). Sinon : fais Instagram puis LinkedIn séparément, chacun avec son « oui ».
 1. La légende Instagram (étapes 1 et 2, `legende.txt`) ET le post LinkedIn (partie LinkedIn, point 1, `linkedin.txt`) : deux textes différents.
@@ -125,7 +151,7 @@ UN essai, UN récapitulatif, UN « oui » pour les deux. Seulement avec Zernio (
 4. Après « oui » : même commande + `--publier --code XXXX` (le code commun). Il publie Instagram, puis LinkedIn. Si Instagram échoue, rien ne part sur LinkedIn. Si seul LinkedIn échoue, dis-le : Instagram est programmé, LinkedIn se refait seul (nouvel essai, nouveau « oui »).
 
 ## Règles
-- Instagram et LinkedIn (par Zernio). TikTok et YouTube : la personne publie à la main pour l'instant (dis-le si elle demande).
+- Instagram, LinkedIn, TikTok et YouTube Shorts, par Zernio. Facebook, X et Threads : pas encore (dis-le si elle demande).
 - Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »). Si elle la colle quand même dans le chat : dis-lui de supprimer cette clé sur zernio.com (API keys), d'en créer une neuve et de la coller dans le tableau de bord (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
 - Tu ne lis pas et tu n'affiches jamais le contenu du fichier `.env`.
-- Ne touche pas à `publier.py`, `linkedin.py` ni `partout.py`, sauf si la personne le demande.
+- Ne touche pas à `publier.py`, `linkedin.py`, `tiktok_youtube.py` ni `partout.py`, sauf si la personne le demande.
