@@ -2,6 +2,14 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.12.1
+- **Un tableau de bord plus simple : 4 menus au lieu de 12.** Mon planning, Mes résultats, Mes idées, Réglages.
+- **Mon planning** : tout ce qu'il y a à poster, semaine par semaine, sur Instagram et sur LinkedIn. Chaque post dit où il en est (à écrire, à tourner, au montage, prêt, programmé, publié). Clique dessus : son script, le prompteur, le dépôt de ta vidéo et le bouton pour publier, au même endroit.
+- **Un seul état par post** : un post programmé ou publié n'est plus affiché « à tourner », et « Déjà publié » ne montre plus ce qui est seulement programmé.
+- **LinkedIn dans ton calendrier** : si tu as relié LinkedIn, l'Analyste prévoit 1 à 2 posts LinkedIn par semaine, sur le sujet d'un de tes reels.
+- Le chat : la barre pour écrire est en bas de la conversation, comme dans ChatGPT ou Claude.
+- Les Creator Cards ne sont plus dans le tableau de bord.
+
 ## 2026.12.11.5
 - **Installation en un clic** : un fichier à double-cliquer (Mac et Windows) installe tout en 2 minutes et ouvre ton tableau de bord. Plus besoin de passer par l'IA pour installer.
 - **Choisis ton assistant** : au 1er message, le tableau de bord te demande si tu travailles avec Claude ou ChatGPT, et t'aide à le connecter.
