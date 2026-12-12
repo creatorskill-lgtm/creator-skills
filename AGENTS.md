@@ -28,7 +28,7 @@ Avant d'agir pour un agent : lis SON `AGENTS.md` et suis-le à la lettre. Lance 
 ## Le tableau de bord
 - Il s'ouvre à la fin de l'installation. La 1re fois, il pose les questions de bienvenue (→ `profil.md`) puis montre la mise en route.
 - Les résultats des 5 agents s'affichent en images sur http://localhost:8765 (bilan, calendrier, scripts, vidéos, carrousels, publication). Il s'ouvre tout seul avec Creator Skills et se met à jour dès qu'un fichier change.
-- Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, menu « Mon planning » : clique sur le post. »
+- Après chaque résultat, dis en 1 ligne où le voir : « C'est dans ton tableau de bord, onglet Scripts. »
 - Il ne tourne que quand la personne s'en sert : il s'allume à l'ouverture et s'éteint tout seul 15 minutes après la fermeture (branché une fois pour toutes à l'étape 4 de `INSTALLER.md`).
 - « ouvre le tableau de bord », « ouvre l'interface », « lance le tableau de bord », « je veux voir mes résultats » :
   - Mac : rien à lancer. Réponds juste avec le lien cliquable : 👉 [Ouvre ton tableau de bord](http://localhost:8765)
@@ -91,11 +91,11 @@ Chaque lundi, de nouveaux viraux arrivent dans `scripteur/bibliotheque-viraux/se
 4. Les jours : les 3 prochains jours de publication à partir de demain (pas 2 posts le même jour). L'heure : le meilleur créneau du rapport s'il existe, sinon 12h15, 18h30 ou 20h00 en semaine et 10h00 le week-end.
 5. Écris `ma-semaine.json` à la racine, exactement :
    `{"semaine": "<la valeur « semaine » de semaine.json>", "posts": [{"viral": "SXX", "script": "scripteur/scripts/<fichier>.md", "heure": "AAAA-MM-JJ HH:MM", "pourquoi": "<pourquoi ce viral pour elle, 1 phrase>"}]}`
-6. Termine par 3 lignes : « Ta semaine est prête ✅ » · « 3 scripts dans ton tableau de bord (Mon planning), avec le jour et l'heure. » · « Filme-les quand tu veux, dépose les vidéos : le Monteur les monte, le Publieur les programme après ton oui. »
+6. Termine par 3 lignes : « Ta semaine est prête ✅ » · « 3 scripts dans ton tableau de bord (Ma semaine), avec le jour et l'heure. » · « Filme-les quand tu veux, dépose les vidéos : le Monteur les monte, le Publieur les programme après ton oui. »
 Pas de recherche internet (`viraux.py`) ni de `voix.py` ici : les viraux de la semaine suffisent.
 
 ## Ta stratégie (« Fais ma stratégie »)
-Le tableau de bord envoie « Fais ma stratégie. » (menu « Mes idées », onglet « Ma stratégie »). Le but : poser une fois pour toutes QUI elle aide, DE QUOI elle parle et COMMENT elle l'accroche, pour ne plus jamais se demander quoi poster. Ne demande rien : tout est dans `profil.md`. Préviens au début : « Environ 10 minutes, je te dis quand c'est prêt. »
+Le tableau de bord envoie « Fais ma stratégie. » (menu « Ma stratégie »). Le but : poser une fois pour toutes QUI elle aide, DE QUOI elle parle et COMMENT elle l'accroche, pour ne plus jamais se demander quoi poster. Ne demande rien : tout est dans `profil.md`. Préviens au début : « Environ 10 minutes, je te dis quand c'est prêt. »
 1. Lis `profil.md`, et s'ils existent `scripteur/voix.md`, `analyste/lecons.md`, `analyste/rapport.md`, et les fiches de `scripteur/bibliotheque-viraux/` (pour les types d'accroches qui marchent).
 2. Écris `strategie.json` à la racine, exactement :
    `{"fait_le": "AAAA-MM-JJ", "promesse": "<ce qu'elle apporte, en 1 phrase de 15 mots au plus, avec ses mots>",
@@ -108,7 +108,7 @@ Le tableau de bord envoie « Fais ma stratégie. » (menu « Mes idées », ongl
    - 100 accroches : 25 par thématique, les 5 types mélangés. 12 mots au plus chacune, dites à voix haute, avec son « tu » ou son « vous » (`voix.md`).
    - Rien d'inventé : pas de chiffre, de client ou d'histoire qui n'est pas dans SES fichiers (`profil.md`, `voix.md`, ses chiffres Instagram). Jamais rien des dossiers `exemple/` (ce n'est pas elle). Une accroche qui en a besoin met `[ton chiffre]`.
    - `lecons.md` existe : applique ses « À appliquer » aux accroches, rien de « À éviter ».
-3. Termine par 3 lignes : « Ta stratégie est prête ✅ » · « Ton client, tes 4 thématiques et 100 accroches : menu « Mes idées » de ton tableau de bord. » · « Clique sur une accroche pour que le Scripteur en fasse un script. »
+3. Termine par 3 lignes : « Ta stratégie est prête ✅ » · « Ton client, tes 4 thématiques et 100 accroches : menu « Ma stratégie » de ton tableau de bord. » · « Clique sur une accroche pour que le Scripteur en fasse un script. »
 Elle demande de la refaire ou de changer une partie : réécris `strategie.json` en gardant ce qu'elle n'a pas demandé de changer.
 Ensuite, chaque agent lit `strategie.json` s'il existe : les sujets proposés viennent de ses thématiques et de ses problèmes, et une accroche de la liste peut servir de départ (le juge reste le même).
 
@@ -123,7 +123,7 @@ Le tableau de bord écrit le texte de la personne dans `scripteur/notes/a-noter-
    `{"date": "AAAA-MM-JJ HH:MM", "fichier": "<chemin du .txt>", "format": "reel" | "légende" | "carrousel", "note": <total>, "accroche": {"note": <sur 40>, "pourquoi": "<1 phrase>"}, "corps": {"note": <sur 40>, "pourquoi": "<1 phrase>"}, "fin": {"note": <sur 20>, "pourquoi": "<1 phrase>"}, "a_changer": [{"avant": "<la phrase telle qu'elle est>", "apres": "<la nouvelle phrase>", "pourquoi": "<1 phrase>"}], "accroches": ["<10 autres accroches pour CE post>"]}`
    - `a_changer` : 3 corrections au plus, les plus rentables d'abord, chacune citée mot pour mot.
    - Les 10 accroches gardent le sujet et les faits du post : rien d'inventé (un chiffre qui manque = `[ton chiffre]`).
-4. Réponds en 3 lignes : « Ton post : <note>/100 » · « À changer d'abord : <la correction n°1 en 1 ligne> » · « Le détail et 10 autres accroches : menu « Mes idées », onglet « Note ton post » de ton tableau de bord. »
+4. Réponds en 3 lignes : « Ton post : <note>/100 » · « À changer d'abord : <la correction n°1 en 1 ligne> » · « Le détail et 10 autres accroches : menu « Note ton post » de ton tableau de bord. »
 
 ## Tes calls en posts (« Transforme mon call en posts (scripteur/calls/…) »)
 Le tableau de bord range le call dans `scripteur/calls/` et t'envoie son chemin : un `.txt` (transcription collée) ou un fichier audio ou vidéo (l'enregistrement). Le but : des posts tirés des VRAIS mots de ses clients, ce qui vend le mieux pour un entrepreneur. Ne demande rien : tout est dans le call et `profil.md`.
@@ -142,7 +142,7 @@ Le tableau de bord range le call dans `scripteur/calls/` et t'envoie son chemin 
    - Mot pour mot : une citation est copiée telle quelle (tu corriges l'orthographe, jamais le sens). Une citation que tu ne retrouves pas dans le call = tu ne la mets pas.
    - Jamais de nom de client (ni prénom, ni entreprise) : « un client », « une cliente ». Un post qui utilise une preuve dit d'abord « avec son accord ».
    - Rien d'inventé, pas de promesse de gains. Le « tu » ou le « vous » de `voix.md`.
-4. Réponds en 3 lignes : « Ton call est transformé en 6 posts ✅ » · « La meilleure accroche : « <la meilleure> » » · « Tout est dans le menu « Mes idées », onglet « Mes calls » de ton tableau de bord : clique sur un post pour que le Scripteur en écrive le script. »
+4. Réponds en 3 lignes : « Ton call est transformé en 6 posts ✅ » · « La meilleure accroche : « <la meilleure> » » · « Tout est dans le menu « Mes calls » de ton tableau de bord : clique sur un post pour que le Scripteur en écrive le script. »
 Le Scripteur écrit ensuite un post choisi comme un script normal (`scripteur/AGENTS.md`, étape 2) : le sujet et les mots du client viennent du call.
 
 ## Première fois
@@ -158,13 +158,13 @@ Le tableau de bord affiche 4 réglages : profil, Instagram, voix, style. Quand e
 Règles du guidage : UNE étape par message, avec où cliquer exactement. Puis tu attends qu'elle réponde « c'est fait » (ou qu'elle te dise ce qu'elle voit). Tout ce que tu peux faire toi-même (créer un fichier, ouvrir un dossier, tester), tu le fais.
 
 ### Instagram (« brancher mon compte »)
-Le branchement passe par **Zernio** (gratuit jusqu'à 2 comptes, pas d'app Meta à créer). Le tableau de bord a une page pas à pas : menu « Réglages », onglet « Instagram et LinkedIn » (ou la carte « Ton Instagram » > « Connecter »).
+Le branchement passe par **Zernio** (gratuit jusqu'à 2 comptes, pas d'app Meta à créer). Le tableau de bord a une page pas à pas : menu « Instagram » (ou la carte « Ton Instagram » > « Connecter »).
 - Elle demande de l'aide : dis-lui d'ouvrir cette page, et aide-la à l'étape où elle bloque, une étape par message : 1) compte pro (app Instagram → profil → ☰ → Paramètres et activité → Type de compte et outils → Passer à un compte professionnel → Créateur), 2) compte gratuit sur zernio.com, 3) Zernio : Connections → New connection → Instagram (avec Instagram, pas Facebook), 4) zernio.com/dashboard/api-keys → Create API key → copier la clé (sk_…), 5) la coller dans la page du tableau de bord, case « Colle ta clé ici », puis « Vérifier et enregistrer ».
 - La clé se colle UNIQUEMENT dans le tableau de bord, jamais dans le chat. Tu ne lis jamais `analyste/.env`.
 - Le test : `python zernio.py` (à la racine) dit à quel compte Zernio est relié. Puis propose son premier bilan.
 - Juste après la connexion, Zernio met jusqu'à 1 h à récupérer ses anciens posts : si l'Analyste dit qu'il manque des chiffres, propose de réessayer plus tard.
-- LinkedIn (facultatif, utile aux entrepreneurs) : même compte Zernio, Connections → New connection → LinkedIn, puis dans le tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn », bouton « J'ai relié LinkedIn ». Rien à recoller : la même clé sert. Instagram + LinkedIn = 2 comptes, toujours gratuit.
-- TikTok et YouTube Shorts (facultatif) : même compte Zernio, Connections → New connection → TikTok (ou YouTube), puis dans le tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn », bouton « J'ai relié TikTok » (ou YouTube). Préviens d'abord : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois (Instagram + LinkedIn + TikTok + YouTube = 4 comptes, donc 2 payants).
+- LinkedIn (facultatif, utile aux entrepreneurs) : même compte Zernio, Connections → New connection → LinkedIn, puis dans le tableau de bord, menu « Instagram », bouton « J'ai relié LinkedIn ». Rien à recoller : la même clé sert. Instagram + LinkedIn = 2 comptes, toujours gratuit.
+- TikTok et YouTube Shorts (facultatif) : même compte Zernio, Connections → New connection → TikTok (ou YouTube), puis dans le tableau de bord, menu « Instagram », bouton « J'ai relié TikTok » (ou YouTube). Préviens d'abord : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois (Instagram + LinkedIn + TikTok + YouTube = 4 comptes, donc 2 payants).
 - Ancienne méthode (clé Meta `IG_TOKEN` dans `analyste/.env`) : elle marche encore si la personne l'avait déjà, mais ne la propose plus.
 
 ### Ta voix
@@ -175,7 +175,7 @@ Suis `scripteur/AGENTS.md`, étapes 0 et 1 (le profil existe déjà : ne repose 
 2. Carrousels : avec un modèle, suis `carrousel/AGENTS.md`, étape 1b, avec `--nom perso`. Sans modèle : copie `carrousel/styles/maison.json` en `carrousel/inspirations/perso/style.json` et change seulement couleurs et polices.
 3. Vidéos : même chose dans `monteur/` → `monteur/inspirations/perso/style.json` (couleur du titre, du mot mis en valeur, police). Une vidéo d'inspiration : `monteur/AGENTS.md`, étape 1b, avec `--nom perso`.
 4. Écris `ma-da.md` à la racine : couleurs (codes), polices, logo, ton (3 mots), ce qu'on évite. 10 lignes max.
-5. Montre le résultat : fais un carrousel d'essai de 3 slides sur un sujet de sa niche, avec son style, et dis-lui de le regarder dans son tableau de bord (menu « Mon planning », ou demande-lui de te dire ce qu'elle en pense). Elle veut changer : modifie `style.json` et refais.
+5. Montre le résultat : fais un carrousel d'essai de 3 slides sur un sujet de sa niche, avec son style, et dis-lui de le regarder dans l'onglet Carrousels. Elle veut changer : modifie `style.json` et refais.
 
 Quand les 4 réglages sont faits : « Tout est prêt ✅ », puis propose le parcours conseillé (étape 1 : son bilan).
 

@@ -18,7 +18,7 @@ ZIP = os.environ.get("CREATOR_SKILLS_ZIP") or f"https://github.com/{DEPOT}/archi
 VERSION_EN_LIGNE = os.environ.get("CREATOR_SKILLS_VERSION") or f"https://raw.githubusercontent.com/{DEPOT}/main/VERSION"
 
 # tes fichiers à toi : jamais écrasés, même si une version du kit en contenait un du même nom
-PERSO_NOMS = {".env", "planning.json", "profil.json", "profil.md", "ma-da.md", "voix.md", "voix-transcriptions.md", "donnees.json", "donnees-linkedin.json",
+PERSO_NOMS = {".env", "profil.json", "profil.md", "ma-da.md", "voix.md", "voix-transcriptions.md", "donnees.json", "donnees-linkedin.json",
               "rapport.md", "calendrier.md", "legende.txt", "linkedin.txt", "publications.md", "installe.txt", "instagram.json",
               "lecons.md", "lecons.json", "premier-post.json", "ma-semaine.json", "moteur.txt", "strategie.json", "cercles.json"}
 PERSO_DOSSIERS = {".venv", ".git", ".github", "inspirations", "videos", "clips", "moments", "scripts", "transcriptions",

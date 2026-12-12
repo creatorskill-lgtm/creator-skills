@@ -7,7 +7,7 @@ Rien ne sort de ton ordinateur : la page tourne en local, sur http://localhost:8
 Essai automatique : python tableau.py --essai
 """
 import json, mimetypes, os, re, shutil, socket, statistics, subprocess, sys, threading, time, webbrowser
-from datetime import datetime, timedelta
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -452,129 +452,6 @@ def ma_semaine():
     return m
 
 
-# ---------------------------------------------------------------- Mon planning : une seule liste de posts, un seul état par post
-PLANNING = ICI / "planning.json"   # ce que le tableau de bord retient lui-même (la vidéo déposée pour un post)
-ETATS = ["ecrire", "tourner", "monter", "pret", "programme", "publie"]
-
-
-def mots_cles(t):
-    return {m for m in re.findall(r"[a-z0-9]+", sans_accents(t)) if len(m) >= 4}
-
-
-def proche(a, b):
-    """0 à 1 : à quel point deux textes parlent de la même chose (mots communs)."""
-    x, y = mots_cles(a), mots_cles(b)
-    return len(x & y) / min(len(x), len(y)) if x and y else 0
-
-
-def reseau_de(texte):
-    t = sans_accents(texte)
-    for r in ("linkedin", "tiktok", "youtube"):
-        if r in t: return r
-    return "instagram"
-
-
-def quand_publication(r):
-    """(date et heure de sortie, programmée ?) d'une ligne de publications.md. La colonne Date = le jour où le Publieur l'a envoyée."""
-    vals = list(r.values())
-    lien = vals[3] if len(vals) > 3 else ""
-    m = re.search(r"programm\w* (?:le )?(\d{1,2})/(\d{1,2})(?:/(\d{4}))? à (\d{1,2})[:h](\d\d)", lien or "")
-    try: envoi = datetime.strptime((vals[0] or "")[:16], "%Y-%m-%d %H:%M")
-    except (ValueError, IndexError): envoi = None
-    if m and envoi:
-        an = int(m.group(3) or envoi.year)
-        q = datetime(an, int(m.group(2)), int(m.group(1)), int(m.group(4)), int(m.group(5)))
-        if q < envoi - timedelta(days=2): q = q.replace(year=an + 1)
-        return q, True
-    return envoi, False
-
-
-def planning():
-    cal, scripts, clips = analyste()["calendrier"], scripteur()["scripts"], monteur()["clips"]
-    carrousels, pub = carrousel()["carrousels"], publieur()
-    retenu = lire_json(PLANNING, {}) or {}
-    videos = retenu.get("videos") or {}
-    maintenant = datetime.now()
-    posts, vus = [], set()
-
-    def ajouter(date, heure, reseau, fmt, sujet, accroche, pourquoi="", script=None):
-        if not re.match(r"\d{4}-\d\d-\d\d$", date or ""): return
-        heure = (re.search(r"\d{1,2}[:h]\d\d", heure or "") or [""])[0].replace("h", ":").zfill(5)
-        cle = f"{date}|{heure}|{reseau}"
-        if cle in vus:   # la même ligne deux fois (ou Ma semaine + calendrier) : on complète
-            p = next(x for x in posts if x["cle"] == cle)
-            if script and not p["script_force"]: p["script_force"] = script
-            return
-        vus.add(cle)
-        posts.append({"cle": cle, "date": date, "heure": heure, "reseau": reseau, "format": fmt, "sujet": sujet, "accroche": accroche,
-                      "pourquoi": pourquoi, "script_force": script})
-
-    for r in cal:
-        fmt = (r.get("Format") or "reel").strip()
-        reseau = reseau_de(r.get("Réseau") or r.get("Reseau") or fmt)
-        if reseau == "linkedin" and "linkedin" in sans_accents(fmt): fmt = "post texte"
-        ajouter(r.get("Date", "").strip(), r.get("Heure", ""), reseau, fmt.lower(), r.get("Sujet", ""), (r.get("Accroche") or "").strip("« »\" "),
-                r.get("Pourquoi") or r.get("Pourquoi ce choix") or "")
-    for src in [ma_semaine() or {}, {"posts": [premier_post()] if premier_post() else []}]:
-        for x in src.get("posts") or []:
-            h = str(x.get("heure") or "")
-            ajouter(h[:10], h[11:16], "instagram", "reel", x.get("titre") or "", (x.get("texte") or "").split("\n")[0], x.get("pourquoi") or "", x.get("script"))
-
-    utilises = set()
-    for p in posts:
-        texte_post = f"{p['sujet']} {p['accroche']}"
-        p["statut"], p["script"], p["clip"], p["carrousel"], p["publication"], p["video"] = "ecrire", None, None, None, None, videos.get(p["cle"])
-        # 1. le script (Instagram reel : écrit par le Scripteur)
-        if p["reseau"] != "linkedin" and "carrousel" not in p["format"]:
-            sf = p.pop("script_force", None)
-            k = next((i for i, x in enumerate(scripts) if sf and x["fichier"] == sf), None)
-            if k is None:
-                cands = [(proche(texte_post, x["titre"] + " " + x["script"][:300]) + (0.6 if x["date"] == p["date"] else 0), i) for i, x in enumerate(scripts) if i not in utilises]
-                best = max(cands, default=(0, None))
-                if best[0] >= 0.5: k = best[1]
-            if k is not None:
-                utilises.add(k); x = scripts[k]
-                p["script"] = {"i": k, "fichier": x["fichier"], "titre": x["titre"], "texte": x["script"], "mots": x["mots"], "cercles": x["cercles"]}
-                p["statut"] = "tourner"
-                c = max(((proche(x["script"], c["sous_titres"] or c["titre"]), c) for c in clips), key=lambda t: t[0], default=(0, None))
-                if c[0] >= 0.35: p["clip"] = c[1]
-            if p["video"] and not (p["clip"] and p["clip"]["pret"]): p["statut"] = "monter"
-            if p["clip"]: p["statut"] = "pret" if p["clip"]["pret"] else "monter"
-        else: p.pop("script_force", None)
-        # 2. le carrousel
-        if "carrousel" in p["format"]:
-            c = max(((proche(texte_post, x["titre"] + " " + x["legende"][:200]), x) for x in carrousels), key=lambda t: t[0], default=(0, None))
-            if c[0] >= 0.5: p["carrousel"], p["statut"] = {"nom": c[1]["nom"], "slides": c[1]["slides"], "legende": c[1]["legende"]}, "pret"
-        # 3. LinkedIn : le texte prêt dans publieur/linkedin.txt
-        if p["reseau"] == "linkedin" and pub["linkedin_texte"].strip() and proche(texte_post, pub["linkedin_texte"][:400]) >= 0.4:
-            p["statut"], p["texte_linkedin"] = "pret", pub["linkedin_texte"]
-    # 4. ce qui est déjà parti (publications.md) : programmé ou publié
-    for r in pub["publications"]:
-        vals = list(r.values())
-        if len(vals) < 3: continue
-        q, prog = quand_publication(r)
-        if not q: continue
-        reseau, ligne = reseau_de(vals[1]), vals[2]
-        lien = vals[3] if len(vals) > 3 and vals[3].startswith("http") else None
-        etat = "programme" if prog and q > maintenant else "publie"
-        cible = max(((proche(f"{p['sujet']} {p['accroche']}", ligne) + (0.6 if p["date"] == f"{q:%Y-%m-%d}" else 0), p) for p in posts
-                     if p["reseau"] == reseau and not p["publication"] and abs((datetime.strptime(p["date"], "%Y-%m-%d") - q).days) <= 2), key=lambda t: t[0], default=(0, None))
-        info = {"quand": f"{q:%Y-%m-%d %H:%M}", "lien": lien, "ligne": ligne}
-        if cible[0] >= 0.5:
-            cible[1]["publication"], cible[1]["statut"] = info, etat
-        else:
-            posts.append({"cle": f"{q:%Y-%m-%d|%H:%M}|{reseau}", "date": f"{q:%Y-%m-%d}", "heure": f"{q:%H:%M}", "reseau": reseau, "format": "reel" if reseau == "instagram" else "post",
-                          "sujet": "", "accroche": ligne, "pourquoi": "", "statut": etat, "script": None, "clip": None, "carrousel": None, "video": None, "publication": info})
-    posts.sort(key=lambda p: (p["date"], p["heure"]))
-    return posts
-
-
-def retenir_video(cle, chemin):
-    r = lire_json(PLANNING, {}) or {}
-    r.setdefault("videos", {})[str(cle)[:40]] = chemin
-    PLANNING.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-
-
 def premier_post():
     """Le premier post préparé juste après le questionnaire (premier-post.json, écrit par l'équipe)."""
     p = lire_json(ICI / "premier-post.json", None)
@@ -623,7 +500,7 @@ def mise_en_route():
 
 def etat():
     return {"bloque": DANS_CODEX, "moteur": moteur(), "maj": MAJ.etat(), "profil": profil(), "mise_en_route": mise_en_route(), "analyste": analyste(), "scripteur": scripteur(), "monteur": monteur(), "carrousel": carrousel(),
-            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "calls": calls(), "planning": planning(), "installe": (ICI / "installe.txt").exists(), "assistant_choisi": lire(MOTEUR).strip().lower() in NOMS_MOTEUR, "version": version()}
+            "publieur": publieur(), "instagram": instagram(), "premier": premier_post(), "bibliotheque": bibliotheque(), "semaine": semaine(), "ma_niche": ma_niche(), "ma_semaine": ma_semaine(), "strategie": strategie(), "notes": notes(), "calls": calls(), "cartes": lire_json(ICI / "tableau" / "cartes.json", []) or [], "installe": (ICI / "installe.txt").exists(), "assistant_choisi": lire(MOTEUR).strip().lower() in NOMS_MOTEUR, "version": version()}
 
 
 def version():
@@ -1088,7 +965,6 @@ class Page(BaseHTTPRequestHandler):
             if reste: raise IOError("envoi interrompu")
         except Exception as e:
             cible.unlink(missing_ok=True); return self.envoyer(400, {"erreur": str(e)})
-        if self.headers.get("X-Post"): retenir_video(unquote(self.headers["X-Post"]), rel(cible))
         self.envoyer(200, {"ok": True, "chemin": rel(cible)})
 
     def fichier(self, chemin):
