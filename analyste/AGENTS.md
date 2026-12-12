@@ -28,13 +28,13 @@ La personne n'a pas encore branché Instagram (« Il manque ta clé Instagram »
   - Le format suit sa réponse « Comment tu te filmes » (« Pas encore, ça me fait peur » : surtout des carrousels et des voix off au début, 1 face caméra par semaine).
   - Respecte « ce qu'elle ne veut jamais avoir l'air d'être » dans le ton des accroches.
 - Pas de 70 / 20 / 10 (rien n'a encore « marché ») : mélange les problèmes, l'idée reçue et l'histoire, et marque 1 post sur 5 « Test : … ».
-- Termine par 1 ligne : connecter Instagram (tableau de bord, menu « Instagram », 5 minutes, gratuit) pour que le prochain calendrier se base sur ses vrais chiffres.
+- Termine par 1 ligne : connecter Instagram (tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn », 5 minutes, gratuit) pour que le prochain calendrier se base sur ses vrais chiffres.
 
 ## Étape 1 : lire les chiffres
 - Lance `python analyste.py` (sur Windows, si `python` ne marche pas : `py analyste.py`).
 - « AUCUN POST » : son compte n'a encore rien publié (ou Zernio n'a pas fini de récupérer ses posts, jusqu'à 1 h après la connexion). Ce n'est pas une erreur : dis-le en 1 ligne, sans jugement (« Tu débutes : parfait, on part de zéro »), puis fais le calendrier comme dans « Sans clé Instagram ».
 - Ensuite, lis `lecons.md` (écrit tout seul à chaque lecture) : dans ton bilan, cite en 1 ligne la leçon la plus forte, et dis le verdict des posts publiés avec l'équipe. Dans le calendrier, applique ses lignes « À appliquer » (accroches, heures, format) et dis-le dans la colonne « pourquoi ».
-- Message « Il manque ta clé Instagram » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Instagram » (tuto de 5 minutes), puis suis la partie « Sans clé Instagram » ci-dessus. Pour un essai avec des chiffres d'exemple : `python analyste.py --demo`.
+- Message « Il manque ta clé Instagram » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn » (tuto de 5 minutes), puis suis la partie « Sans clé Instagram » ci-dessus. Pour un essai avec des chiffres d'exemple : `python analyste.py --demo`.
 - Autre erreur : montre la phrase d'erreur telle quelle, puis 1 ligne sur quoi faire.
 
 ## LinkedIn (si elle l'a relié à Zernio)
@@ -57,6 +57,8 @@ Lis `rapport.md`, puis écris à la personne, en 8 lignes maximum :
 Écris `calendrier.md` : les 14 prochains jours, au rythme du profil (question 3).
 - Règle 70 / 20 / 10 : 70 % de posts qui refont ce qui a déjà marché (même angle, même format, nouveau sujet), 20 % de variantes, 10 % de tests nouveaux.
 - Chaque post est une ligne d'un tableau : date · heure · format (reel, carrousel, photo) · sujet · accroche exacte (la 1re phrase dite ou écrite) · pourquoi.
+- Les colonnes, exactement : `| Date | Heure | Format | Sujet | Accroche | Pourquoi |` (Date en AAAA-MM-JJ, Heure en HH:MM). Le tableau de bord en fait le planning de la personne : une ligne = un post.
+- LinkedIn relié (`donnees-linkedin.json` existe, ou `python zernio.py` montre un LinkedIn) : ajoute 1 à 2 posts LinkedIn par semaine, Format « post LinkedIn ». Chacun reprend le SUJET d'un reel de la même semaine (jamais son texte), écrit pour être lu. Heure : son meilleur moment LinkedIn (`donnees-linkedin.json`), sinon mardi, mercredi ou jeudi à 8h30. Ils comptent dans le rythme du profil seulement si elle l'a dit.
 - Heures : utilise SEULEMENT les « Créneaux conseillés » du rapport, en les alternant. Un créneau de nuit (22h à 6h) : 2 posts par semaine maximum.
 - Chaque accroche reprend la STRUCTURE d'une accroche gagnante du rapport (ex. « Pourquoi [ton problème] ne [résultat] pas »), et la colonne « pourquoi » cite cette structure et le post d'origine avec ses vues.
 - Chaque accroche contient au moins un chiffre VRAI (venu du profil ou du rapport : prix, durée, résultat), sinon une contradiction ou un nom précis. Jamais de chiffre plaqué (« 3 phrases », « 1 audience »). Interdit : « Voilà ce qu'on fait », « Je te montre », « Découvre ».
@@ -72,6 +74,6 @@ Lis `rapport.md`, puis écris à la personne, en 8 lignes maximum :
 
 ## Règles
 - Tu ne publies rien, tu n'envoies rien.
-- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »).
+- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Réglages », onglet « Instagram et LinkedIn »).
 - « Zernio récupère encore tes posts » : dis-lui que c'est normal juste après la connexion, et de redemander son bilan dans 1 h. En attendant, fais le calendrier comme dans « Sans clé Instagram ».
 - Ne touche pas à `analyste.py`, sauf si la personne le demande.
