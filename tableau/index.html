@@ -472,50 +472,6 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 .ligne-eq:hover{background:#0000000a}.ligne-eq .nom{font-weight:600}
 .pastille{border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;text-align:center}
 @media(max-width:800px){.pas-premier,.lecons{grid-template-columns:minmax(0,1fr)}.ligne-eq{grid-template-columns:minmax(0,1fr)}.premier h2.t{max-width:100%}}
-
-/* Mon planning */
-.barre-plan{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 12px}
-.sem-nav{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:15px}
-.rond-noir{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:var(--noir);color:#fff;display:grid;place-items:center}.rond-noir svg.i{width:18px;height:18px}
-.legende-etats{display:flex;gap:16px;flex-wrap:wrap;color:var(--doux);font-size:13px;margin:0 0 20px 4px}
-.legende-etats i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,.85fr);align-items:start}
-.plan-liste{min-width:0}
-.jour{font-weight:700;font-size:15px;margin:22px 0 9px 6px}.jour:first-child{margin-top:0}.jour span{color:var(--doux);font-weight:500}
-.rang-p{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:54px 118px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 18px;background:var(--carte);border-radius:22px;margin-bottom:8px;transition:background .15s}
-.rang-p:hover{background:var(--carte2)}
-.rang-p.actif{background:var(--rose);border-radius:22px 0 0 22px;margin-right:-1px}
-.rang-p .heure{font-weight:700;font-size:15.5px}
-.rang-p .reseau{display:flex;gap:9px;align-items:center;font-weight:600;font-size:13.5px}
-.rang-p .acc{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.rang-p .acc small{display:block;font-weight:500;color:var(--doux);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
-.logo-r{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;flex:none;letter-spacing:-.02em}
-.logo-r.petit{width:22px;height:22px;font-size:10px;border-radius:6px}
-.logo-r.ig{background:linear-gradient(45deg,#f9a825,#e1306c 55%,#7b2ff7)}.logo-r.li{background:#0a66c2}.logo-r.tk{background:#111}.logo-r.yt{background:#e62117}
-.statut{justify-self:end;padding:6px 13px;border-radius:999px;font-weight:700;font-size:12.5px;white-space:nowrap}
-.legende-etats i.s-ecrire,.statut.s-ecrire{background:#fff;border:1.5px dashed #b9b0a1}
-.s-tourner{background:var(--jaune)}.s-monter{background:var(--peche)}.s-pret{background:var(--bleu)}.s-prog{background:var(--noir);color:#fff}.s-pub{background:var(--vert);color:#fff}
-.detail-p{background:var(--rose);border-radius:28px;padding:26px 28px 28px;min-width:0}
-.detail-p.haut-plat{border-top-left-radius:0}
-.detail-p .tag-r{display:inline-flex;gap:8px;align-items:center;border:1.5px solid var(--encre);border-radius:999px;padding:5px 13px 5px 6px;font-weight:600;font-size:13px}
-.detail-p h2{font-size:28px;letter-spacing:-.03em;line-height:1.1;margin:14px 0 6px}
-.detail-p .quand{font-weight:600;margin-bottom:18px}
-.suivi{display:flex;margin:4px 0 22px}
-.suivi div{flex:1;text-align:center;font-size:12.5px;font-weight:600;position:relative;padding-top:31px}
-.suivi div::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--encre);box-sizing:border-box;z-index:1}
-.suivi div.fait::before{background:var(--encre);content:"✓";color:#fff;display:grid;place-items:center;font-size:12px}
-.suivi div.ici::before{background:var(--jaune)}
-.suivi div::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--encre)}
-.suivi div:last-child::after{display:none}
-.actions-p{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.attente{display:inline-flex;gap:10px;align-items:center;font-weight:600;background:#ffffffa6;border-radius:999px;padding:10px 16px}
-.boite-p{background:#fffaf2;border-radius:20px;padding:16px 20px;margin-top:12px}
-.boite-p h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--doux)}
-.boite-p p{margin:0 0 6px;font-size:14.5px}
-.detail-p .depot{margin-top:6px;background:#fffaf2}
-.petit-tel{max-width:240px}
-.onglets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
-@media(max-width:1100px){.plan{grid-template-columns:minmax(0,1fr)}.rang-p.actif{border-radius:22px;margin-right:0}.detail-p{margin-top:12px!important;border-top-left-radius:28px}}
 </style>
 </head>
 <body>
@@ -523,10 +479,20 @@ iframe.ig{width:100%;border:0;border-radius:18px;background:#fff;display:block}
 <aside class="menu">
   <div class="logo"><span class="marque" id="marque"></span>Creator Skills</div>
   <nav id="menu">
-    <button data-v="accueil"><span class="ico-nav" data-i="calendrier"></span>Mon planning</button>
-    <button data-v="resultats"><span class="ico-nav" data-i="bilan"></span>Mes résultats</button>
-    <button data-v="idees"><span class="ico-nav" data-i="idee"></span>Mes idées<span class="nouv" id="nouv-biblio"></span></button>
-    <button data-v="reglages"><span class="ico-nav" data-i="reglages"></span>Réglages</button>
+    <div class="groupe">Ta semaine</div>
+    <button data-v="accueil"><span class="ico-nav" data-i="accueil"></span>Ma semaine</button>
+    <button data-v="bilan"><span class="ico-nav" data-i="bilan"></span>Bilan<span class="num" data-n="1">1</span></button>
+    <button data-v="scripts"><span class="ico-nav" data-i="scripts"></span>Scripts<span class="num" data-n="2">2</span></button>
+    <button data-v="montages"><span class="ico-nav" data-i="montages"></span>Montages<span class="num" data-n="3">3</span></button>
+    <button data-v="publication"><span class="ico-nav" data-i="publier"></span>Publier<span class="num" data-n="4">4</span></button>
+    <div class="groupe">Outils</div>
+    <button data-v="strategie"><span class="ico-nav" data-i="objectif"></span>Ma stratégie</button>
+    <button data-v="calls"><span class="ico-nav" data-i="commentaire"></span>Mes calls</button>
+    <button data-v="noter"><span class="ico-nav" data-i="valide"></span>Note ton post</button>
+    <button data-v="bibliotheque"><span class="ico-nav" data-i="idee"></span>Bibliothèque<span class="nouv" id="nouv-biblio"></span></button>
+    <button data-v="carrousels"><span class="ico-nav" data-i="carrousels"></span>Carrousels</button>
+    <button data-v="cartes"><span class="ico-nav" data-i="cartes"></span>Creator Cards</button>
+    <button data-v="instagram"><span class="ico-nav" data-i="vues"></span>Instagram</button>
   </nav>
   <button class="profil-lien" id="profil-lien" onclick="ouvrirBienvenue(1)"></button>
   <div class="bas"><span class="direct"></span>En direct, sur ton ordinateur</div>
@@ -618,7 +584,7 @@ async function copier(t, msg){ try { await navigator.clipboard.writeText(t) } ca
 let CONV = {messages: [], en_cours: false}, vuMsg = -1, suivi = null, CIBLE = "", REGLAGES = false;
 function choisirCible(b){ CIBLE = b.dataset.c; document.querySelectorAll(".cible").forEach(x => x.classList.toggle("actif", x === b)); $("#q").focus(); }
 function basculerChat(){ $("#barre").classList.contains("ouverte") ? replier() : deplier(); }
-function voirReglages(){ ONGLET.reglages = "equipe"; aller("reglages"); }
+function voirReglages(){ REGLAGES = true; aller("accueil"); setTimeout(() => { const r = document.getElementById("reglages"); if (r) r.scrollIntoView({behavior: "smooth"}); }, 60); }
 addEventListener("keydown", e => { if (e.key === "Escape") replier(); });
 function demander(t){
   t = (t || "").trim(); if (!t) return;
@@ -1382,7 +1348,7 @@ function envoyerCall(fic){
   if (!/\.(mp3|m4a|wav|aac|ogg|opus|flac|webm|mp4|mov|m4v)$/i.test(fic.name)) return toast("Formats acceptés : mp3, m4a, wav, mp4, mov.");
   if (CONV.en_cours) return toast("Ton équipe travaille déjà. Attends la fin, ou clique sur le carré rouge pour arrêter.");
   const x = new XMLHttpRequest(); x.open("POST", "/api/call/fichier");
-  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); if (post) x.setRequestHeader("X-Post", encodeURIComponent(post)); x.setRequestHeader("Content-Type", "application/octet-stream");
+  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
   $("#jauge-call").style.display = "block"; $("#depot-call").textContent = "Envoi du call…";
   x.upload.onprogress = e => { if (e.lengthComputable) $("#jauge-call i").style.width = (e.loaded / e.total * 100) + "%"; };
   x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText) } catch(e) {}
@@ -1439,15 +1405,15 @@ function vMontages(){
 const depot = () => `<label class="depot" ondragover="event.preventDefault();this.classList.add('dessus')" ondragleave="this.classList.remove('dessus')" ondrop="event.preventDefault();this.classList.remove('dessus');envoyerVideo(event.dataTransfer.files[0])">
   <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden onchange="envoyerVideo(this.files[0])"><span class="pastille-ico">${ic("depot")}</span>
   <span style="flex:1"><b id="depot-titre">Dépose ta vidéo ici</b><span class="mini">ou clique pour la choisir · mp4 ou mov</span><span class="jauge" id="jauge"><i></i></span></span></label>`;
-function envoyerVideo(fic, post, script){
+function envoyerVideo(fic){
   if (!fic) return;
   if (!/\.(mp4|mov|m4v)$/i.test(fic.name)) return toast("Formats acceptés : mp4, mov, m4v.");
   const x = new XMLHttpRequest(); x.open("POST", "/api/video");
-  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); if (post) x.setRequestHeader("X-Post", encodeURIComponent(post)); x.setRequestHeader("Content-Type", "application/octet-stream");
+  x.setRequestHeader("X-Creator-Skills", "1"); x.setRequestHeader("X-Nom", encodeURIComponent(fic.name)); x.setRequestHeader("Content-Type", "application/octet-stream");
   $("#jauge").style.display = "block"; $("#depot-titre").textContent = "Envoi de la vidéo…";
   x.upload.onprogress = e => { if (e.lengthComputable) $("#jauge i").style.width = (e.loaded / e.total * 100) + "%"; };
   x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText) } catch(e) {}
-    if (x.status === 200 && r.chemin) { $("#depot-titre").textContent = "Vidéo reçue"; demander(post ? `Monte la vidéo ${r.chemin} pour le post du ${post.split("|")[0]}${script ? ` (script : ${script})` : ""}.` : `Monte la vidéo ${r.chemin}.`); charger(true); }
+    if (x.status === 200 && r.chemin) { $("#depot-titre").textContent = "Vidéo reçue"; demander(`Monte la vidéo ${r.chemin}.`); }
     else { $("#depot-titre").textContent = "Dépose ta vidéo ici"; toast(r.erreur || "L'envoi n'a pas marché."); } };
   x.onerror = () => toast("L'envoi n'a pas marché.");
   x.send(fic);
@@ -1536,7 +1502,34 @@ function majLeg(){ const t = $("#leg").value, l1 = t.split("\n")[0].length; $("#
 async function enregistrer(){ const r = await fetch("/api/legende", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({texte: $("#leg").value})}); toast(r.ok ? "<b>Légende enregistrée.</b>" : "Impossible d'enregistrer la légende."); }
 
 // ---------------------------------------------------------------- Creator Cards
+const FAMILLES = [["toutes", "Toutes"], ["build", "Build"], ["hook", "Hook"], ["format", "Format"], ["concept", "Concept"], ["emotion", "Émotion"], ["cta", "Call to action"]];
+const NOM_FAM = Object.fromEntries(FAMILLES);
+function carteHTML(c, grand){
+  return `<div class="flip" tabindex="0" onclick="this.classList.toggle('retournee')" onkeydown="if(event.key==='Enter')this.click()">
+    <div class="int"><div class="face"><img src="/f/tableau/${c.recto}" alt="${esc(c.titre)}, recto" loading="lazy"></div><div class="face dos"><img src="/f/tableau/${c.verso}" alt="${esc(c.titre)}, verso" loading="lazy"></div></div>
+    ${grand ? "" : `<div class="sous-carte"><div><b>${esc(c.titre)}</b><br><span>${esc(c.code || NOM_FAM[c.famille] || "")}</span></div><button class="rond" title="Voir en grand" onclick="event.stopPropagation();ouvrirGrand(${c.n})">${ic("fleche")}</button></div>`}</div>`;
+}
+function ouvrirGrand(n){ const c = E.cartes.find(x => x.n === n);
+  $("#grand").innerHTML = `<div>${carteHTML(c, true)}<div class="aide">Clique sur la carte pour la retourner · Échap pour fermer</div>${c.code ? `<div class="puces" style="justify-content:center;margin-top:14px"><button class="bouton clair petit" onclick="demander(${js("Écris un script avec la carte " + NOM_FAM[c.famille] + " « " + c.titre + " ».")})">${ic("plume")} Écrire un script avec cette carte</button></div>` : ""}</div>`;
+  $("#grand").classList.add("ouvert"); }
 function fermerGrand(){ $("#grand").classList.remove("ouvert"); }
+function vCartes(){
+  const C = E.cartes;
+  if (!C.length) return `<div class="grille">${vide("orange", DESSINS.cartes, "Tes Creator Cards", "Les 54 cartes de ton jeu s'afficheront ici.", [])}</div>`;
+  const liste = C.filter(c => famille === "toutes" || c.famille === famille);
+  return `<div class="grille"><div class="bloc rose heros s12" style="min-height:260px"><span class="etiquette">54 cartes · 6 familles</span>${motif("cartes")}<div><h2 class="t">Creator Cards</h2><p>Une carte de chaque famille = une vidéo. Clique sur une carte pour la retourner, sur la flèche pour la voir en grand.</p><button class="bouton" onclick="tirer()">Tirer 5 cartes au hasard ${ic("retour")}</button></div></div></div>
+  <div class="titre-section"><div class="puces">${FAMILLES.map(([k, n]) => `<button class="puce ${famille === k ? "actif" : ""}" onclick="famille='${k}';rendre(true)">${n}</button>`).join("")}</div><span class="mini" style="color:var(--doux)">${liste.length} carte${liste.length > 1 ? "s" : ""}</span></div>
+  <div class="jeu">${liste.map(c => carteHTML(c)).join("")}</div>`;
+}
+function tirer(){
+  const pick = fam => { const l = E.cartes.filter(c => c.famille === fam && c.code); return l[Math.floor(Math.random() * l.length)]; };
+  const main = ["hook", "format", "concept", "emotion", "cta"].map(pick);
+  $("#grand").innerHTML = `<div style="width:min(1200px,94vw)"><div class="jeu" style="grid-template-columns:repeat(5,1fr)">${main.map(c => carteHTML(c, true)).join("")}</div><div class="aide">Ta combinaison du jour. Clique sur une carte pour la retourner.</div><div class="puces" style="justify-content:center;margin-top:14px"><button class="bouton clair petit" onclick="demander(${js("Écris un script avec ces 5 cartes : " + main.map(c => NOM_FAM[c.famille] + " « " + c.titre + " »").join(", ") + ".")})">${ic("plume")} Écrire un script avec ces 5 cartes</button><button class="puce" onclick="tirer()">${ic("retour")} Retirer</button></div></div>`;
+  $("#grand").classList.add("ouvert");
+  [...$("#grand").querySelectorAll(".flip .int")].forEach((el, k) => { el.style.animation = `donne .9s cubic-bezier(.2,.75,.25,1.1) ${k * .14}s backwards`; el.addEventListener("animationend", () => el.style.animation = "", {once: true}); });
+}
+
+// ---------------------------------------------------------------- Bibliothèque de viraux
 const FORMATS_V = ["Tous", "Histoire", "Contre-pied", "Chiffres & paradoxes", "Question", "Liste & tuto"];
 const TEINTE_V = {"Histoire": "rose", "Contre-pied": "or", "Chiffres & paradoxes": "orange", "Question": "peche", "Liste & tuto": "jaune", "Autres": ""};
 let FILTRE_V = "Tous";
@@ -1627,128 +1620,22 @@ function vBibliotheque(){
   <div class="biblio">${liste.map(ONGLET_V === "semaine" ? carteSemaine : carteViral).join("")}</div>`;
 }
 // ---------------------------------------------------------------- moteur
-// ---------------------------------------------------------------- Mon planning : tout ce qu'il y a à poster, un seul état par post
-const ETAT = {ecrire: ["À écrire", "s-ecrire"], tourner: ["À tourner", "s-tourner"], monter: ["Au montage", "s-monter"], pret: ["Prêt · ton oui", "s-pret"], programme: ["Programmé", "s-prog"], publie: ["Publié", "s-pub"]};
-const RESEAU = {instagram: ["Instagram", "ig", "IG"], linkedin: ["LinkedIn", "li", "in"], tiktok: ["TikTok", "tk", "TT"], youtube: ["YouTube", "yt", "YT"]};
-const JOURS_LONGS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-let SEM = 0, PLAN_R = "", PLAN_SEL = null;
-const logoR = (r, petit) => { const x = RESEAU[r] || RESEAU.instagram; return `<span class="logo-r ${x[1]}${petit ? " petit" : ""}">${x[2]}</span>`; };
-const formatNom = p => p.reseau === "linkedin" ? "Post texte" : /carrousel/i.test(p.format) ? "Carrousel" : /photo/i.test(p.format) ? "Photo" : "Reel";
-const estReel = p => p.reseau !== "linkedin" && !/carrousel|photo/i.test(p.format);
-const lundi = k => { const d = aujourdhui(), j = (d.getDay() + 6) % 7; d.setDate(d.getDate() - j + 7 * k); return d; };
-const titrePost = p => (p.script && p.script.titre) || p.sujet || p.accroche;
-const dateLongue = p => { const d = dateDe(p.date); return d ? `${JOURS_LONGS[d.getDay()]} ${d.getDate()} ${MOIS_LONGS[d.getMonth()]}` : p.date; };
-function prochainAFaire(){ const auj = cle(aujourdhui()); return E.planning.find(p => p.date >= auj && ["ecrire", "tourner", "monter", "pret"].includes(p.statut)); }
-function phraseAFaire(p){
-  if (!p) return "rien : tout est prêt ou programmé.";
-  const t = `« ${esc(titrePost(p))} »`;
-  return {ecrire: `faire écrire ${t}`, tourner: `tourner ${t}`, monter: `attendre le montage de ${t}`, pret: `dire « oui » pour publier ${t}`}[p.statut] + ` (${dateLongue(p).toLowerCase()})`;
-}
-function vPlanning(){
-  const P = E.planning || [], prenom = E.profil && E.profil.prenom ? esc(E.profil.prenom) : "";
-  const d0 = lundi(SEM), d7 = new Date(d0); d7.setDate(d0.getDate() + 6);
-  const semaine = P.filter(p => p.date >= cle(d0) && p.date <= cle(d7));
-  const vus = semaine.filter(p => !PLAN_R || p.reseau === PLAN_R);
-  const nIg = semaine.filter(p => p.reseau === "instagram"), nLi = semaine.filter(p => p.reseau === "linkedin");
-  const compte = (n, un, plus) => `${n} ${n > 1 ? plus : un}`;
-  const fmts = ["Reel", "Carrousel", "Photo"].map(f => [f, nIg.filter(p => formatNom(p) === f).length]).filter(x => x[1]).map(([f, n]) => compte(n, f.toLowerCase(), f.toLowerCase() + "s")).join(" et ");
-  const resume = semaine.length ? `${SEM === 0 ? "Cette semaine" : "Cette semaine-là"} : ${nIg.length ? `<b>${fmts} sur Instagram</b>` : ""}${nIg.length && nLi.length ? " et " : ""}${nLi.length ? `<b>${compte(nLi.length, "post", "posts")} sur LinkedIn</b>` : ""}.` : "Rien de prévu cette semaine.";
-  const suivant = prochainAFaire();
-  if (!PLAN_SEL || !vus.some(p => p.cle === PLAN_SEL)) PLAN_SEL = (vus.find(p => p === suivant) || vus.find(p => !["publie", "programme"].includes(p.statut)) || vus[0] || {}).cle;
-  const auj = cle(aujourdhui());
-  let jour = "", rangs = "";
-  for (const p of vus) {
-    if (p.date !== jour) { jour = p.date; rangs += `<div class="jour">${dateLongue(p)}${p.date === auj ? " <span>· aujourd'hui</span>" : ""}</div>`; }
-    const [lib, cl] = ETAT[p.statut] || ETAT.ecrire;
-    rangs += `<button class="rang-p ${p.cle === PLAN_SEL ? "actif" : ""}" data-cle="${esc(p.cle)}" onclick="PLAN_SEL=${js(p.cle)};rendre(true)"><span class="heure">${esc(p.heure || "")}</span><span class="reseau">${logoR(p.reseau)}${formatNom(p)}</span>
-      <span class="acc">${esc(p.accroche || titrePost(p))}${p.reseau === "linkedin" && p.sujet ? `<small>${esc(p.sujet)}</small>` : ""}</span><span class="statut ${cl}">${lib}${p.statut === "publie" ? " ✓" : ""}</span></button>`;
-  }
-  const sel = vus.find(p => p.cle === PLAN_SEL);
-  const vide = !P.length ? `<div class="tl-vide" style="margin-top:10px">Ton planning est vide. L'Analyste lit ton compte et prépare tes 14 prochains jours (Instagram, et LinkedIn si tu l'as relié).<div style="margin-top:16px"><button class="bouton" onclick="demander('Fais le bilan de mon compte et mon calendrier des 14 prochains jours.')">Faire mon planning ${ic("fleche")}</button></div></div>`
-    : `<div class="tl-vide">Rien de prévu ${PLAN_R ? "sur " + RESEAU[PLAN_R][0] + " " : ""}cette semaine.${SEM >= 0 ? `<div style="margin-top:16px"><button class="bouton petit" onclick="demander('Refais mon calendrier des 14 prochains jours.')">Préparer la suite ${ic("fleche")}</button></div>` : ""}</div>`;
-  return `${blocPremier()}${miseEnRoute()}
-    <h1 class="salut">Bonjour${prenom ? ", " + prenom : ""}</h1>
-    <p class="sous-salut">${resume} Ta prochaine chose à faire : <b>${phraseAFaire(suivant)}</b></p>
-    <div class="barre-plan"><div class="puces">${[["", "Tout"], ["instagram", "Instagram"], ["linkedin", "LinkedIn"]].map(([r, n]) => `<button class="puce ${PLAN_R === r ? "actif" : ""}" onclick="PLAN_R='${r}';rendre(true)">${n}</button>`).join("")}</div>
-      <div class="sem-nav"><button class="rond-noir" onclick="SEM--;PLAN_SEL=null;rendre(true)">${ic("gauche")}</button><b>${SEM === 0 ? "Cette semaine" : SEM === 1 ? "La semaine prochaine" : `Du ${d0.getDate()} ${MOIS[d0.getMonth()]} au ${d7.getDate()} ${MOIS[d7.getMonth()]}`}</b><button class="rond-noir" onclick="SEM++;PLAN_SEL=null;rendre(true)">${ic("droite")}</button></div></div>
-    <div class="legende-etats">${Object.values(ETAT).map(([l, c]) => `<span><i class="${c}"></i>${l}</span>`).join("")}</div>
-    ${vus.length ? `<div class="plan"><div class="plan-liste">${rangs}</div>${sel ? detailPost(sel) : ""}</div>` : vide}
-    <div class="aussi" style="margin-top:26px"><button class="puce" onclick="demander('Ajoute un post à mon planning : [ton sujet, le jour, Instagram ou LinkedIn]')">${ic("plus")} Ajouter un post</button><button class="puce" onclick="demander('Refais mon calendrier des 14 prochains jours.')">${ic("rafraichir")} Refaire mon planning</button>${(E.semaine && (E.semaine.viraux || []).length) ? `<button class="puce" onclick="lancerSemaine()">${ic("idee")} 3 posts sur les viraux de la semaine</button>` : ""}</div>`;
-}
-const SUIVI = {reel: ["Écrit", "Tourné", "Monté", "Publié"], autre: ["Écrit", "Publié"]};
-function detailPost(p){
-  const reel = estReel(p), etapes = reel ? SUIVI.reel : SUIVI.autre;
-  const fait = reel ? {ecrire: 0, tourner: 1, monter: 2, pret: 3, programme: 4, publie: 4}[p.statut] : {ecrire: 0, pret: 1, programme: 2, publie: 2}[p.statut] || 0;
-  const suivi = `<div class="suivi">${etapes.map((e, i) => `<div class="${i < fait ? "fait" : i === fait ? "ici" : ""}">${e}</div>`).join("")}</div>`;
-  const quand = `${dateLongue(p)} à ${esc(p.heure || "?")}`, txt = p.script ? p.script.texte : "", lignes = txt.split("\n").filter(Boolean);
-  const leDu = `du ${p.date}${p.heure ? " à " + p.heure : ""}`;
-  let action = "", corps = "";
-  if (p.statut === "ecrire") {
-    const dem = p.reseau === "linkedin" ? `Écris le post LinkedIn ${leDu} : « ${p.accroche} » (${p.sujet}).` : /carrousel/i.test(p.format) ? `Fais le carrousel ${leDu} : « ${p.accroche} » (${p.sujet}).` : `Écris le script du reel ${leDu} : « ${p.accroche} » (${p.sujet}).`;
-    action = `<button class="bouton" onclick="demander(${js(dem)})">${ic("plume")} ${p.reseau === "linkedin" ? "Écrire le post" : /carrousel/i.test(p.format) ? "Faire le carrousel" : "Écrire le script"}</button>`;
-    corps = `<div class="boite-p"><h3>L'idée</h3><p><b>« ${esc(p.accroche)} »</b></p>${p.sujet ? `<p class="mini">${esc(p.sujet)}</p>` : ""}</div>`;
-  } else if (p.statut === "tourner") {
-    action = `<button class="bouton" onclick="prompteur(true, ${js(lignes.map(l => `<p>${esc(l)}</p>`).join(""))})">${ic("ecran")} Me filmer (prompteur)</button>`;
-    corps = depotPost(p);
-  } else if (p.statut === "monter") {
-    action = `<span class="attente"><span class="roue"></span> Le Monteur coupe les blancs et ajoute les sous-titres</span>`;
-    if (p.video && !p.clip) action += `<button class="puce sur-couleur" onclick="demander(${js(`Monte la vidéo ${p.video} (script : ${(p.script || {}).fichier || ""}).`)})">Relancer le montage</button>`;
-  } else if (p.statut === "pret") {
-    const dem = p.reseau === "linkedin" ? `Prépare la publication de mon post LinkedIn pour le ${p.date} à ${p.heure}.` : p.carrousel ? `Prépare la publication du carrousel « ${p.carrousel.nom} » pour le ${p.date} à ${p.heure}.` : `Prépare la publication de « ${(p.clip || {}).nom} » pour le ${p.date} à ${p.heure}.`;
-    action = `<button class="bouton" onclick="demander(${js(dem)})">${ic("envoi")} Publier</button><span class="mini" style="align-self:center">Tu vois tout avant, et rien ne part sans ton « oui ».</span>`;
-    if (p.clip && p.clip.video) corps = `<div class="tel petit-tel"><video src="${f(p.clip.video)}" ${p.clip.apercu ? `poster="${f(p.clip.apercu)}"` : ""} controls playsinline preload="metadata"></video></div>`;
-    if (p.carrousel) corps = `<div class="slides">${p.carrousel.slides.map(s => `<img src="${f(s)}" loading="lazy" onclick="zoom(this.src)" alt="">`).join("")}</div>`;
-    if (p.texte_linkedin) corps = `<div class="boite-p"><h3>Ton post LinkedIn</h3><p style="white-space:pre-wrap">${esc(p.texte_linkedin)}</p></div>`;
-  } else if (p.statut === "programme") {
-    action = `<span class="attente">${ic("valide")} Zernio le publie tout seul le ${esc(heureFr((p.publication || {}).quand))}. Ton ordi peut être éteint.</span>`;
-  } else if (p.statut === "publie") {
-    action = (p.publication || {}).lien ? `<a class="bouton" href="${esc(p.publication.lien)}" target="_blank" rel="noopener">Voir le post ${ic("fleche")}</a>` : `<span class="attente">${ic("valide")} Publié le ${esc(heureFr((p.publication || {}).quand))}</span>`;
-    action += `<button class="puce sur-couleur" onclick="aller('resultats')">Ses chiffres</button>`;
-  }
-  const script = txt ? `<div class="boite-p"><h3>Ton script · ${p.script.mots} mots</h3>${lignes.map((l, i) => `<p>${i ? "" : "<b>"}${esc(l)}${i ? "" : "</b>"}</p>`).join("")}</div>` : "";
-  const pq = p.pourquoi || (p.script && p.script.cercles) ? `<div class="boite-p"><h3>Pourquoi ce post</h3>${p.pourquoi ? `<p class="mini">${esc(p.pourquoi)}</p>` : ""}${cerclesHTML(p.script && p.script.cercles)}</div>` : "";
-  return `<div class="detail-p" id="detail-p"><span class="tag-r">${logoR(p.reseau, 1)}${formatNom(p)} ${RESEAU[p.reseau] ? RESEAU[p.reseau][0] : ""}</span>
-    <h2>${esc(titrePost(p))}</h2><div class="quand">${quand}</div>${suivi}<div class="actions-p">${action}</div>${corps}${p.statut !== "ecrire" ? script : ""}${pq}</div>`;
-}
-const depotPost = p => `<label class="depot" ondragover="event.preventDefault();this.classList.add('dessus')" ondragleave="this.classList.remove('dessus')" ondrop="event.preventDefault();this.classList.remove('dessus');envoyerVideo(event.dataTransfer.files[0], ${js(p.cle)}, ${js((p.script || {}).fichier || "")})">
-  <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden onchange="envoyerVideo(this.files[0], ${js(p.cle)}, ${js((p.script || {}).fichier || "")})"><span class="pastille-ico">${ic("depot")}</span>
-  <span style="flex:1"><b id="depot-titre">Tu as filmé ? Dépose ta vidéo ici</b><span class="mini">ou clique pour la choisir · le Monteur s'occupe du reste</span><span class="jauge" id="jauge"><i></i></span></span></label>`;
-function alignerDetail(){ const d = $("#detail-p"), r = document.querySelector(".rang-p.actif"), l = document.querySelector(".plan-liste");
-  if (!d || !r || !l) return; d.style.marginTop = Math.max(0, r.offsetTop - l.offsetTop) + "px"; d.classList.toggle("haut-plat", true); }
-
-// ---------------------------------------------------------------- Mes résultats · Mes idées · Réglages : une page, des onglets
-let ONGLET = {resultats: "chiffres", idees: "strategie", reglages: "comptes"};
-const onglets = (page, liste) => `<div class="onglets">${liste.map(([k, n]) => `<button class="puce ${ONGLET[page] === k ? "actif" : ""}" onclick="ONGLET.${page}='${k}';rendre(true)">${n}</button>`).join("")}</div>`;
-function vPublie(){
-  const P = (E.planning || []).filter(p => ["publie", "programme"].includes(p.statut)).reverse();
-  const lc = E.publieur.linkedin_chiffres;
-  return `${P.length ? P.map(p => `<div class="rang-p" style="cursor:default"><span class="heure">${esc(dateCourte(p.date))}</span><span class="reseau">${logoR(p.reseau)}${formatNom(p)}</span><span class="acc">${esc(p.accroche || titrePost(p))}</span>
-      <span style="display:flex;gap:8px;justify-self:end;align-items:center"><span class="statut ${ETAT[p.statut][1]}">${p.statut === "programme" ? "Programmé · " + esc(heureFr(p.publication.quand)) : "Publié ✓"}</span>${(p.publication || {}).lien ? `<a class="puce" href="${esc(p.publication.lien)}" target="_blank" rel="noopener">Voir</a>` : ""}</span></div>`).join("")
-    : `<p style="color:var(--doux);margin:0 10px">Rien n'a encore été publié.</p>`}${lc ? titreSection("Tes chiffres LinkedIn") + chiffresLinkedin(lc) : ""}`;
-}
-function vResultats(){ return `<h1 class="salut" style="margin-bottom:20px">Mes résultats</h1>${onglets("resultats", [["chiffres", "Mes chiffres"], ["publie", "Déjà publié"]])}${ONGLET.resultats === "publie" ? vPublie() : vBilan()}`; }
-function vIdees(){ const o = ONGLET.idees;
-  return `<h1 class="salut" style="margin-bottom:20px">Mes idées</h1>${onglets("idees", [["strategie", "Ma stratégie"], ["viraux", "Viraux de la semaine"], ["calls", "Mes calls"], ["noter", "Note ton post"]])}${{strategie: vStrategie, viraux: vBibliotheque, calls: vCalls, noter: vNoter}[o]()}`; }
-function vReglages(){
-  return `<h1 class="salut" style="margin-bottom:20px">Réglages</h1>${onglets("reglages", [["comptes", "Instagram et LinkedIn"], ["equipe", "Profil, voix et style"]])}${ONGLET.reglages === "comptes" ? vInstagram() : (() => { const a = REGLAGES; REGLAGES = true; const h = miseEnRoute(); REGLAGES = a; return h; })()}`;
-}
-
-const VUES = {accueil:vPlanning, resultats:vResultats, idees:vIdees, reglages:vReglages, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, strategie:vStrategie, calls:vCalls, noter:vNoter, bibliotheque:vBibliotheque, instagram:vInstagram};
+const VUES = {strategie:vStrategie, calls:vCalls, noter:vNoter, accueil:vAccueil, bilan:vBilan, scripts:vScripts, montages:vMontages, carrousels:vCarrousels, publication:vPublication, cartes:vCartes, bibliotheque:vBibliotheque, instagram:vInstagram};
 function aller(v){ vue = v; location.hash = v; rendre(true); scrollTo(0, 0); }
 function rendre(force){
   if (!E) return;
   if (!VUES[vue]) vue = "accueil";
-  const parent = {bilan: "resultats", publication: "resultats", strategie: "idees", calls: "idees", noter: "idees", bibliotheque: "idees", instagram: "reglages", scripts: "accueil", montages: "accueil", carrousels: "accueil"}[vue] || vue;
-  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === parent));
+  document.querySelectorAll("#menu button").forEach(b => b.classList.toggle("actif", b.dataset.v === vue));
   const lecture = [...document.querySelectorAll("video")].some(x => !x.paused), occupe = document.activeElement && ["leg", "lin", "q", "anoter", "acall"].includes(document.activeElement.id);
-  if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert"))) return;
+  if (!force && (lecture || occupe || $("#grand").classList.contains("ouvert") || vue === "cartes")) return;
   $("#vue").innerHTML = (E.bloque ? `<div class="bloc rouge s12" style="margin-bottom:18px;padding:20px 26px"><b>Ton équipe ne peut pas te répondre d'ici.</b> Ce tableau de bord a été lancé depuis Codex. Ferme cet onglet, puis double-clique sur <b>tableau-de-bord.command</b> dans ton dossier Creator Skills.</div>` : "") + bandeauMaj() + VUES[vue]();
   $("#profil-lien").innerHTML = E.profil ? `<span class="ico-nav">${ic("profil")}</span>Mon profil` : "";
   if (!E.profil && !$("#bienvenue").classList.contains("ouvert")) ouvrirBienvenue(0);
   if ($("#leg")) majLeg(); if ($("#lin")) majLin();
   majEtat();
+  const faits = {1: E.analyste.posts.length || E.analyste.calendrier.length, 2: E.scripteur.scripts.length, 3: E.monteur.clips.some(x => x.pret), 4: E.publieur.publications.length};
   const nv = semaineFraiche() ? ((E.semaine && E.semaine.viraux) || []).length : 0; $("#nouv-biblio").textContent = nv ? nv : "";
-  if (vue === "accueil") alignerDetail();
+  document.querySelectorAll("#menu .num").forEach(n => { const ok = !!faits[n.dataset.n]; n.classList.toggle("ok", ok); n.innerHTML = ok ? ic("ok") : n.dataset.n; });
 }
 document.querySelectorAll("#menu button").forEach(b => b.onclick = () => aller(b.dataset.v));
 addEventListener("keydown", e => { if (e.key === "Escape") { prompteur(false); fermerGrand(); $("#zoom").classList.remove("ouvert"); if (!document.querySelector(".ouvert:not(#barre)")) replier(); } });
