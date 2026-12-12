@@ -58,7 +58,7 @@ Lance : `python3 publier.py --video "<vidéo>" --legende legende.txt` (+ `--a "A
 - Note le code affiché à la fin (« Code de cet essai : XXXX »). Pas de code (clé pas branchée) = publication impossible pour l'instant : le récapitulatif le dit, et tu ne demandes pas de « oui ».
 - C'est un ESSAI : il vérifie la vidéo, la légende, l'heure et la clé Instagram, mais ne publie rien.
 - Ligne qui commence par « ! » : corrige la légende et relance l'essai.
-- « Il manque ta clé Instagram » ou « clé absente » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn » (tuto de 5 minutes). Tu peux quand même finir l'essai et montrer le récapitulatif.
+- « Il manque ta clé Instagram » ou « clé absente » : dis en 1 ligne d'ouvrir le tableau de bord, menu « Instagram » (tuto de 5 minutes). Tu peux quand même finir l'essai et montrer le récapitulatif.
 - « Codex a coupé internet » : dis-lui de fermer Codex et de le relancer avec la commande de `LISEZMOI.md`, partie 4.
 - Autre « Problème : … » : montre la phrase telle quelle, puis 1 ligne sur quoi faire.
 
@@ -75,7 +75,7 @@ Lance : `python3 publier.py --video "<vidéo>" --legende legende.txt` (+ `--a "A
 > **Ou maintenant ?** <seulement avec l'ancienne clé Meta, si l'heure est à plus de 12 h : « Si tu préfères ne pas laisser l'ordi allumé, dis "maintenant". »>
 >
 > Je publie ? Réponds **oui** pour publier, ou dis-moi quoi changer.
-(Sans clé branchée, remplace la dernière ligne par : « Pour publier, connecte d'abord ton Instagram : tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn ». »)
+(Sans clé branchée, remplace la dernière ligne par : « Pour publier, connecte d'abord ton Instagram : tableau de bord, menu « Instagram ». »)
 
 ## Étape 6 : publier (seulement après « oui »)
 - Même commande que l'essai, avec `--publier --code XXXX` à la fin. Tu n'ajoutes JAMAIS `--attendre` toi-même : seule la ligne à coller donnée par le script le contient.
@@ -97,7 +97,7 @@ Même règle n°1 : rien ne part sans un « oui » écrit, donné pour CE post L
 2. **Ce qui accompagne le texte** (UN seul type, règle de LinkedIn) : rien (texte seul, souvent le meilleur), OU la vidéo montée (`--video`, 10 minutes au plus), OU le carrousel en PDF (`--pdf ../carrousel/carrousels/<nom>/carrousel.pdf`, avec `--titre` court ; il est fait avec chaque carrousel, et `python carrousel.py --pdf carrousels/<nom>` le refait depuis `carrousel/`), OU des images (`--images`).
 3. **L'heure** : `python linkedin.py --creneau`. Il prend SON meilleur moment trouvé par l'Analyste sur ses posts LinkedIn (`../analyste/donnees-linkedin.json`, 6 posts au moins) ; sinon mardi, mercredi ou jeudi à 8h30 (repère courant). Répète sa ligne « pourquoi ». Si elle publie aussi sur Instagram, ce n'est pas forcément la même heure : dis-le.
 4. **L'essai** : `python linkedin.py --texte linkedin.txt` (+ `--video`, `--pdf … --titre "…"` ou `--images …`, + `--a "AAAA-MM-JJ HH:MM"` ou `--maintenant`, + `--lien https://…`). Note le code. Ligne « ! » : corrige `linkedin.txt` et relance.
-   « aucun LinkedIn relié à Zernio » : dis-lui d'ouvrir le tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn », partie LinkedIn (sur zernio.com : Connections > New connection > LinkedIn). La même clé Zernio sert.
+   « aucun LinkedIn relié à Zernio » : dis-lui d'ouvrir le tableau de bord, menu « Instagram », partie LinkedIn (sur zernio.com : Connections > New connection > LinkedIn). La même clé Zernio sert.
 5. **Le récapitulatif**, puis rien d'autre :
 > **LinkedIn** : <le nom du compte>
 > **Post** :
@@ -117,7 +117,7 @@ Même règle n°1 : un « oui » écrit pour CE post sur CE réseau. Même vidé
 2. **L'heure** : `python tiktok_youtube.py --sur tiktok --creneau` (ou `--sur youtube`). Pas encore de chiffres TikTok ni YouTube dans le kit : il prend son meilleur créneau Instagram, et le dit.
 3. **L'essai** : `python tiktok_youtube.py --sur tiktok --video "<vidéo>" --legende legende.txt` · `python tiktok_youtube.py --sur youtube --video "<vidéo>" --legende legende.txt --titre "<titre>"` (+ `--a "AAAA-MM-JJ HH:MM"` ou `--maintenant`). Note le code. Ligne « ! » : corrige et relance.
    - `--prive` : visible par elle seule (pour tester). `--brouillon` (TikTok) : la vidéo arrive dans sa boîte TikTok et elle la publie elle-même dans l'appli (utile si TikTok dit « saturé »).
-   - « aucun TikTok (ou YouTube) relié à Zernio » : tableau de bord, menu « Réglages », onglet « Instagram et LinkedIn », carte TikTok ou YouTube. Préviens AVANT qu'elle relie : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois.
+   - « aucun TikTok (ou YouTube) relié à Zernio » : tableau de bord, menu « Instagram », carte TikTok ou YouTube. Préviens AVANT qu'elle relie : Zernio est gratuit pour 2 comptes, puis environ 6 $ par compte en plus et par mois.
 4. **Le récapitulatif**, puis rien d'autre (TikTok exige qu'elle voie la vidéo et ses réglages avant de dire oui) :
 > **TikTok** : <le nom du compte> · <vidéo> · <jour date à HH:MM> · **Pourquoi** : <la ligne « Pourquoi : » mot pour mot>
 > **Qui peut voir** : <la ligne « Qui peut voir » de l'essai, en entier>
@@ -152,6 +152,6 @@ UN essai, UN récapitulatif, UN « oui » pour les deux. Seulement avec Zernio (
 
 ## Règles
 - Instagram, LinkedIn, TikTok et YouTube Shorts, par Zernio. Facebook, X et Threads : pas encore (dis-le si elle demande).
-- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Réglages », onglet « Instagram et LinkedIn »). Si elle la colle quand même dans le chat : dis-lui de supprimer cette clé sur zernio.com (API keys), d'en créer une neuve et de la coller dans le tableau de bord (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
+- Tu ne demandes jamais à la personne de te coller sa clé dans le chat : elle la colle dans le tableau de bord (menu « Instagram »). Si elle la colle quand même dans le chat : dis-lui de supprimer cette clé sur zernio.com (API keys), d'en créer une neuve et de la coller dans le tableau de bord (celle du chat n'est plus secrète). Tu ne l'écris nulle part.
 - Tu ne lis pas et tu n'affiches jamais le contenu du fichier `.env`.
 - Ne touche pas à `publier.py`, `linkedin.py`, `tiktok_youtube.py` ni `partout.py`, sauf si la personne le demande.
