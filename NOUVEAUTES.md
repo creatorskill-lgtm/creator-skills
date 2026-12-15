@@ -2,6 +2,11 @@
 
 Pour mettre à jour : écris à Codex « mets à jour le kit », ou clique « Mettre à jour » dans ton tableau de bord. Tes fichiers à toi ne bougent jamais.
 
+## 2026.12.15.1
+- **Des scripts plus rapides** : environ 4 minutes au lieu de 10 ou plus. Le juge qui relit le script passe par ton assistant (Claude ou ChatGPT), en un seul tour.
+- **Des scripts plus aboutis** : une seule histoire du début à la fin, une seule fin, et la longueur du viral que tu reprends (plus de remplissage pour atteindre 1 minute).
+- Pas de recherche internet pendant l'écriture d'un script, sauf si tu la demandes.
+
 ## 2026.12.12.2
 - **Le tableau de bord revient comme avant** (ses menus habituels, Creator Cards compris).
 - Le chat : la barre pour écrire est en bas de la conversation, comme dans ChatGPT ou Claude.
