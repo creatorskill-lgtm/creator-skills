@@ -14,7 +14,7 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 SCRIPTS = ICI / "scripts"
 sys.path.insert(0, str(ICI))
-from commun import fourchette  # noqa: E402
+from commun import fourchette, viral_semaine  # noqa: E402
 VIRAL = r"((?:bibliotheque-viraux|viraux|transcriptions)/[^\s·,;»)]+\.(?:md|txt))"
 
 IA = ["plongeon", "en somme", "crucial", "cruciale", "révolutionn", "dans un monde où", "il est essentiel",
@@ -126,8 +126,8 @@ def viraux_utilises(entier):
     m = re.search(r"^Viraux\s*:\s*(.+)$", entier, re.M)
     if not m: return []
     vus = []
-    for x in re.findall(VIRAL, m.group(1)):
-        f = ICI / x.strip("`")
+    for x in re.findall(VIRAL + r"|semaine\.json#(S\d+)", m.group(1)):
+        f = viral_semaine(x[1], ICI) if x[1] else ICI / x[0].strip("`")
         if f not in vus: vus.append(f)
     return vus
 
@@ -157,9 +157,9 @@ def verifier(chemin):
     nb = len(re.findall(r"\S+", re.sub(r"\s[–\-—:]\s", " ", s)))
     entier = p.read_text(encoding="utf-8")
     sources = viraux_utilises(entier)
-    if len(sources) < 2:
-        bloque.append("ligne « Viraux : » absente ou avec moins de 2 viraux (ex. « Viraux : bibliotheque-viraux/03-x.md · viraux/2026-11-30-y.txt ») : "
-                      "le script reprend la structure de 2 ou 3 vrais viraux (AGENTS.md, étape 2 A)")
+    if not sources:
+        bloque.append("ligne « Viraux : » absente (ex. « Viraux : bibliotheque-viraux/13-x.md » ou « Viraux : semaine.json#S08 ») : "
+                      "le script reprend la structure d'un vrai viral (AGENTS.md, étape 2)")
     manquants = [str(f.relative_to(ICI)) for f in sources if not f.exists()]
     for m_ in manquants:
         bloque.append(f"je ne trouve pas le viral « {m_} » (ligne « Viraux : »)")
@@ -168,8 +168,8 @@ def verifier(chemin):
     if mots_v:
         bas_, haut_, med_ = fourchette(mots_v)
         if not bas_ <= nb <= haut_:
-            bloque.append(f"longueur : {nb} mots. Il faut entre {bas_} et {haut_} mots (environ 1 minute)"
-                          + (" : coupe ce qui ne fait pas avancer" if nb > haut_ else " : ajoute un temps vrai de son histoire (une 2e tension, le moment où ça a failli rater, un détail vrai), jamais une phrase pour faire des mots (voir experts.md)"))
+            bloque.append(f"longueur : {nb} mots. Il faut entre {bas_} et {haut_} mots (le viral modèle en fait {med_})"
+                          + (" : coupe ce qui ne fait pas avancer" if nb > haut_ else " : ajoute un détail vrai de LA MÊME histoire, jamais une 2e histoire ni une phrase pour faire des mots"))
         lv = re.search(r"^Longueur visée\s*:\s*(\d+)\s*à\s*(\d+)", entier, re.M)
         if not lv or (int(lv.group(1)), int(lv.group(2))) != (bas_, haut_):
             bloque.append(f"écris la ligne « Longueur visée : {bas_} à {haut_} mots » sous « D'où vient le sujet »")

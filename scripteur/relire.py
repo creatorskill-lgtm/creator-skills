@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Le Scripteur : fait relire un script par un juge NEUF (un autre ChatGPT, qui ne l'a pas écrit).
-Marche sur Mac et Windows. Gratuit : utilise ton compte ChatGPT via Codex.
+Marche sur Mac et Windows. Gratuit : utilise le même assistant que le kit (Claude ou ChatGPT), 1 seul passage, 3 minutes au plus.
 
   python relire.py scripts/2026-11-30-sujet.md
 
@@ -34,7 +34,7 @@ Ensuite réponds OUI ou NON à chaque point, en une ligne avec la preuve :
 10. Le spectateur repart avec une chose à lui (règle claire, permission, ou geste avec un chiffre), qui sort de l'histoire.
    Une histoire jolie qui ne donne rien au spectateur = NON.
 11. Les règles des experts (« Les règles des experts » ci-dessous, section « Le juge vérifie ») : OUI seulement si les 5 questions sont OUI. Dis laquelle est NON.
-12. Longueur : entre 150 et 200 mots, et aucune phrase de remplissage pour y arriver (chaque temps ajouté est un fait vrai de son histoire).
+12. Longueur : dans la « Longueur visée » du fichier, UNE seule histoire du début à la fin (pas des faits pris dans plusieurs vidéos), UNE seule fin, aucune phrase de remplissage.
 9. Posé entre ces viraux dans un fil, il tiendrait : tu parierais qu'il fait autant de vues qu'eux (en proportion de son compte).
 
 Règles de note (sévère, pas de note gonflée) :
@@ -54,7 +54,7 @@ NOTE : <nombre>/10
 CORRECTION : <la seule correction qui ferait le plus monter la note, concrète, avec la phrase à changer et la nouvelle phrase>
 """
 
-VIRAL = r"((?:bibliotheque-viraux|viraux|transcriptions)/[^\s·,;»)]+\.(?:md|txt))"
+VIRAL = r"((?:bibliotheque-viraux|viraux|transcriptions)/[^\s·,;»)]+\.(?:md|txt))|semaine\.json#(S\d+)"
 
 
 def viraux(texte):
@@ -62,9 +62,28 @@ def viraux(texte):
     m = re.search(r"^Viraux\s*:\s*(.+)$", texte, re.M)
     if not m: return "(aucun viral cité : le script n'a pas suivi l'étape 2 A, c'est un NON au point 2)"
     blocs = []
-    for i, x in enumerate(dict.fromkeys(re.findall(VIRAL, m.group(1))), 1):
-        blocs.append(f"--- Viral {i} : {x} ---\n{lire(ICI / x)}")
+    from commun import viral_semaine
+    for i, (x, code) in enumerate(dict.fromkeys(re.findall(VIRAL, m.group(1))), 1):
+        f = viral_semaine(code, ICI) if code else ICI / x
+        blocs.append(f"--- Viral {i} : {x or 'semaine.json#' + code} ---\n{lire(f)}")
     return "\n\n".join(blocs) or "(chemins illisibles)"
+
+
+def trouver_claude():
+    c = shutil.which("claude")
+    if c: return c
+    exe = "claude.exe" if os.name == "nt" else "claude"
+    for c in [Path.home() / ".local" / "bin" / exe, Path.home() / ".claude" / "local" / exe]:
+        if c.is_file() and os.access(c, os.X_OK): return str(c)
+    if sys.platform == "darwin":
+        base, motif = Path.home() / "Library" / "Application Support" / "Claude" / "claude-code", "*/*/claude.app/Contents/MacOS/claude"
+    else:
+        base, motif = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "Claude" / "claude-code", "*/**/claude.exe"
+    def num(c):
+        try: return tuple(int(x) for x in c.relative_to(base).parts[0].split("."))
+        except ValueError: return (0,)
+    t = sorted((c for c in base.glob(motif) if c.is_file()), key=num) if base.is_dir() else []
+    return str(t[-1]) if t else None
 
 
 def lire(p):
@@ -88,6 +107,20 @@ def main():
               + "\n\n# Son profil, avec ses histoires jamais racontées (profil.md)\n" + lire(ICI / "profil.md")
               + "\n\n# Les règles des experts (experts.md)\n" + lire(ICI / "experts.md")
               + reprise + "\n\n# Le script à noter\n" + texte)
+    # 15/12 : le juge tourne avec le même assistant que le kit (moteur.txt). Avec Claude : `claude -p`, sans outils,
+    # effort moyen, depuis un dossier vide (il ne lit pas les consignes du Scripteur), 3 minutes au plus.
+    moteur = (ICI.parent / "moteur.txt").read_text(encoding="utf-8").strip() if (ICI.parent / "moteur.txt").exists() else ""
+    claude = trouver_claude() if moteur == "claude" else None
+    if claude:
+        try:
+            r = subprocess.run([claude, "-p", "--no-session-persistence", "--effort", "medium",
+                                "--disallowedTools", "Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Agent", "Task"],
+                               input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=180, cwd=tempfile.gettempdir())
+            return conclure(script, r.stdout or "", r)
+        except subprocess.TimeoutExpired:
+            print("RELECTURE IMPOSSIBLE : le juge a mis plus de 3 minutes. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")
+            sys.exit(2)
     codex = shutil.which("codex") or next((str(p) for p in [Path("/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"), Path.home() / "Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"] if p.is_file()), None)
     if not codex:
         print("RELECTURE IMPOSSIBLE : Codex introuvable ici. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")
@@ -114,13 +147,17 @@ def main():
         sys.exit(2)
     try:
         r = subprocess.run(cmd, env=env, input=prompt, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=600, cwd=str(ICI))
+                           encoding="utf-8", errors="replace", timeout=180, cwd=str(ICI))
     except subprocess.TimeoutExpired:
-        print("RELECTURE IMPOSSIBLE : le juge a mis plus de 10 minutes. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")
+        print("RELECTURE IMPOSSIBLE : le juge a mis plus de 3 minutes. Fais la relecture toi-même (AGENTS.md, « Relecture de secours »).")
         sys.exit(2)
     rep = sortie.read_text(encoding="utf-8") if sortie.exists() else ""
     try: sortie.unlink()
     except Exception: pass
+    conclure(script, rep, r)
+
+
+def conclure(script, rep, r):
     note = re.search(r"NOTE\s*:\s*(\d+(?:[.,]\d+)?)\s*/\s*10", rep)
     corr = re.search(r"CORRECTION\s*:\s*(.+)", rep)
     if not note:

@@ -145,12 +145,36 @@ def recuperer_et_transcrire(source, langue=None, minutes=None):
     return nom_propre(chemin.stem), texte, lg
 
 
-MOTS_BAS, MOTS_HAUT = 150, 200   # 01/12 : choix du créateur, environ 1 minute
+MOTS_MIN, MOTS_MAX = 70, 220   # 15/12 : la longueur suit le viral modèle (plus de 150-200 pour tous)
 
 
 def fourchette(mots):
-    """Longueur à viser : 150 à 200 mots (environ 1 minute), quelle que soit la longueur des viraux.
-    Renvoie (bas, haut, médiane des viraux utilisés, pour info)."""
-    import statistics
-    med = int(round(statistics.median(mots))) if mots else 175
-    return MOTS_BAS, MOTS_HAUT, med
+    """Longueur à viser : celle du viral modèle (le 1er de la ligne « Viraux : »), de 0,8 à 1,3 fois,
+    bornée entre 70 et 220 mots. Renvoie (bas, haut, longueur du viral modèle)."""
+    m = mots[0] if mots else 150
+    bas = min(170, max(MOTS_MIN, int(round(0.8 * m / 10) * 10)))
+    haut = min(MOTS_MAX, max(bas + 40, int(round(1.3 * m / 10) * 10)))
+    return bas, haut, m
+
+
+def viral_semaine(code, ici):
+    """« semaine.json#S08 » dans la ligne « Viraux : » : écrit (une fois) viraux/semaine-S08.txt depuis
+    bibliotheque-viraux/semaine.json, pour que le contrôle et le juge le lisent comme un viral."""
+    import json
+    f = ici / "viraux" / f"semaine-{code}.txt"
+    if f.exists(): return f
+    try:
+        d = json.loads((ici / "bibliotheque-viraux" / "semaine.json").read_text(encoding="utf-8"))
+    except Exception:
+        return f
+    v = next((x for x in d.get("viraux", []) if x.get("n") == code), None)
+    if not v: return f
+    f.parent.mkdir(exist_ok=True)
+    lignes = [f"Viral {code} de la semaine · {v.get('compte', '?')} · {v.get('lien', '')}",
+              f"Mots : {v.get('mots', '')} · Vues : {v.get('vues', '')} · x{v.get('x', '')} · Format : {v.get('format', '')} · Type : {v.get('type', '')}",
+              "", f"Accroche : « {v.get('accroche', '')} »", "Structure :"]
+    lignes += [f"- {t}" for t in v.get("structure", [])]
+    for k in ("bon_pour", "reprendre"):
+        if v.get(k): lignes.append(f"{k.replace('_', ' ').capitalize()} : {v[k] if isinstance(v[k], str) else ' · '.join(v[k])}")
+    f.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    return f

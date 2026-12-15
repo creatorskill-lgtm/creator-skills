@@ -12,14 +12,14 @@ Un viral = beaucoup de vues ET bien plus que d'habitude sur sa chaîne (le « mu
 vues de la vidéo / vues médianes des Shorts de la chaîne). x5 = 5 fois mieux que d'habitude.
 
 Sortie : viraux/AAAA-MM-JJ-nom.txt (texte + vues + multiplicateur + nombre de mots), viraux/index.md,
-et rappelle la longueur à viser (150 à 200 mots).
+et rappelle que la longueur suit le viral modèle choisi.
 Pas d'internet ou YouTube qui bloque : il le dit en une phrase et montre la bibliothèque du kit.
 """
 import re, statistics, sys, urllib.parse
 from datetime import date
 from pathlib import Path
 
-from commun import ICI, Probleme, _Muet, console_utf8, est_lien, fourchette, nom_propre, recuperer_et_transcrire
+from commun import ICI, Probleme, _Muet, console_utf8, est_lien, nom_propre, recuperer_et_transcrire
 
 DOSSIER = ICI / "viraux"
 BIBLIO = ICI / "bibliotheque-viraux"
@@ -167,11 +167,9 @@ def montrer(fichiers, titre):
         print(f"- {rel} · {vues} vues · {i['mult'] or '?'} · {i['mots']} mots{extra}")
         if i["accroche"]: print(f"    accroche : {i['accroche']}")
         if i["bon"]: print(f"    bon pour : {i['bon']}")
-    mots = [i["mots"] for i in infos if i["mots"]]
-    if mots:
-        bas, haut, med = fourchette(mots)
-        print(f"\nLongueur à viser : {bas} à {haut} mots (environ 1 minute). Les viraux en font {med} (médiane) : "
-              "tu reprends leur structure, et tu remplis avec des temps vrais de son histoire.")
+    if any(i["mots"] for i in infos):
+        print("\nLongueur : celle du viral modèle que tu choisis (0,8 à 1,3 fois ses mots ; verifier.py te donne la fourchette). "
+              "Une seule histoire, jamais de remplissage.")
     return infos
 
 

@@ -2,7 +2,7 @@
 
 Les règles des experts du format court. Elles s'ajoutent aux viraux, elles ne les remplacent pas.
 
-Cible : un script face caméra de 150 à 200 mots, tiré de la vraie histoire du créateur. Chaque règle se vérifie par oui ou non.
+Cible : un script face caméra de la longueur du viral modèle (« Longueur visée » du script), tiré d'UNE vraie histoire du créateur. Chaque règle se vérifie par oui ou non.
 
 ## L'accroche (les 3 premières secondes)
 - La première phrase nomme le sujet tout de suite. Pas de mise en route, pas de présentation. (Kallaway, Hormozi)
